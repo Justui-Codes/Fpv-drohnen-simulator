@@ -336,12 +336,11 @@ select.txt { appearance: none; -webkit-appearance: none; }
       <div id="on-start" class="rows">
         <div class="field"><label for="on-name"><span>Dein Name</span></label><input id="on-name" class="txt" type="text" maxlength="12" autocomplete="off" autocapitalize="words" spellcheck="false"><small>Max. 12 Zeichen. Andere sehen ihn über deiner Drohne.</small></div>
         <div class="field"><div class="lbl"><span>Raum erstellen</span></div><small>Du bekommst einen 4-stelligen Code für deine Freunde und wählst Karte und Runden.</small><button class="btn primary big" id="on-create" type="button">Raum erstellen</button></div>
-        <div class="field"><label for="on-code-in"><span>Raum beitreten</span></label><input id="on-code-in" class="txt code-in" type="text" maxlength="4" placeholder="CODE" autocomplete="off" autocapitalize="characters" spellcheck="false"><button class="btn big" id="on-join" type="button">Beitreten</button></div>
+        <div class="field" style="grid-column: 1 / -1"><label for="on-code-in"><span>Beitreten: Raumcode oder Einladungscode einfügen</span></label><textarea id="on-code-in" class="txt codebox" rows="2" placeholder="4-stelliger Raumcode (Server) oder langer Einladungscode (ohne Server)" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea><button class="btn primary big" id="on-join" type="button">Beitreten</button><small>Kurzer Code: Verbindung über den Vermittlungsserver. Langer Code vom Host: Verbindung ohne Server. Dann bekommst du hier einen Antwortcode, den du dem Host schickst.</small>
+          <div id="on-ans-wrap" hidden style="margin-top:6px;display:flex;flex-direction:column;gap:8px"><label for="on-ans-out"><span>Dein Antwortcode (an den Host schicken)</span></label><textarea id="on-ans-out" class="txt codebox" rows="3" readonly spellcheck="false"></textarea><div class="chiprow"><button class="chipbtn" id="on-ans-copy" type="button">Kopieren</button><button class="chipbtn" id="on-ans-share" type="button">Teilen</button></div></div></div>
       </div>
       <div id="on-start2" class="rows" style="margin-top:14px">
         <div class="field"><div class="lbl"><span>Ohne Server: Codes austauschen</span></div><small>Kein Vermittlungsserver nötig. Host und Freund tauschen je einen Code per Messenger aus, danach läuft die Verbindung direkt zwischen den Geräten. Die Codes enthalten Netzwerkadressen: nur an Freunde schicken.</small><button class="btn big" id="on-local-create" type="button">Raum ohne Server erstellen (Host)</button></div>
-        <div class="field"><label for="on-inv-in"><span>Freund: Einladungscode einfügen</span></label><textarea id="on-inv-in" class="txt codebox" rows="3" placeholder="Einladungscode des Hosts" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea><button class="btn big" id="on-inv-join" type="button">Antwortcode erzeugen</button>
-          <label for="on-ans-out" style="margin-top:6px"><span>Dein Antwortcode (an den Host schicken)</span></label><textarea id="on-ans-out" class="txt codebox" rows="3" readonly spellcheck="false"></textarea><div class="chiprow"><button class="chipbtn" id="on-ans-copy" type="button">Kopieren</button><button class="chipbtn" id="on-ans-share" type="button">Teilen</button></div></div>
       </div>
       <div id="on-lobby" hidden>
         <div class="rows">
@@ -3070,11 +3069,11 @@ const Online = (() => {
   async function joinWithInvite() {
     if (!window.RTCPeerConnection) { status('Dieser Browser unterstützt keine direkte Verbindung (WebRTC).', true); return; }
     try {
-      leave(true); const off = await decCode($('on-inv-in').value); if (off.t !== 'o') throw new Error('Das ist kein Einladungscode');
+      leave(true); const off = await decCode($('on-code-in').value); if (off.t !== 'o') throw new Error('Das ist kein Einladungscode');
       status('Antwort wird erstellt …'); const pc = new RTCPeerConnection(ICE);
       pc.ondatachannel = ev => { const conn = new RawConn(pc, ev.channel); attachGuest(conn); manual = true; };
       await pc.setRemoteDescription({ type: 'offer', sdp: off.sdp }); await pc.setLocalDescription(await pc.createAnswer()); await gathered(pc);
-      $('on-ans-out').value = await encCode({ t: 'a', sdp: pc.localDescription.sdp }); invites.push({ pc, close() { try { pc.close(); } catch (e) { } } });
+      $('on-ans-wrap').hidden = false; $('on-ans-out').value = await encCode({ t: 'a', sdp: pc.localDescription.sdp }); invites.push({ pc, close() { try { pc.close(); } catch (e) { } } });
       status('Schicke den Antwortcode an den Host und warte, bis er dich verbindet.');
     } catch (e) { status('Einladungscode ungültig: ' + (e && e.message || 'Fehler'), true); }
   }
@@ -3280,7 +3279,7 @@ const Online = (() => {
     try { conns.forEach(c => c.close()); } catch (e) { }
     try { if (hostConn) hostConn.close(); } catch (e) { }
     try { if (peer) peer.destroy(); } catch (e) { }
-    invites.forEach(c => { try { c.close(); } catch (e) { } }); invites.length = 0; manual = false;
+    invites.forEach(c => { try { c.close(); } catch (e) { } }); invites.length = 0; manual = false; if ($('on-ans-wrap')) { $('on-ans-wrap').hidden = true; $('on-ans-out').value = ''; }
     peer = null; hostConn = null; conns.clear(); clearRemotes(); prog.clear(); players = [];
     const was = active; active = false; inGame = false; isHost = false; locked = false; finished = false;
     $('lb').hidden = true; tagBox.innerHTML = '';
@@ -3295,11 +3294,11 @@ const Online = (() => {
     ['m-online', 'm-online2'].forEach(id => $(id).addEventListener('click', () => { UI.show('online'); }));
     $('on-back').addEventListener('click', () => { leave(); UI.show('menu'); });
     $('on-create').addEventListener('click', () => createRoom());
-    $('on-join').addEventListener('click', () => joinRoom($('on-code-in').value));
-    $('on-code-in').addEventListener('input', e => { e.target.value = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 4); });
+    $('on-join').addEventListener('click', () => { const v = $('on-code-in').value.trim(); if (v.replace(/\s+/g, '').length > 12) joinWithInvite(); else joinRoom(v); });
+    $('on-code-in').addEventListener('input', e => { const v = e.target.value; if (v.length <= 6 && !/\s/.test(v)) e.target.value = v.toUpperCase().replace(/[^A-Z0-9]/g, ''); });
     $('on-leave').addEventListener('click', () => { leave(); UI.show('online'); });
     $('on-go').addEventListener('click', hostStart);
-    $('on-local-create').addEventListener('click', createLocalRoom); $('on-inv-new').addEventListener('click', makeInvite); $('on-ans-apply').addEventListener('click', applyAnswer); $('on-inv-join').addEventListener('click', joinWithInvite);
+    $('on-local-create').addEventListener('click', createLocalRoom); $('on-inv-new').addEventListener('click', makeInvite); $('on-ans-apply').addEventListener('click', applyAnswer); 
     $('on-inv-copy').addEventListener('click', () => copyText($('on-inv-out'), 'Einladungscode')); $('on-inv-share').addEventListener('click', () => shareText($('on-inv-out')));
     $('on-ans-copy').addEventListener('click', () => copyText($('on-ans-out'), 'Antwortcode')); $('on-ans-share').addEventListener('click', () => shareText($('on-ans-out')));
     ['on-map', 'on-mode', 'on-laps'].forEach(id => $(id).addEventListener('change', () => { hostCfgChanged(); renderLobby(); }));
