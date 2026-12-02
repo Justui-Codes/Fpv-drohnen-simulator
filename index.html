@@ -239,7 +239,7 @@ select.txt { appearance: none; -webkit-appearance: none; }
     <header class="menu-head">
       <div class="brand">
         <svg viewBox="0 0 64 64" width="52" height="52" aria-hidden="true"><g fill="none" stroke="var(--accent)" stroke-width="3" stroke-linecap="round"><path d="M14 14l36 36M50 14L14 50"/><circle cx="14" cy="14" r="7"/><circle cx="50" cy="14" r="7"/><circle cx="14" cy="50" r="7"/><circle cx="50" cy="50" r="7"/></g><rect x="25" y="25" width="14" height="14" rx="3" fill="var(--accent)"/></svg>
-        <div><h1>FPV Drohnen-Simulator</h1><p>Echte Flugphysik · 6 Maps · Touch-Steuerung</p></div>
+        <div><h1>FPV Drohnen-Simulator</h1><p>Echte Flugphysik · 7 Maps · Touch-Steuerung</p></div>
       </div>
       <div class="menu-actions">
         <div class="seg" id="seg-gm" role="group" aria-label="Spielmodus"><button type="button" data-v="free">Freiflug</button><button type="button" data-v="race">Rennen</button></div>
@@ -1401,12 +1401,177 @@ function buildCanyon() {
   return mb.finish();
 }
 
+
+/* ============================================================
+   KARTE 7: Verlassene Fabrik (riesig, Urbex)
+   Hallen mit Löchern in Wänden/Dach, Schornsteine, Kühlturm, Silos, Tanks, Rohrbrücken, Kran,
+   Güterzug, Kanal mit Viadukt, Wohnviertel, Kirche, Stromleitungen, Parkplatz.
+   ============================================================ */
+function buildFactory() {
+  const nz = makeNoise(77), rnd = mulberry32(1337);
+  const mb = new MapBuilder('factory', {
+    sky: { top: 0x7e8d9f, horizon: 0xcdd1d0, bottom: 0x6f6f66 }, sun: { dir: [-0.4, 0.62, 0.35], color: 0xffeccc, intensity: 0.85 },
+    hemi: { sky: 0xc6cdd6, ground: 0x6c6a58, intensity: 1.0 }, fog: { color: 0xc4c9ca, near: 90, far: 950 }, shadows: true, wind: true, lqStart: 330
+  });
+  const CX = -120; /* Kanal verläuft nord-süd bei x = -120 */
+  const H = (x, z) => {
+    const r = Math.hypot(x, z);
+    let h = 1.6 * fbm(nz, x * 0.008, z * 0.008, 3) + 55 * smoothstep(360, 500, r) * (0.55 + 0.9 * fbm(nz, x * 0.009 + 5, z * 0.009, 3));
+    h -= 6.4 * (1 - smoothstep(9.2, 12.5, Math.abs(x - CX)));
+    return h;
+  };
+  const conc = [0.5, 0.5, 0.48], dirt = [0.42, 0.36, 0.27], grass = [0.31, 0.43, 0.2], gravel = [0.46, 0.45, 0.42];
+  mb.terrain(1100, 345, H, (x, z, h, sl, r) => {
+    const n = 0.5 + 0.5 * nz(x * 0.03 + 2, z * 0.03);
+    const ind = smoothstep(-60, -20, x) * (1 - smoothstep(240, 290, x)) * smoothstep(-90, -40, z) * (1 - smoothstep(180, 230, z));
+    let c = mixc(grass, dirt, n * 0.5); c = mixc(c, mixc(conc, gravel, n), ind * 0.9);
+    if (Math.abs(x - CX) < 13 && h < 0.5) c = [0.36, 0.37, 0.36];
+    if (h > 22) c = mixc(c, [0.4, 0.42, 0.33], 0.5);
+    c = mixc(c, [0.38, 0.35, 0.3], smoothstep(0.18, 0.42, sl));
+    const j = 0.88 + 0.24 * r; return [c[0] * j, c[1] * j, c[2] * j];
+  }, 7);
+  mb.world.bounds = { type: 'circle', r: 440, ymax: 260 };
+  const wg = new THREE.PlaneGeometry(40, 1100); wg.rotateX(-Math.PI / 2);
+  const water = new THREE.Mesh(wg, new THREE.MeshStandardMaterial({ color: 0x3d5a55, roughness: 0.2, metalness: 0.1, transparent: true, opacity: 0.92 }));
+  water.position.set(CX, -3.6, 0); mb.group.add(water);
+
+  /* ---------- Hilfen für Wände mit Löchern ---------- */
+  const brick = [[0.58, 0.34, 0.27], [0.55, 0.52, 0.47], [0.62, 0.55, 0.42], [0.48, 0.5, 0.52]];
+  /* Wand entlang lokaler x-Achse, Mittelpunkt (cx,cz), Länge len, Höhe h, Löcher [{c,w,b,t}] */
+  function wall(cx, cz, yaw, len, h, thk, holes, col, y0) {
+    y0 = y0 || 0; const c = Math.cos(yaw), sn = Math.sin(yaw);
+    const put = (a, b, ya, yb) => { if (b - a < 0.08 || yb - ya < 0.08) return; const m = (a + b) / 2; mb.addBox(cx + m * c, y0 + ya, cz - m * sn, b - a, yb - ya, thk, yaw, col); };
+    const hs = holes.slice().sort((p, q) => p.c - q.c); let pos = -len / 2;
+    for (const o of hs) {
+      const a = Math.max(-len / 2, o.c - o.w / 2), b = Math.min(len / 2, o.c + o.w / 2);
+      put(pos, a, 0, h); put(a, b, 0, o.b); put(a, b, o.t, h); pos = Math.max(pos, b);
+    }
+    put(pos, len / 2, 0, h);
+  }
+  /* Halle: w entlang x, d entlang z (lokal), Drehung yaw */
+  function hall(cx, cz, w, d, h, yaw, o) {
+    const c = Math.cos(yaw), sn = Math.sin(yaw), col = o.col || brick[(rnd() * brick.length) | 0], thk = 0.7;
+    const L = (x, z) => [cx + x * c + z * sn, cz - x * sn + z * c];
+    const win = (len, hole) => { const arr = []; for (let k = 0; k < Math.floor((len - 8) / 7); k++) { if (rnd() < 0.22) continue; arr.push({ c: -len / 2 + 6 + k * 7, w: 3.6, b: h * 0.38, t: h * 0.38 + Math.min(3.8, h * 0.4) }); } return arr; };
+    for (const sgn of [-1, 1]) {
+      const [x1, z1] = L(0, sgn * d / 2); const holes = win(w); (o.longDoors || []).forEach(dr => holes.push({ c: dr, w: 9, b: 0, t: Math.min(h - 2, 8.5) }));
+      wall(x1, z1, yaw, w, h, thk, holes.filter(hh => !(sgn > 0 && o.noSouth)), col);
+      const [x2, z2] = L(sgn * w / 2, 0); const holes2 = [];
+      if (o.endDoors != null) holes2.push({ c: o.endDoors, w: 10, b: 0, t: Math.min(h - 1.5, 9) });
+      if (!o.solidEnds) for (let k = 0; k < Math.floor((d - 6) / 8); k++) if (rnd() < 0.5) holes2.push({ c: -d / 2 + 5 + k * 8, w: 3.2, b: h * 0.4, t: h * 0.4 + 3 });
+      wall(x2, z2, yaw + Math.PI / 2, d, h, thk, holes2, col);
+    }
+    /* Dach mit Löchern */
+    const cw = 10, cd = 9, nx = Math.ceil(w / cw), nzc = Math.ceil(d / cd);
+    for (let i = 0; i < nx; i++) for (let j = 0; j < nzc; j++) {
+      if (rnd() < (o.roofHoles != null ? o.roofHoles : 0.28)) continue;
+      const lx = -w / 2 + (i + 0.5) * (w / nx), lz = -d / 2 + (j + 0.5) * (d / nzc), [x, z] = L(lx, lz);
+      mb.addBox(x, h, z, w / nx - 0.15, 0.5, d / nzc - 0.15, yaw, [0.26, 0.27, 0.29]);
+    }
+    /* Säulen und Maschinen im Inneren */
+    for (let lx = -w / 2 + 14; lx < w / 2 - 6; lx += 16) for (const lz of [-d * 0.32, d * 0.32]) { const [x, z] = L(lx, lz); mb.addBox(x, 0, z, 1.3, h, 1.3, yaw, [0.55, 0.55, 0.53]); }
+    for (let k = 0; k < Math.floor(w / 18); k++) { const lx = -w / 2 + 10 + rnd() * (w - 20), lz = (rnd() < 0.5 ? -1 : 1) * (d * 0.2 + rnd() * d * 0.1), [x, z] = L(lx, lz); mb.addBox(x, 0, z, 3 + rnd() * 3, 1.5 + rnd() * 2.5, 2.4 + rnd() * 2, yaw + rnd(), [0.4, 0.28 + rnd() * 0.12, 0.2]); }
+  }
+
+  /* ---------- Fabrikkomplex ---------- */
+  hall(40, 70, 80, 36, 15, 0, { endDoors: 0 });
+  hall(150, 60, 50, 30, 12, 0, { endDoors: 0, roofHoles: 0.4 });
+  hall(40, 10, 60, 24, 10, 0, { roofHoles: 0.5, solidEnds: true, noSouth: true });
+  /* Ruine (nur Wandreste) */
+  { const rx = 235, rz = 20, ry = 0.4; hall(rx, rz, 36, 28, 9, ry, { roofHoles: 0.85, col: [0.5, 0.46, 0.4] }); }
+  /* Schornsteine */
+  const stack = (x, z, r, h) => {
+    mb.world.addCyl(x, z, r, -1, h); const seg = 6;
+    for (let k = 0; k < Math.ceil(h / seg); k++) { const y0 = k * seg, y1 = Math.min(h, y0 + seg); mb.plain.cyl(x, z, r + 0.9 - 0.9 * (y0 / h), r + 0.9 - 0.9 * (y1 / h), y0, y1, 14, k % 2 ? [0.78, 0.18, 0.15] : [0.82, 0.82, 0.8]); }
+  };
+  stack(100, 20, 3.2, 78); stack(112, 27, 2.6, 56); stack(-14, 20, 3.0, 66);
+  /* Kühlturm (begehbar) */
+  { const cx = 120, cz = 135, R = 24, N = 26, hh = 52, seglen = 2 * Math.PI * R / N * 1.07;
+    for (let k = 0; k < N; k++) {
+      const th = k / N * Math.PI * 2, x = cx + R * Math.cos(th), z = cz + R * Math.sin(th), yaw = Math.PI / 2 - th;
+      const door = Math.abs(Math.sin(th)) < 0.2;
+      const colr = [0.72 - 0.05 * (k % 2), 0.72 - 0.05 * (k % 2), 0.69];
+      if (door) { mb.addBox(x, 13, z, seglen, hh - 13, 2.2, yaw, colr); } else mb.addBox(x, 0, z, seglen, hh, 2.2, yaw, colr);
+    }
+  }
+  /* Silos, Tanks, Rohrbrücke, Wasserturm */
+  for (const x of [4, 20, 36]) for (const z of [125, 147]) { mb.addCyl(x, z, 5, -1, 30, [0.7, 0.7, 0.68], { seg: 16, cap: [0.5, 0.5, 0.52] }); }
+  mb.addBox(4, 24, 124, 32, 1.2, 3, 0, [0.35, 0.35, 0.38]);
+  for (const x of [-95, -70]) for (const z of [100, 125]) mb.addCyl(x, z, 9, -1, 12, [0.62, 0.34, 0.26], { seg: 18, cap: [0.45, 0.4, 0.38] });
+  for (let x = -20; x <= 60; x += 10) mb.addBox(x, 0, 105, 1.2, 8, 1.6, 0, [0.38, 0.38, 0.4]);
+  for (const dz of [-0.6, 0.6]) mb.addBox(20, 8, 105 + dz, 82, 0.9, 0.9, 0, dz < 0 ? [0.7, 0.45, 0.2] : [0.5, 0.52, 0.55]);
+  for (const dx of [-3, 3]) for (const dz of [-3, 3]) mb.addCyl(-45 + dx, 150 + dz, 0.35, -1, 20, [0.4, 0.4, 0.42], { seg: 6 });
+  mb.addCyl(-45, 150, 5.2, 20, 29, [0.55, 0.38, 0.3], { seg: 14, cap: [0.4, 0.4, 0.42] });
+  /* Portalkran */
+  for (const x of [190, 225]) for (const z of [104, 116]) mb.addBox(x, 0, z, 2.2, 25, 2.2, 0, [0.9, 0.7, 0.1]);
+  mb.addBox(207.5, 25, 104, 38, 2.5, 2.2, 0, [0.85, 0.65, 0.1]); mb.addBox(207.5, 25, 116, 38, 2.5, 2.2, 0, [0.85, 0.65, 0.1]);
+  mb.addBox(207.5, 25, 110, 2.5, 2.5, 14, 0, [0.7, 0.55, 0.1]);
+  /* Container-Lager */
+  const ccol = [[0.7, 0.2, 0.15], [0.2, 0.4, 0.62], [0.2, 0.5, 0.3], [0.75, 0.6, 0.18], [0.5, 0.5, 0.52], [0.45, 0.25, 0.12]];
+  for (let i = 0; i < 5; i++) for (let j = 0; j < 4; j++) { const n = 1 + ((rnd() * 3) | 0); for (let k = 0; k < n; k++) mb.addBox(200 + i * 13.5, k * 2.7, -60 + j * 5.2, 12.2, 2.6, 2.5, 0, ccol[(rnd() * ccol.length) | 0]); }
+  /* Gleis mit Waggons */
+  { const gz = 170, rail = new Geo();
+    rail.box(0, 0.05, gz, 520, 0.5, 4.2, 0, [0.36, 0.33, 0.3]); rail.box(0, 0.5, gz - 0.72, 520, 0.14, 0.12, 0, [0.5, 0.45, 0.4]); rail.box(0, 0.5, gz + 0.72, 520, 0.14, 0.12, 0, [0.5, 0.45, 0.4]);
+    for (let x = -255; x < 255; x += 1.4) rail.box(x, 0.45, gz, 0.3, 0.08, 2.6, 0, [0.28, 0.2, 0.14]);
+    const rm = new THREE.Mesh(rail.build(), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1 })); rm.receiveShadow = true; mb.group.add(rm);
+    const wc = [[0.45, 0.25, 0.15], [0.3, 0.33, 0.28], [0.5, 0.28, 0.2], [0.35, 0.36, 0.4]];
+    mb.addBox(60, 0.7, gz, 16, 4.2, 3.1, 0, [0.15, 0.3, 0.55]);
+    for (let k = 0; k < 8; k++) mb.addBox(80 + k * 15.6, 0.7, gz, 14.5, 3.4, 3.0, 0, wc[k % 4]);
+  }
+  /* Viadukt über dem Kanal und der ganzen Karte (z = -60) */
+  for (let x = -300; x <= 300; x += 30) { if (Math.abs(x - CX) < 14) continue; mb.addBox(x, -1, -60, 3.2, 10.4, 5, 0, [0.62, 0.62, 0.6]); }
+  mb.addBox(0, 9, -60, 620, 1.5, 12, 0, [0.5, 0.5, 0.5]);
+  mb.addBox(0, 10.5, -65.6, 620, 1.1, 0.6, 0, [0.7, 0.7, 0.68]); mb.addBox(0, 10.5, -54.4, 620, 1.1, 0.6, 0, [0.7, 0.7, 0.68]);
+  mb.addBox(CX, 8, -60, 56, 1.0, 12, 0, [0.46, 0.46, 0.46]);
+  /* Wohnhäuser */
+  const hcols = [[0.82, 0.78, 0.7], [0.78, 0.7, 0.55], [0.7, 0.74, 0.78], [0.82, 0.68, 0.62], [0.74, 0.8, 0.7]], rcols = [[0.55, 0.22, 0.16], [0.35, 0.3, 0.28], [0.5, 0.3, 0.2]];
+  function house(x, z, yaw) {
+    const w = 8 + rnd() * 4, d = 9 + rnd() * 4, h = 5 + rnd() * 2.5, col = hcols[(rnd() * hcols.length) | 0], rc = rcols[(rnd() * rcols.length) | 0];
+    const gy = mb.world.groundHeight(x, z); mb.addBox(x, gy, z, w, h, d, yaw, col);
+    mb.addBox(x, gy + h, z, w + 0.8, 0.5, d + 0.8, yaw, rc); mb.addBox(x, gy + h + 0.5, z, w * 0.66, 1.3, d + 0.4, yaw, rc); mb.addBox(x, gy + h + 1.8, z, w * 0.3, 1.2, d, yaw, rc);
+    if (rnd() < 0.5) mb.addBox(x + w * 0.25, gy + h + 1, z, 1, 3, 1, yaw, [0.4, 0.3, 0.28]);
+  }
+  for (let i = 0; i < 6; i++) for (let j = 0; j < 8; j++) { if (rnd() < 0.08) continue; house(-290 + i * 24 + (rnd() - 0.5) * 3, -20 + j * 24 + (rnd() - 0.5) * 3, (rnd() - 0.5) * 0.12); }
+  for (let i = 0; i < 8; i++) for (let j = 0; j < 6; j++) { const x = -110 + i * 26, z = -240 + j * 26; if (Math.hypot(x - 0, z + 150) < 24) continue; if (rnd() < 0.1) continue; house(x + (rnd() - 0.5) * 3, z + (rnd() - 0.5) * 3, (rnd() - 0.5) * 0.12); }
+  /* Kirche */
+  mb.addBox(0, 0, -150, 12, 10, 24, 0, [0.76, 0.72, 0.64]); mb.addBox(0, 10, -150, 13, 0.6, 25, 0, [0.35, 0.28, 0.25]); mb.addBox(0, 10.6, -150, 7, 3.4, 25, 0, [0.35, 0.28, 0.25]);
+  mb.addBox(0, 0, -164, 6, 26, 6, 0, [0.76, 0.72, 0.64]); mb.addCyl(0, -164, 0.5, 26, 40, [0.3, 0.3, 0.33], { r0: 3.2, r1: 0.1, seg: 6 });
+  /* Parkplatz */
+  const car = [[0.6, 0.1, 0.1], [0.15, 0.2, 0.4], [0.7, 0.7, 0.7], [0.1, 0.1, 0.1], [0.5, 0.5, 0.2]];
+  for (let i = 0; i < 6; i++) for (let j = 0; j < 3; j++) { if (rnd() < 0.2) continue; mb.addBox(150 + i * 4, 0, -100 + j * 8, 1.9, 1.5, 4.5, 0, car[(rnd() * car.length) | 0]); }
+  /* Stromleitungen */
+  for (const [lz, ys] of [[-270, 0], [250, 0]]) {
+    const xs = []; for (let x = -280; x <= 280; x += 56) xs.push(x);
+    xs.forEach(x => { mb.addCyl(x, lz, 0.3, -1, 16, [0.4, 0.3, 0.2], { seg: 6 }); mb.addBox(x, 14.8, lz, 0.5, 0.4, 5, 0, [0.35, 0.28, 0.2]); });
+    for (let k = 0; k < xs.length - 1; k++) for (const dz of [-2.4, 2.4]) { const mx = (xs[k] + xs[k + 1]) / 2; mb.addBox(mx, 15.1, lz + dz, 56, 0.07, 0.07, 0, [0.1, 0.1, 0.1]); }
+  }
+  /* ---------- Parcours ---------- */
+  const pts = [
+    [-35, 4, 70], [40, 5, 70], [105, 5, 70], [112, 5, 62], [150, 5, 60], [192, 6, 56], [205, 7, 88], [207, 7, 108], [172, 14, 140], [162, 5, 135], [120, 5, 135],
+    [78, 6, 135], [55, 7, 136], [20, 8, 136], [-18, 8, 136], [-50, 9, 82], [-120, 5, 82], [-120, 5, 40], [-120, 5, -20], [-120, 5, -48], [-120, 5, -90], [-100, 14, -130],
+    [-40, 16, -170], [30, 14, -120], [80, 10, -88], [135, 4.5, -76], [135, 4.5, -44], [105, 10, -5], [60, 5, 37], [10, 6, 37], [-45, 5, 48]
+  ];
+  mb.course(pts, { w: 5.8, rel: true, legs: false });
+  mb.spawnAt(-66, 66, pts[0][0], pts[0][2]);
+  /* Bäume */
+  let placed = 0;
+  const blocked = (x, z) => { for (const it of mb.world.items) { if (x > it.min[0] - 7 && x < it.max[0] + 7 && z > it.min[2] - 7 && z < it.max[2] + 7 && it.min[1] < 12) return true; } return false; };
+  for (let tries = 0; tries < 3500 && placed < 300; tries++) {
+    const x = (rnd() - 0.5) * 900, z = (rnd() - 0.5) * 900;
+    if (Math.hypot(x, z) > 420 || Math.abs(x - CX) < 17 || distToPolyline(x, z, mb.coursePts, true) < 11 || Math.hypot(x - mb.spawn.pos.x, z - mb.spawn.pos.z) < 14) continue;
+    const ind = x > -45 && x < 270 && z > -80 && z < 200; if (ind && rnd() < 0.9) continue;
+    if (blocked(x, z)) continue; mb.tree(x, z, rnd() < 0.6 ? 0 : 1, 0.8 + rnd() * 0.8); placed++;
+  }
+  return mb.finish();
+}
+
 const MAPS = [
   { id: 'meadow', name: 'Sommerwiese', sub: 'Hügel, Bäume und eine Scheune. Ideal zum Einfliegen.', diff: 1, kind: 'meadow', build: buildMeadow },
   { id: 'track', name: 'Rennstrecke', sub: 'Klassischer Race-Parcours mit Startbogen und Tribüne.', diff: 2, kind: 'track', build: buildTrack },
   { id: 'canyon', name: 'Rote Schlucht', sub: 'Schneller Ring durch einen tiefen Canyon.', diff: 2, kind: 'canyon', build: buildCanyon },
   { id: 'city', name: 'Neon-City', sub: 'Straßenschluchten im Abendlicht, Brücken und Hochhäuser.', diff: 3, kind: 'city', build: buildCity },
   { id: 'forest', name: 'Kiefernwald', sub: 'Dichter Wald. Slalom zwischen Stämmen im Nebel.', diff: 3, kind: 'forest', build: buildForest },
+  { id: 'factory', name: 'Verlassene Fabrik', sub: 'Riesige Urbex-Karte: Hallen mit Löchern, Schornsteine, Kühlturm, Kanal, Viadukt und Wohnviertel.', diff: 3, kind: 'factory', build: buildFactory },
   { id: 'hall', name: 'Lagerhalle', sub: 'Indoor: Regale, Säulen und Container ohne Wind.', diff: 3, kind: 'hall', build: buildHall }
 ];
 
@@ -2064,6 +2229,14 @@ function drawThumb(c, kind) {
     }
     x.fillStyle = '#26262e'; x.fillRect(0, 148, w, 40); gate(160, 110, 40, '#35ffa8'); gate(160, 122, 24);
     x.fillStyle = '#ff2bd1'; x.fillRect(222, 70, 40, 7); x.fillStyle = '#2bd6ff'; x.fillRect(40, 54, 30, 6);
+  } else if (kind === 'factory') {
+    x.fillStyle = grad(0, 130, '#7e8d9f', '#d3d6d3'); x.fillRect(0, 0, w, h);
+    poly([[0, 120], [320, 120], [320, 180], [0, 180]], '#6b6a5c'); poly([[0, 118], [60, 100], [140, 112], [220, 98], [320, 110], [320, 124], [0, 124]], '#5d6552');
+    [[60, 20, 8], [92, 38, 7]].forEach(sk => { for (let i = 0; i < 6; i++) { x.fillStyle = i % 2 ? '#c8372c' : '#e4e4e0'; x.fillRect(sk[0] - sk[2] / 2, sk[1] + i * (120 - sk[1]) / 6, sk[2], (120 - sk[1]) / 6 + 1); } });
+    poly([[200, 120], [214, 60], [250, 60], [264, 120]], '#b9b8b0'); poly([[190, 120], [190, 96], [300, 96], [300, 120]], '#7a6a5e');
+    x.fillStyle = '#2a2d31'; [[205, 100], [225, 102], [250, 99], [275, 101]].forEach(o => x.fillRect(o[0], o[1], 12, 8));
+    poly([[110, 120], [110, 92], [190, 80], [190, 120]], '#8a5e4c'); x.fillStyle = '#1b1d21'; x.fillRect(128, 100, 30, 20); x.fillRect(168, 92, 10, 8);
+    gate(150, 142, 54); gate(150, 158, 90, '#35ffa8');
   } else if (kind === 'forest') {
     x.fillStyle = grad(0, 180, '#c4d3d6', '#8da38f'); x.fillRect(0, 0, w, h);
     for (let l = 0; l < 3; l++) for (let i = 0; i < 16; i++) {
@@ -2114,7 +2287,7 @@ const UI = (() => {
     const cf = camera.getWorldDirection(tmpV2), hdg = Math.atan2(cf.x, -cf.z), brg = Math.atan2(dx, -dz);
     $('o-arrow').style.transform = 'rotate(' + ((brg - hdg) / DEG).toFixed(0) + 'deg)';
     /* Link-Qualität: fällt mit der Entfernung (analoge Videostrecke) */
-    const lq = map.cfg.indoor ? 100 : Math.round(clamp(100 - (dist - 170) * 0.55, 12, 100));
+    const lq = map.cfg.indoor ? 100 : Math.round(clamp(100 - (dist - (map.cfg.lqStart || 170)) * 0.55, 12, 100));
     $('o-lq').textContent = lq; $('o-lqrow').classList.toggle('low', lq < 60); $('o-lqrow').classList.toggle('crit', lq < 30);
     grainCv.style.opacity = String(0.09 + (1 - lq / 100) * 0.6);
     $('o-name').textContent = P.name.toUpperCase() + ' · ' + modeName[settings.fmode];
