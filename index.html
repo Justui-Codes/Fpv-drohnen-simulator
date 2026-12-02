@@ -246,6 +246,12 @@ select.txt { appearance: none; -webkit-appearance: none; }
 .ob-bar { height: 4px; border-radius: 2px; background: rgba(255,255,255,.14); margin-top: 6px; overflow: hidden; } .ob-bar i { display: block; height: 100%; width: 0; background: var(--go); }
 .stars { color: var(--warn); letter-spacing: .1em; }
 #story .cards { grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); }
+/* Controller-Modus */
+.padlist { display: flex; flex-direction: column; gap: 6px; margin-top: 6px; }
+.padrow { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 6px 10px; border-radius: 10px; background: var(--panel-solid); border: 1px solid var(--line); }
+.padrow span { flex: 1 1 140px; font-weight: 600; } .padrow b { font: 700 12px var(--mono); color: var(--muted); min-width: 110px; }
+.chipbtn.on { background: var(--accent); color: var(--accent-ink); }
+.padtest { width: 100%; max-width: 420px; border-radius: 10px; background: #0007; border: 1px solid var(--line); }
 
 </style>
 </head>
@@ -1781,7 +1787,7 @@ const Input = (() => {
       const c = defCenter(side); if (Math.abs(e.clientX - c[0]) > R * 1.9 || Math.abs(e.clientY - c[1]) > R * 1.9) return;
       z.cx = c[0]; z.cy = c[1];
     } else { z.cx = e.clientX; z.cy = e.clientY + (axes(side)[1] === 'thr' ? st.thr * R : 0); }
-    z.pid = e.pointerId; lastTouch = performance.now(); padLatched = false;
+    z.pid = e.pointerId; lastTouch = performance.now(); if (typeof Pad !== 'undefined') Pad.deactivate();
     try { z.el.setPointerCapture(e.pointerId); } catch (_) { }
     move(side, e); e.preventDefault();
   }
@@ -1815,7 +1821,7 @@ const Input = (() => {
       z.el.addEventListener('contextmenu', e => e.preventDefault());
     }
     addEventListener('keydown', e => {
-      keys[e.code] = true; lastTouch = performance.now(); padLatched = false;
+      keys[e.code] = true; lastTouch = performance.now(); if (typeof Pad !== 'undefined') Pad.deactivate();
       if (e.code.startsWith('Arrow') || e.code === 'Space') e.preventDefault();
     });
     addEventListener('keyup', e => { keys[e.code] = false; });
@@ -1846,22 +1852,12 @@ const Input = (() => {
       if (cfg.hold) st.thr = thr = clamp(st.thr + kt * 1.1 * dt, -1, 1);
       else thr = clamp(thr + kt, -1, 1);
     }
-    /* Gamepad */
-    let gp = null;
-    if (navigator.getGamepads) { const l = navigator.getGamepads(); for (let i = 0; i < l.length; i++) if (l[i] && l[i].connected) { gp = l[i]; break; } }
-    if (gp && gp.axes.length >= 4) {
-      const dz = v => Math.abs(v) < 0.08 ? 0 : v;
-      const a = gp.axes.map(dz);
-      const gYaw = a[0], gRoll = a[2];
-      let gThr = -a[1], gPitch = -a[3];
-      if (cfg.layout === 1) { gPitch = -a[1]; gThr = -a[3]; }
-      if (Math.abs(gThr) > 0.12 || Math.abs(gYaw) + Math.abs(gRoll) + Math.abs(gPitch) > 0.1) { if (performance.now() - lastTouch > 300) padLatched = true; }
-      roll += gRoll; pitch += gPitch; yaw += gYaw;
-      if (padLatched) thr = gThr;
-    }
+    /* Controller (siehe 14-pad.js) */
+    const pd = (typeof Pad !== 'undefined') ? Pad.read(dt, cfg.hold, st) : null;
+    if (pd) return { roll: clamp(pd.roll + roll, -1, 1), pitch: clamp(pd.pitch + pitch, -1, 1), yaw: clamp(pd.yaw + yaw, -1, 1), thr: clamp(pd.thr, -1, 1) };
     return { roll: clamp(roll, -1, 1), pitch: clamp(pitch, -1, 1), yaw: clamp(yaw, -1, 1), thr: clamp(thr, -1, 1) };
   }
-  return { init, configure, read, setThr, layout, st, get thr() { return st.thr; } };
+  return { init, configure, read, setThr, layout, st, get lastTouch() { return lastTouch; }, get thr() { return st.thr; } };
 })();
 
 'use strict';
@@ -2196,6 +2192,9 @@ function applyEnvironment(map) {
 const settings = Object.assign({
   ver: 2, tough: 3.5, propfx: true, fixed: true, drone: 'nazgul', fmode: 'acro', fov: 108, tilt: 30, analog: true, ah: true, autoarm: false, angle: 55, rpC: 200, rpM: 800, rpE: 0.3, yC: 180, yM: 600, yE: 0.2, quality: 1, sound: true, battery: true, wind: 1, layout: 2, gm: 'free'
 }, (() => { try { return JSON.parse(localStorage.getItem('fpv.settings') || '{}'); } catch (e) { return {}; } })());
+settings.pad = Object.assign({ mode: 'auto', thrMode: 'auto', dz: 0.06, rumble: true, custom: false }, settings.pad);
+settings.pad.map = Object.assign({ roll: { a: 2, inv: false }, pitch: { a: 3, inv: true }, yaw: { a: 0, inv: false }, thr: { a: 1, inv: true } }, settings.pad.map);
+settings.pad.btn = Object.assign({ arm: 0, reset: 3, cam: 2, mode: 1, phone: null, rec: null, charge: null, pause: 9 }, settings.pad.btn);
 settings.led = Object.assign({ mode: 'solid', color: '#ff2020', color2: '#2a5bff', bright: 1, speed: 1, style: 'both' }, settings.led);
 settings.gp = Object.assign({ mounted: false, setup: false, res: 720, fps: 30, fov: 'wide', stab: 'smooth', tilt: 15, sd: 64, used: 0, batt: 100 }, settings.gp);
 settings.custom = Object.assign({}, DEFAULT_CUSTOM, settings.custom); settings.custom.gopro = settings.gp.mounted; PROFILES.custom = makeCustomProfile(settings.custom);
@@ -2338,7 +2337,7 @@ function respawn(initial) {
   chasePos.copy(pos).addScaledVector(chaseHead.set(-Math.sin(yaw), 0, -Math.cos(yaw)), -3.6); chasePos.y += 1.3;
 }
 drone.onCrash = imp => {
-  crashSpeed = imp; armed = false; UI.armLabel(); Sound.crash(imp); shake = 0.06; crashT = 0; UI.vibrate(60);
+  crashSpeed = imp; armed = false; UI.armLabel(); Sound.crash(imp); shake = 0.06; crashT = 0; UI.vibrate(60); Pad.rumble(1, 0.8, 350);
 };
 function toggleArm() {
   if (drone.crashed || state !== 'play') return;
@@ -2410,7 +2409,7 @@ function stepSim(dt) {
   while (acc >= SIM_H && n < 40) {
     prevPos.copy(drone.pos); drone.step(SIM_H, inp, world, wind); simTime += SIM_H; acc -= SIM_H; n++;
     if (race.on && !drone.crashed) checkGate(prevPos, drone.pos);
-    if (drone.survived && thudCd <= 0 && !drone.crashed) { UI.toast('Aufprall überstanden: ' + Math.round(drone.survived * 3.6) + ' km/h!', 'warn'); shake = 0.07; UI.vibrate(40); thudCd = 0.6; }
+    if (drone.survived && thudCd <= 0 && !drone.crashed) { UI.toast('Aufprall überstanden: ' + Math.round(drone.survived * 3.6) + ' km/h!', 'warn'); shake = 0.07; UI.vibrate(40); Pad.rumble(0.6, 0.4, 150); thudCd = 0.6; }
     if (drone.impact > 1.3 && thudCd <= 0 && !drone.crashed) { Sound.thud(drone.impact); thudCd = 0.18; shake = Math.max(shake, Math.min(0.05, drone.impact * 0.006)); }
   }
   if (n >= 40) acc = 0;
@@ -2638,7 +2637,7 @@ function updateHomeMarker() {
 let last = performance.now(), fpsAcc = 0, fpsN = 0, hudAcc = 0;
 window.__noDyn = false;
 function frame(now) {
-  requestAnimationFrame(frame);
+  requestAnimationFrame(frame); Pad.poll();
   let dt = (now - last) / 1000; last = now; if (!(dt > 0)) dt = 0.016; dt = Math.min(dt, 0.05);
   if (state === 'play') {
     stepSim(dt); renderFrame(dt); updateGrain(dt); drawAH(); drawSticks(); drawPropFx(dt);
@@ -2827,6 +2826,7 @@ const UI = (() => {
     if (settings.drone === 'custom') customEditor(b);
     ledPanel(b);
     gpPanel(b);
+    padPanel(b);
     /* Flug & Steuerung */
     g = document.createElement('div'); g.className = 'grp'; g.innerHTML = '<h3>Flug &amp; Steuerung</h3>'; const rows = document.createElement('div'); rows.className = 'rows'; g.appendChild(rows); b.appendChild(g);
     let f = field('Flugmodus', rows);
@@ -2921,6 +2921,71 @@ const UI = (() => {
     const box = document.createElement('div'); box.className = 'field'; g.appendChild(box); ledApp(box);
   }
   /* ---------- GoPro & Aufnahme ---------- */
+  function padPanel(b) {
+    const P = settings.pad, g = document.createElement('div'); g.className = 'grp'; g.innerHTML = '<h3>Controller-Modus</h3>'; b.appendChild(g);
+    const st = document.createElement('div'); st.className = 'gpstat'; g.appendChild(st);
+    const hint = document.createElement('p'); hint.className = 'menu-foot'; hint.style.margin = '8px 0 0 2px';
+    hint.textContent = 'Funktioniert mit Xbox-/PlayStation-/8BitDo-Gamepads und mit Funkfernsteuerungen (RadioMaster, Jumper, FrSky … per USB oder Bluetooth im Joystick-Modus). Controller verbinden und einen Stick bewegen.';
+    g.appendChild(hint);
+    const rows = document.createElement('div'); rows.className = 'rows'; rows.style.marginTop = '12px'; g.appendChild(rows);
+    const mk = t => field(t, rows);
+    const stat = () => {
+      const i = Pad.info(); st.innerHTML = '';
+      const add = (k, v, ok) => { const d = document.createElement('div'); d.className = ok === true ? 'ok' : ok === false ? 'no' : ''; const a = document.createElement('span'); a.textContent = k; const bb = document.createElement('b'); bb.textContent = v; d.append(a, bb); st.appendChild(d); };
+      add('Status', i.connected ? 'Verbunden' : 'Nicht gefunden', i.connected); add('Gerät', i.connected ? i.id.replace(/\(.*$/, '').slice(0, 26) : '–'); add('Steuerung', Pad.active ? 'Controller aktiv' : 'Touch / Tastatur', Pad.active);
+    };
+    let f = mk('Controller-Modus'); seg(f, [['auto', 'Automatisch'], ['on', 'Immer an'], ['off', 'Aus']], P.mode, v => { P.mode = v; saveSettings(); stat(); });
+    let sm = document.createElement('small'); sm.textContent = 'Automatisch: sobald du einen Stick bewegst, übernimmt der Controller; Touch übernimmt wieder, wenn du den Bildschirm berührst.'; f.appendChild(sm);
+    f = mk('Gas-Verhalten'); seg(f, [['auto', 'Automatisch'], ['direct', 'Direkt (Sender)'], ['rate', 'Halten (Gamepad)']], P.thrMode, v => { P.thrMode = v; saveSettings(); });
+    sm = document.createElement('small'); sm.textContent = 'Direkt: Gas-Stick = Gas wie beim echten Sender. Halten: Der Stick ändert das Gas und es bleibt stehen (für federnde Gamepad-Sticks).'; f.appendChild(sm);
+    f = mk('Totzone'); { const l = f.querySelector('.val'), r = document.createElement('input'); r.type = 'range'; r.min = 0; r.max = 0.3; r.step = 0.01; r.value = P.dz; r.setAttribute('aria-label', 'Totzone'); const u = () => { l.textContent = Math.round(P.dz * 100) + ' %'; }; r.addEventListener('input', () => { P.dz = +r.value; u(); saveSettings(); }); f.appendChild(r); u(); }
+    f = mk('Vibration bei Aufprall'); seg(f, [[1, 'An'], [0, 'Aus']], P.rumble ? 1 : 0, v => { P.rumble = +v === 1; saveSettings(); if (P.rumble) Pad.rumble(1, 1, 200); });
+    /* Achsen */
+    f = mk('Achsen zuordnen'); const ax = document.createElement('div'); ax.className = 'padlist'; f.appendChild(ax);
+    const axUpd = () => {
+      ax.innerHTML = '';
+      const modeRow = document.createElement('div'); modeRow.className = 'chiprow';
+      const cb = document.createElement('button'); cb.type = 'button'; cb.className = 'chipbtn' + (P.custom ? ' on' : ''); cb.textContent = P.custom ? 'Eigene Zuordnung (aktiv)' : 'Standard-Zuordnung'; cb.addEventListener('click', () => { P.custom = !P.custom; saveSettings(); axUpd(); }); modeRow.appendChild(cb); ax.appendChild(modeRow);
+      if (!P.custom) return;
+      for (const [k, name] of Pad.AXES) {
+        const r = document.createElement('div'); r.className = 'padrow'; const m = P.map[k];
+        r.innerHTML = '<span>' + name + '</span><b>Achse ' + m.a + (m.inv ? ' (invertiert)' : '') + '</b>';
+        const l = document.createElement('button'); l.type = 'button'; l.className = 'chipbtn'; l.textContent = 'Erkennen';
+        l.addEventListener('click', () => { if (!Pad.info().connected) { toast('Kein Controller gefunden.', 'warn'); return; } l.textContent = 'Stick bewegen …'; Pad.learnAxis((a, pos) => { if (a == null) return; m.a = a; m.inv = !pos; saveSettings(); axUpd(); }); });
+        const iv = document.createElement('button'); iv.type = 'button'; iv.className = 'chipbtn' + (m.inv ? ' on' : ''); iv.textContent = 'Umkehren'; iv.addEventListener('click', () => { m.inv = !m.inv; saveSettings(); axUpd(); });
+        r.append(l, iv); ax.appendChild(r);
+      }
+      const hh = document.createElement('small'); hh.textContent = 'Erkennen: Auf „Erkennen“ tippen und den Stick in die gewünschte Richtung (Gas: nach oben, Nick: nach vorn, Roll/Gieren: nach rechts) voll ausschlagen. Mit „Umkehren“ lässt sich die Richtung korrigieren.'; ax.appendChild(hh);
+    };
+    axUpd();
+    /* Tasten */
+    f = mk('Tasten belegen'); const bl = document.createElement('div'); bl.className = 'padlist'; f.appendChild(bl);
+    const blUpd = () => {
+      bl.innerHTML = '';
+      for (const [act, name] of Pad.ACTIONS) {
+        const r = document.createElement('div'); r.className = 'padrow'; const i = P.btn[act];
+        r.innerHTML = '<span>' + name + '</span><b>' + (i == null ? '–' : 'Taste ' + i) + '</b>';
+        const l = document.createElement('button'); l.type = 'button'; l.className = 'chipbtn'; l.textContent = 'Zuweisen';
+        l.addEventListener('click', () => { if (!Pad.info().connected) { toast('Kein Controller gefunden.', 'warn'); return; } l.textContent = 'Taste drücken …'; Pad.learnButton(n => { for (const o in P.btn) if (P.btn[o] === n) P.btn[o] = null; P.btn[act] = n; saveSettings(); blUpd(); }); });
+        const c = document.createElement('button'); c.type = 'button'; c.className = 'chipbtn'; c.textContent = 'Löschen'; c.addEventListener('click', () => { P.btn[act] = null; saveSettings(); blUpd(); });
+        r.append(l, c); bl.appendChild(r);
+      }
+    };
+    blUpd();
+    /* Live-Test */
+    f = mk('Live-Test'); const cv = document.createElement('canvas'); cv.width = 420; cv.height = 150; cv.className = 'padtest'; f.appendChild(cv);
+    const cx = cv.getContext('2d'); let tm = 0;
+    const draw = () => {
+      if (!cv.isConnected) { clearInterval(tm); return; }
+      const i = Pad.info(); stat(); cx.clearRect(0, 0, 420, 150); cx.font = '12px monospace'; cx.fillStyle = '#9aa'; cx.strokeStyle = '#789';
+      if (!i.connected) { cx.fillText('Kein Controller – Stick bewegen oder Taste drücken', 10, 78); return; }
+      const bars = [['Roll', i.mapped.roll], ['Nick', i.mapped.pitch], ['Gieren', i.mapped.yaw], ['Gas', i.mapped.thr]];
+      bars.forEach((x, n) => { const y = 14 + n * 28; cx.fillStyle = '#9aa'; cx.fillText(x[0], 8, y + 11); cx.strokeRect(70, y, 200, 14); cx.fillStyle = '#6cf'; const w = x[1] * 100; cx.fillRect(w >= 0 ? 170 : 170 + w, y + 1, Math.abs(w), 12); });
+      cx.fillStyle = '#9aa'; cx.fillText('Tasten', 290, 14); i.buttons.slice(0, 16).forEach((p, n) => { cx.fillStyle = p ? '#6f6' : '#345'; cx.fillRect(290 + (n % 8) * 15, 24 + Math.floor(n / 8) * 17, 12, 12); });
+      cx.fillStyle = '#9aa'; cx.fillText('Rohachsen', 290, 76); i.axes.slice(0, 8).forEach((v, n) => { cx.fillText(n + ':' + v.toFixed(2), 290 + (n % 2) * 62, 92 + Math.floor(n / 2) * 15); });
+    };
+    tm = setInterval(draw, 80); draw();
+  }
   function gpPanel(b) {
     const gp = settings.gp, g = document.createElement('div'); g.className = 'grp'; g.innerHTML = '<h3>GoPro &amp; Aufnahme</h3>'; b.appendChild(g);
     const st = document.createElement('div'); st.className = 'gpstat'; g.appendChild(st);
@@ -3808,6 +3873,77 @@ const Story = (() => {
   }
   init();
   return { begin, update, render, hud, end, onRespawn, openList, targetPos, get active() { return active; }, get done() { return done; }, get carrying() { return carrying; }, get idx() { return idx; }, get mission() { return m; }, findSpot, C, targets: () => targets, prog };
+})();
+
+'use strict';
+/* ===== Controller-Modus =====
+   Gamepads (Xbox, PlayStation, 8BitDo …) und Funkfernsteuerungen (RadioMaster, Jumper, FrSky … im USB-/Bluetooth-Joystick-Modus).
+   Achsenzuordnung mit „Erkennen“ und Invertierung, Totzone, Gas-Verhalten, frei belegbare Tasten, Vibration, Live-Test. */
+const Pad = (() => {
+  const ACTIONS = [['arm', 'ARM / DISARM'], ['reset', 'Reset / Respawn'], ['cam', 'Kamera wechseln'], ['mode', 'Flugmodus wechseln'], ['phone', 'Handy (LED-App)'], ['rec', 'GoPro Aufnahme'], ['charge', 'Akku laden'], ['pause', 'Pause']];
+  const AXES = [['roll', 'Roll (Querruder)'], ['pitch', 'Nick (Höhenruder)'], ['yaw', 'Gieren (Seitenruder)'], ['thr', 'Gas']];
+  let active = false, prevB = [], learn = null, prevA = null, lastId = '', lastSeen = 0;
+  const cfg = () => settings.pad;
+  function get() {
+    if (cfg().mode === 'off' || !navigator.getGamepads) return null;
+    const l = navigator.getGamepads(); for (let i = 0; i < l.length; i++) if (l[i] && l[i].connected && l[i].axes.length >= 4) return l[i];
+    return null;
+  }
+  const isGamepadType = id => /xbox|dualshock|dualsense|playstation|wireless controller|gamepad|pro controller|joy-con|8bitdo|stadia/i.test(id) && !/radiomaster|jumper|frsky|taranis|edgetx|opentx|betaflight|tx16|boxer|zorro|pocket|flysky|spektrum|horus|x-lite/i.test(id);
+  function mapFor(k) {
+    const P = cfg(); if (P.custom) return P.map[k];
+    const m1 = settings.layout === 1; /* Mode 1: links Nick+Gieren, rechts Gas+Rollen */
+    return { roll: { a: 2, inv: false }, pitch: m1 ? { a: 1, inv: true } : { a: 3, inv: true }, yaw: { a: 0, inv: false }, thr: m1 ? { a: 3, inv: true } : { a: 1, inv: true } }[k];
+  }
+  function axesOf(g) {
+    const P = cfg(), out = {};
+    for (const [k] of AXES) { const m = mapFor(k); let v = g.axes[m.a] || 0; if (m.inv) v = -v; const a = Math.abs(v); v = a < P.dz ? 0 : Math.sign(v) * (a - P.dz) / (1 - P.dz); out[k] = clamp(v, -1, 1); }
+    return out;
+  }
+  /* Wird von Input.read() jedes Bild aufgerufen. Gibt null zurück, wenn kein Controller aktiv ist. */
+  function read(dt, hold, st) {
+    const g = get(); if (!g) { active = false; lastId = ''; return null; }
+    lastId = g.id; lastSeen = performance.now();
+    const a = axesOf(g), moved = Math.abs(a.roll) + Math.abs(a.pitch) + Math.abs(a.yaw) > 0.1 || Math.abs(a.thr) > 0.12;
+    const raw = g.axes.slice(0, 8); let changed = false; if (prevA) for (let i = 0; i < raw.length; i++) if (Math.abs(raw[i] - (prevA[i] || 0)) > 0.04) changed = true; prevA = raw;
+    if (cfg().mode === 'on') active = true; else if ((moved || changed) && performance.now() - Input.lastTouch > 300) active = true;
+    if (!active) return null;
+    let thr;
+    const tm = cfg().thrMode === 'auto' ? (isGamepadType(g.id) ? 'rate' : 'direct') : cfg().thrMode;
+    if (tm === 'rate' && hold) { st.thr = clamp(st.thr + a.thr * 1.1 * dt, -1, 1); thr = st.thr; } else { thr = a.thr; if (hold) st.thr = thr; }
+    return { roll: a.roll, pitch: a.pitch, yaw: a.yaw, thr };
+  }
+  function deactivate() { if (cfg().mode !== 'on') active = false; }
+  function trigger(act) {
+    if (typeof state === 'undefined') return;
+    if (act === 'pause') { if (state === 'play') UI.pause(); else if (state === 'pause') UI.resume(); return; }
+    if (state !== 'play') return;
+    switch (act) {
+      case 'arm': toggleArm(); break; case 'reset': respawn(); break; case 'cam': cycleCam(); break; case 'mode': $('b-mode').click(); break;
+      case 'phone': Phone.isOpen ? Phone.close() : Phone.open(); break; case 'rec': GoPro.toggle(); break; case 'charge': chargeBattery(); break;
+    }
+  }
+  /* Tasten + „Erkennen“-Modus: jedes Bild aufrufen */
+  function poll() {
+    const g = get(); if (!g) { prevB = []; return; }
+    const b = g.buttons.map(x => x.pressed);
+    if (learn && learn.type === 'btn') { for (let i = 0; i < b.length; i++) if (b[i] && !prevB[i]) { const cb = learn.cb; learn = null; cb(i); break; } }
+    else if (learn && learn.type === 'axis') {
+      for (let i = 0; i < g.axes.length; i++) { const d = g.axes[i] - learn.base[i]; if (Math.abs(d) > 0.55) { const cb = learn.cb; learn = null; cb(i, d > 0); break; } }
+    } else if (cfg().mode !== 'off') { if (b.some((x, i) => x && !prevB[i])) active = true; const btn = cfg().btn; for (const [act] of ACTIONS) { const i = btn[act]; if (i != null && b[i] && !prevB[i]) trigger(act); } }
+    prevB = b;
+  }
+  function learnButton(cb) { learn = { type: 'btn', cb }; const g = get(); prevB = g ? g.buttons.map(x => x.pressed) : []; }
+  function learnAxis(cb) { const g = get(); if (!g) { cb(null); return; } learn = { type: 'axis', cb, base: Array.from(g.axes) }; }
+  function cancelLearn() { learn = null; }
+  function rumble(strong, weak, ms) {
+    if (!cfg().rumble) return; const g = get(); if (!g) return; const a = g.vibrationActuator || (g.hapticActuators && g.hapticActuators[0]); if (!a) return;
+    try { if (a.playEffect) a.playEffect('dual-rumble', { duration: ms, strongMagnitude: strong, weakMagnitude: weak }); else if (a.pulse) a.pulse(strong, ms); } catch (e) { }
+  }
+  const info = () => { const g = get(); return { connected: !!g, id: g ? g.id : '', axes: g ? Array.from(g.axes) : [], buttons: g ? g.buttons.map(x => x.pressed) : [], mapped: g ? axesOf(g) : null }; };
+  addEventListener('gamepadconnected', e => { try { UI.toast('Controller verbunden: ' + String(e.gamepad.id).slice(0, 40), 'go'); } catch (_) { } });
+  addEventListener('gamepaddisconnected', () => { active = false; try { UI.toast('Controller getrennt', 'warn'); } catch (_) { } });
+  return { read, poll, deactivate, learnButton, learnAxis, cancelLearn, rumble, info, ACTIONS, AXES, get active() { return active && !!get(); }, get id() { return lastId; } };
 })();
 
 </script>

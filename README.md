@@ -9,7 +9,7 @@ Web-App (reines HTML/JS + three.js r128), gemacht für iPad mit Touch-Steuerung.
 
 ## Steuerung
 Touch: links Gas + Gieren, rechts Nicken + Rollen (Mode 1/2 umschaltbar). Tastatur: W/S Gas, A/D Gieren, Pfeile Nicken/Rollen,
-R Reset, C Kamera, M Flugmodus, P Pause. Gamepad wird erkannt.
+R Reset, C Kamera, M Flugmodus, P Pause.
 
 ## Physik
 Starrkörper mit 4 Motoren (Verzögerung, Schub ∝ ω²), Akku mit Spannungseinbruch, quadratischer Luftwiderstand je Achse,
@@ -51,3 +51,9 @@ Helligkeit und Tempo. Jeder Arm leuchtet einzeln; die LEDs werfen echtes Licht. 
 8 Missionen mit Briefing, Zielmarkierungen (Leuchtsäule, Pfeil, Entfernung), Zeitlimit, Sternen und Speicherstand (localStorage):
 Hovern und Gates, Pakete abholen und abliefern (auch auf Dächern), Fotos von Schornstein/Kühlturm/Halle, Wald-, Hallen- und Schluchtkurier.
 Das Paket hat echtes Gewicht (Physik), zerbrechliche Pakete dürfen nicht hart landen.
+
+## Controller-Modus (`src/14-pad.js`)
+Gamepads (Xbox, PlayStation, 8BitDo …) und Funkfernsteuerungen (RadioMaster, Jumper, FrSky … im USB-/Bluetooth-Joystick-Modus).
+Einstellungen → „Controller-Modus“: Automatik (Controller übernimmt beim Stickbewegen, Touch beim Berühren) / Immer an / Aus,
+Gas direkt (Sender) oder haltend (Gamepad), Totzone, Achsen per „Erkennen“ zuordnen und umkehren, acht Aktionen frei auf Tasten legen
+(ARM, Reset, Kamera, Flugmodus, Handy, GoPro-REC, Akku laden, Pause), Vibration bei Aufprall und ein Live-Test der Achsen und Tasten.
