@@ -138,6 +138,9 @@ input[type=range]:focus-visible, button:focus-visible { outline: 2px solid var(-
 @media (prefers-reduced-motion: reduce) { .spin { animation-duration: 2s; } .toast { transition: none; } }
 
 /* ---------- Online ---------- */
+.online-banner { position: relative; display: flex; flex-direction: column; gap: 2px; width: 100%; margin: 0 0 16px; padding: 16px 130px 16px 20px; text-align: left; border-radius: 20px; cursor: pointer; border: 1px solid rgba(53, 255, 168, .55); background: linear-gradient(100deg, rgba(53, 255, 168, .16), rgba(255, 138, 31, .12)); color: var(--ink); }
+.online-banner:active { transform: scale(.99); } .ob-t { font-size: 22px; font-weight: 800; } .ob-s { color: var(--muted); font-size: 14px; }
+.ob-go { position: absolute; right: 18px; top: 50%; transform: translateY(-50%); padding: 10px 20px; border-radius: 999px; background: var(--go); color: #00281a; font-weight: 800; letter-spacing: .04em; }
 .txt { width: 100%; min-height: 46px; padding: 10px 14px; border-radius: 12px; border: 1px solid var(--line); background: rgba(255, 255, 255, .06); color: var(--ink); font: 600 17px var(--font); -webkit-user-select: text; user-select: text; }
 .txt:focus-visible { outline: 2px solid var(--go); outline-offset: 2px; }
 .code-in { font: 800 26px var(--mono); letter-spacing: .3em; text-align: center; text-transform: uppercase; }
@@ -245,7 +248,9 @@ select.txt { appearance: none; -webkit-appearance: none; }
         <button class="btn" id="m-fs" type="button" aria-label="Vollbild">Vollbild</button>
       </div>
     </header>
-    <div class="scroll menu-body"><div class="cards" id="cards"></div>
+    <div class="scroll menu-body">
+      <button class="online-banner" id="m-online2" type="button"><span class="ob-t">Online mit Freunden</span><span class="ob-s">Raum erstellen oder mit Code beitreten · Rennen gegen bis zu 7 Freunde</span><span class="ob-go">Spielen</span></button>
+      <div class="cards" id="cards"></div>
       <p class="menu-foot">Tipp: Gas-Stick links, Neigen rechts. Im Modus <b>Stabil</b> hält die Drohne automatisch Höhe und Lage. Wenn du bereit bist, wechsle auf <b>Angle</b> oder <b>Acro</b>.</p>
     </div>
   </section>
@@ -297,8 +302,7 @@ select.txt { appearance: none; -webkit-appearance: none; }
   <div id="err" class="errbox" hidden></div>
 </div>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" crossorigin="anonymous"></script>
 <script>
 'use strict';
 /* ===== Hilfsfunktionen ===== */
@@ -2259,7 +2263,7 @@ const UI = (() => {
 })();
 
 /* ---------- Start ---------- */
-window.addEventListener('error', e => { try { UI.error((e.message || 'Unbekannt') + (e.filename ? ' @' + String(e.filename).split('/').pop() + ':' + e.lineno : '')); } catch (_) { } });
+window.addEventListener('error', e => { if (e.message === 'Script error.' && !e.lineno) return; try { UI.error((e.message || 'Unbekannt') + (e.filename ? ' @' + String(e.filename).split('/').pop() + ':' + e.lineno : '')); } catch (_) { } });
 try {
   Input.init(); UI.init(); applyAnalog();
   Input.configure({ layout: settings.layout, hold: settings.fmode !== 'stabil', fixed: settings.fixed });
@@ -2283,6 +2287,19 @@ const Online = (() => {
   const conns = new Map(), remotes = new Map(), prog = new Map();
   const tagBox = document.createElement('div'); tagBox.id = 'tags';
 
+  const PEER_SRC = 'https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js';
+  function loadPeer() { /* PeerJS erst bei Bedarf laden: Ausfälle stören das Spiel nicht */
+    return new Promise((res, rej) => {
+      if (typeof Peer !== 'undefined') return res();
+      const s = document.createElement('script'); s.src = PEER_SRC; if (/^https?:/.test(PEER_SRC)) s.crossOrigin = 'anonymous';
+      s.onload = () => (typeof Peer !== 'undefined' ? res() : rej(new Error('Bibliothek unvollständig')));
+      s.onerror = () => rej(new Error('Netzwerk gesperrt')); document.head.appendChild(s);
+    });
+  }
+  function withPeer(fn) {
+    status('Online-Modul wird geladen …');
+    loadPeer().then(() => { status(''); fn(); }).catch(e => status('Das Online-Modul konnte nicht geladen werden (' + (e && e.message || 'Fehler') + '). Im Claude-Artifact ist das Netzwerk gesperrt: öffne die GitHub-Pages-Seite. Außerdem muss WebRTC im Browser erlaubt sein.', true));
+  }
   const sanitize = s => String(s || '').replace(/[^\p{L}\p{N} _.\-]/gu, '').trim().slice(0, 12) || 'Pilot';
   const myName = () => sanitize(settings.name);
   const status = (msg, bad) => { const e = $('on-status'); e.textContent = msg || ''; e.style.color = bad ? 'var(--bad)' : 'var(--muted)'; };
@@ -2311,7 +2328,8 @@ const Online = (() => {
 
   /* ---------- Raum erstellen / beitreten ---------- */
   function createRoom(tries) {
-    leave(true); status('Raum wird erstellt …');
+    leave(true); withPeer(() => {
+    status('Raum wird erstellt …');
     code = ''; for (let i = 0; i < 4; i++) code += CH[(Math.random() * CH.length) | 0];
     peer = makePeer(PREFIX + code); if (!peer) return;
     peer.on('open', () => {
@@ -2319,6 +2337,7 @@ const Online = (() => {
       peer.on('connection', c => onHostConn(c)); showLobby(); status('');
     });
     peer.on('error', e => { if (e.type === 'unavailable-id' && (tries || 0) < 5) { createRoom((tries || 0) + 1); } else netError(e); });
+    });
   }
   function onHostConn(c) {
     c.on('data', m => onHostData(c, m));
@@ -2332,7 +2351,8 @@ const Online = (() => {
   function joinRoom(c0) {
     const cd0 = String(c0 || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
     if (cd0.length !== 4) { status('Bitte den 4-stelligen Code eingeben.', true); return; }
-    leave(true); status('Verbinde …'); code = cd0;
+    leave(true); withPeer(() => {
+    status('Verbinde …'); code = cd0;
     peer = makePeer(); if (!peer) return;
     peer.on('error', netError);
     peer.on('open', () => {
@@ -2342,6 +2362,7 @@ const Online = (() => {
       hostConn.on('data', onClientData);
       hostConn.on('close', () => { if (active) { status('Der Host hat den Raum verlassen.', true); toLobbyScreen(); leave(true); } });
       hostConn.on('error', netError);
+    });
     });
   }
 
@@ -2502,7 +2523,7 @@ const Online = (() => {
   function init() {
     $('on-name').value = settings.name = sanitize(settings.name || ('Pilot' + ((Math.random() * 900 + 100) | 0)));
     $('on-name').addEventListener('input', e => { settings.name = sanitize(e.target.value); saveSettings(); });
-    $('m-online').addEventListener('click', () => { UI.show('online'); });
+    ['m-online', 'm-online2'].forEach(id => $(id).addEventListener('click', () => { UI.show('online'); }));
     $('on-back').addEventListener('click', () => { leave(); UI.show('menu'); });
     $('on-create').addEventListener('click', () => createRoom());
     $('on-join').addEventListener('click', () => joinRoom($('on-code-in').value));
@@ -2517,7 +2538,7 @@ const Online = (() => {
     });
     const room = qs.get('room'); if (room) { $('on-code-in').value = room.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 4); UI.show('online'); }
   }
-  init();
+  try { init(); } catch (e) { console.error('Online-Init', e); }
   return { afterLoad, tick, render, hudUpdate, onProgress, onLap, leave, get active() { return active; }, get locked() { return locked; }, get myIdx() { return myIdx; }, get count() { return players.length; }, get cfg() { return cfg; }, get inGame() { return inGame; }, createRoom, joinRoom, hostStart, players: () => players, prog };
 })();
 window.__online = Online;
