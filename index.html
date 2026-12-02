@@ -147,6 +147,7 @@ input[type=range]:focus-visible, button:focus-visible { outline: 2px solid var(-
 .osd-r .o-row i:first-child { margin: 0 6px 0 0; opacity: .7; }
 .o-row.low { color: var(--warn); } .o-row.crit { color: var(--bad); animation: blink .6s steps(2) infinite; }
 #o-arrow { margin-left: 6px; align-self: center; transition: transform .1s linear; }
+#sk { position: absolute; left: 50%; bottom: calc(60px + var(--safe-b)); transform: translateX(-50%); width: 330px; height: 106px; pointer-events: none; text-shadow: 0 0 3px #000; }
 #ah-wrap { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -52%); pointer-events: none; }
 #ah { display: block; width: min(440px, 52vw); height: auto; opacity: .85; }
 .osd-bc { position: absolute; left: 50%; bottom: calc(18px + var(--safe-b)); transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 2px; font: 800 20px var(--mono); color: #fff; text-shadow: 0 0 3px #000, 1px 1px 2px #000; letter-spacing: .08em; }
@@ -200,6 +201,7 @@ input[type=range]:focus-visible, button:focus-visible { outline: 2px solid var(-
       <div class="o-row"><i>FLUG</i><b id="h-time">0:00</b></div>
     </div>
     <div id="ah-wrap"><canvas id="ah" width="440" height="260"></canvas></div>
+    <canvas id="sk" width="330" height="106"></canvas>
     <div class="osd-bc"><b id="o-arm" class="off">DISARMED</b><span id="o-name">NAZGUL XL5 ECO</span></div>
     <div id="warn" class="warn" hidden></div>
     <div id="toast" class="toast"></div>
@@ -1374,7 +1376,7 @@ function disposeObject(o) {
    Der Gas-Stick bleibt – wie beim echten Sender – stehen, wenn man loslässt (in Stabil: federnd, Mitte = Schweben). */
 const Input = (() => {
   const st = { roll: 0, pitch: 0, yaw: 0, thr: -1 };
-  const cfg = { layout: 2, hold: false };
+  const cfg = { layout: 2, hold: false, fixed: true };
   const keys = {};
   const zones = {
     L: { el: null, ring: null, knob: null, cap: null, pid: null, cx: 0, cy: 0 },
@@ -1408,9 +1410,12 @@ const Input = (() => {
   }
   function onDown(side, e) {
     const z = zones[side]; if (z.pid !== null) return;
+    if (cfg.fixed) { /* echter Sender: fester Gimbal, Daumenposition = Stickposition */
+      const c = defCenter(side); if (Math.abs(e.clientX - c[0]) > R * 1.9 || Math.abs(e.clientY - c[1]) > R * 1.9) return;
+      z.cx = c[0]; z.cy = c[1];
+    } else { z.cx = e.clientX; z.cy = e.clientY + (axes(side)[1] === 'thr' ? st.thr * R : 0); }
     z.pid = e.pointerId; lastTouch = performance.now(); padLatched = false;
     try { z.el.setPointerCapture(e.pointerId); } catch (_) { }
-    z.cx = e.clientX; z.cy = e.clientY + (axes(side)[1] === 'thr' ? st.thr * R : 0);
     move(side, e); e.preventDefault();
   }
   function move(side, e) {
@@ -1454,6 +1459,7 @@ const Input = (() => {
   }
   function configure(o) {
     if (o.layout != null) cfg.layout = o.layout;
+    if (o.fixed != null) cfg.fixed = o.fixed;
     if (o.hold != null) {
       const was = cfg.hold; cfg.hold = o.hold;
       if (was && !cfg.hold && zones.L.pid === null && zones.R.pid === null) st.thr = 0;
@@ -1636,9 +1642,10 @@ function applyEnvironment(map) {
 'use strict';
 /* ===== Spiel-Logik ===== */
 const settings = Object.assign({
-  drone: 'nazgul', fmode: 'stabil', fov: 108, tilt: 30, analog: true, ah: true, autoarm: false, angle: 55, rpC: 200, rpM: 800, rpE: 0.3, yC: 180, yM: 600, yE: 0.2, quality: 1, sound: true, battery: true, wind: 1, layout: 2, gm: 'free'
+  ver: 2, fixed: true, drone: 'nazgul', fmode: 'acro', fov: 108, tilt: 30, analog: true, ah: true, autoarm: false, angle: 55, rpC: 200, rpM: 800, rpE: 0.3, yC: 180, yM: 600, yE: 0.2, quality: 1, sound: true, battery: true, wind: 1, layout: 2, gm: 'free'
 }, (() => { try { return JSON.parse(localStorage.getItem('fpv.settings') || '{}'); } catch (e) { return {}; } })());
 if (!PROFILES[settings.drone]) settings.drone = 'nazgul';
+if (!(settings.ver >= 2)) { settings.ver = 2; settings.fmode = 'acro'; settings.fixed = true; }
 function saveSettings() { try { localStorage.setItem('fpv.settings', JSON.stringify(settings)); } catch (e) { } }
 function loadBest(id) { try { const v = parseFloat(localStorage.getItem('fpv.best.' + id)); return isFinite(v) ? v : null; } catch (e) { return null; } }
 function saveBest(id, t) { try { localStorage.setItem('fpv.best.' + id, String(t)); } catch (e) { } }
@@ -1650,7 +1657,7 @@ let camMode = 0, simTime = 0, flightT = 0, acc = 0, shake = 0, crashT = 0, crash
 const SIM_H = 1 / 480;
 const wind = new V3(), prevPos = new V3(), tmpV = new V3(), tmpV2 = new V3(), AX = new V3(1, 0, 0), AY = new V3(0, 1, 0);
 const camTilt = new Q4(), chasePos = new V3(), chaseHead = new V3(0, 0, -1), obsPos = new V3();
-let armed = false, crashSpeed = 0, obsInit = false, windDir = 0.7, basePR = 1, dynScale = 1, lastFov = -1;
+let lastInp = null, armed = false, crashSpeed = 0, obsInit = false, windDir = 0.7, basePR = 1, dynScale = 1, lastFov = -1;
 const race = { on: false, next: 0, started: false, lapStart: 0, lap: 0, best: null, last: null, lastGate: -1 };
 
 /* ---------- Grafik / Größe ---------- */
@@ -1699,7 +1706,7 @@ function startMap(id) {
       world.indoor = !!map.cfg.indoor;
       windDir = (map.id.length * 1.7) % 6.28;
       resetRace(); respawn(true); obsInit = false; camMode = camMode || 0; onCamChange();
-      state = 'play'; $('hud').hidden = false; Input.configure({ layout: settings.layout, hold: settings.fmode !== 'stabil' });
+      state = 'play'; $('hud').hidden = false; Input.configure({ layout: settings.layout, hold: settings.fmode !== 'stabil', fixed: settings.fixed });
       UI.hudStatic(); UI.showTips();
       console.log('Karte', id, 'gebaut in', (performance.now() - t0).toFixed(0), 'ms;', world.items.length, 'Kollisionskörper');
     } catch (err) {
@@ -1820,7 +1827,7 @@ function stepSim(dt) {
   const i0 = Input.read(dt);
   const inp = { roll: i0.roll, pitch: i0.pitch, yaw: i0.yaw, thr: i0.thr, mode: settings.fmode, battery: settings.battery, disarm: !armed, angleMax: settings.angle,
     rt: { rpC: settings.rpC, rpM: settings.rpM, rpE: settings.rpE, yC: settings.yC, yM: settings.yM, yE: settings.yE } };
-  updateWind();
+  lastInp = inp; updateWind();
   acc += dt; let n = 0;
   while (acc >= SIM_H && n < 40) {
     prevPos.copy(drone.pos); drone.step(SIM_H, inp, world, wind); simTime += SIM_H; acc -= SIM_H; n++;
@@ -1922,6 +1929,28 @@ function drawAH() {
   c.restore();
 }
 
+/* ---------- Stick-Anzeige unten in der Mitte (wie in der FPV-Brille) ---------- */
+const skCv = $('sk'), skCtx = skCv.getContext('2d'), skE = new THREE.Euler();
+function drawSticks() {
+  const c = skCtx, W = skCv.width, H = skCv.height; c.clearRect(0, 0, W, H);
+  const i = lastInp || { roll: 0, pitch: 0, yaw: 0, thr: -1 }, m2 = settings.layout === 2;
+  const box = (x, vx, vy, label) => {
+    const s = 78, y = 6; c.fillStyle = 'rgba(0,0,0,.45)'; c.fillRect(x, y, s, s);
+    c.strokeStyle = 'rgba(255,255,255,.85)'; c.lineWidth = 2; c.strokeRect(x, y, s, s);
+    c.lineWidth = 1; c.strokeStyle = 'rgba(255,255,255,.35)'; c.beginPath(); c.moveTo(x + s / 2, y + 4); c.lineTo(x + s / 2, y + s - 4); c.moveTo(x + 4, y + s / 2); c.lineTo(x + s - 4, y + s / 2); c.stroke();
+    c.fillStyle = '#ff8a1f'; c.beginPath(); c.arc(x + s / 2 + vx * (s / 2 - 7), y + s / 2 - vy * (s / 2 - 7), 6, 0, 7); c.fill();
+    c.fillStyle = '#fff'; c.font = '700 11px ui-monospace,Menlo,monospace'; c.textAlign = 'center'; c.fillText(label, x + s / 2, y + s + 14);
+  };
+  box(8, i.yaw, m2 ? i.thr : i.pitch, m2 ? 'GIER / GAS' : 'GIER / NICK');
+  box(W - 86, i.roll, m2 ? i.pitch : i.thr, m2 ? 'ROLL / NICK' : 'ROLL / GAS');
+  skE.setFromQuaternion(drone.q, 'YXZ');
+  const roll = -skE.z / DEG, pitch = skE.x / DEG, hd = ((-skE.y / DEG) % 360 + 360) % 360;
+  c.textAlign = 'center'; c.fillStyle = '#fff'; c.font = '800 15px ui-monospace,Menlo,monospace';
+  const fmt = v => (v >= 0 ? '+' : '−') + Math.abs(v).toFixed(0).padStart(2, '0') + '°';
+  c.fillText('ROLL ' + fmt(roll), W / 2, 24); c.fillText('NICK ' + fmt(pitch), W / 2, 46); c.fillText('KURS ' + Math.round(hd).toString().padStart(3, '0') + '°', W / 2, 68);
+  c.font = '600 11px ui-monospace,Menlo,monospace'; c.fillStyle = 'rgba(255,255,255,.7)'; c.fillText('WINKEL', W / 2, 86);
+}
+
 /* ---------- Hauptschleife ---------- */
 let last = performance.now(), fpsAcc = 0, fpsN = 0, hudAcc = 0;
 window.__noDyn = false;
@@ -1929,7 +1958,7 @@ function frame(now) {
   requestAnimationFrame(frame);
   let dt = (now - last) / 1000; last = now; if (!(dt > 0)) dt = 0.016; dt = Math.min(dt, 0.05);
   if (state === 'play') {
-    stepSim(dt); renderFrame(dt); updateGrain(dt); drawAH();
+    stepSim(dt); renderFrame(dt); updateGrain(dt); drawAH(); drawSticks();
     Sound.update(drone, drone.speed, !drone.crashed || crashT < 0.4);
     hudAcc += dt; if (hudAcc > 0.1) { hudAcc = 0; UI.hudUpdate(); }
     fpsAcc += dt; fpsN++;
@@ -2052,7 +2081,7 @@ const UI = (() => {
   function showTips() {
     if (tipsShown >= 2) return; tipsShown++;
     const t = $('tips'), hold = settings.fmode !== 'stabil';
-    t.innerHTML = (settings.layout === 2 ? '<b>Links:</b> Gas ' + (hold ? '(bleibt stehen)' : '(Mitte = Schweben)') + ' &amp; Gieren &nbsp;·&nbsp; <b>Rechts:</b> Neigen' : '<b>Links:</b> Nicken &amp; Gieren &nbsp;·&nbsp; <b>Rechts:</b> Gas &amp; Rollen') +
+    t.innerHTML = (settings.fixed ? 'Feste Gimbals wie am echten Sender: Daumen in den Ring setzen.<br>' : '') + (settings.layout === 2 ? '<b>Links:</b> Gas ' + (hold ? '(bleibt stehen)' : '(Mitte = Schweben)') + ' &amp; Gieren &nbsp;·&nbsp; <b>Rechts:</b> Neigen' : '<b>Links:</b> Nicken &amp; Gieren &nbsp;·&nbsp; <b>Rechts:</b> Gas &amp; Rollen') +
       (armed ? '' : '<br><b>Oben rechts ARM antippen</b> (Gas-Stick unten), dann abheben.') + (hold ? '<br>Mittlere Gasstellung = Schwebegas.' : '<br>Gas nach oben ziehen zum Abheben.');
     t.hidden = false; t.style.opacity = 1; clearTimeout(tipsT);
     tipsT = setTimeout(() => { t.style.opacity = 0; setTimeout(() => { t.hidden = true; }, 700); }, 8000);
@@ -2108,6 +2137,8 @@ const UI = (() => {
     const hints = { stabil: 'Stabil: Lage- und Höhenhaltung, die Drohne bremst von selbst. Sticks loslassen = sie fängt sich. Perfekt für den Einstieg.', angle: 'Angle: Lage wird gehalten, Gas manuell. Wie ein echter Sender: Gas-Stick bleibt stehen.', horizon: 'Horizon: Selbstausgleich in Stickmitte, bei vollem Ausschlag geht es in Acro über. Rollen und Flips sind möglich.', acro: 'Acro: Reine Rotationsraten, kein Selbstausgleich. Salto, Rolle und Power-Loop wie beim echten FPV-Freestyle.' };
     seg(f, [['stabil', 'Stabil'], ['angle', 'Angle'], ['horizon', 'Horizon'], ['acro', 'Acro']], settings.fmode, v => { setFlightMode(v); modeHint.textContent = hints[v]; });
     modeHint.textContent = hints[settings.fmode]; f.appendChild(modeHint);
+    f = field('Stick-Art', rows); seg(f, [[1, 'Fest (echter Sender)'], [0, 'Schwebend']], settings.fixed ? 1 : 0, v => { settings.fixed = +v === 1; saveSettings(); Input.configure({ fixed: settings.fixed }); });
+    const fh = document.createElement('small'); fh.textContent = 'Fest: Wie ein echter Gimbal. Dein Daumen setzt den Stick direkt. Gas bleibt stehen, die anderen federn zurück.'; f.appendChild(fh);
     f = field('Stick-Belegung', rows);
     seg(f, [[2, 'Mode 2 · Gas links'], [1, 'Mode 1 · Gas rechts']], settings.layout, v => { settings.layout = +v; saveSettings(); Input.configure({ layout: settings.layout }); });
     slider(rows, 'Angle-Limit', 'angle', 20, 70, 1, v => v + '°', 'Maximale Neigung in Angle und Horizon (Betaflight-Standard: 55°).');
@@ -2180,7 +2211,7 @@ const UI = (() => {
 window.addEventListener('error', e => { try { UI.error((e.message || 'Unbekannt') + (e.filename ? ' @' + String(e.filename).split('/').pop() + ':' + e.lineno : '')); } catch (_) { } });
 try {
   Input.init(); UI.init(); applyAnalog();
-  Input.configure({ layout: settings.layout, hold: settings.fmode !== 'stabil' });
+  Input.configure({ layout: settings.layout, hold: settings.fmode !== 'stabil', fixed: settings.fixed });
   if (!renderer) { $('nogl').hidden = false; }
   else { applyQuality(); applyDrone(); }
   requestAnimationFrame(frame);
