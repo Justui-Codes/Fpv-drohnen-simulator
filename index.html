@@ -261,6 +261,7 @@ select.txt { appearance: none; -webkit-appearance: none; }
       </div>
     </div>
     <div class="hud-tr">
+      <button class="ibtn" id="b-batt" type="button" hidden aria-label="Akku laden"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><rect x="3" y="7" width="16" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><rect x="20" y="10" width="2" height="4" fill="currentColor"/><path d="M11 8l-3 5h3l-1 3 4-5h-3z" fill="currentColor"/></svg><span>Akku laden</span></button>
       <button class="ibtn" id="b-rec" type="button" hidden aria-label="GoPro Aufnahme"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><circle cx="12" cy="12" r="7" fill="#ff3b3b"/></svg><span id="rec-l">REC</span></button>
       <button class="ibtn" id="b-arm" type="button" aria-label="Motoren scharf schalten"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M12 3v9M6.5 6.5a8 8 0 1 0 11 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span id="arm-l">ARM</span></button>
       <button class="ibtn" id="b-cam" type="button" aria-label="Kamera wechseln"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M4 8h3l1.5-2h7L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="12" cy="13" r="3.4" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><span id="cam-l">FPV</span></button>
@@ -350,6 +351,7 @@ select.txt { appearance: none; -webkit-appearance: none; }
     <div class="panel">
       <h2>Pause</h2>
       <button class="btn primary big" id="p-resume" type="button">Weiterfliegen</button>
+      <button class="btn big" id="p-batt" type="button">Akku laden</button>
       <button class="btn big" id="p-restart" type="button">Neu starten</button>
       <button class="btn big" id="p-settings" type="button">Einstellungen</button>
       <button class="btn big" id="p-menu" type="button">Hauptmenü</button>
@@ -2253,6 +2255,14 @@ function toggleArm() {
   }
   UI.armLabel();
 }
+/* Akku laden: erst landen und disarmen, dann wird der Akku getauscht/geladen */
+function canCharge() { return !armed && !drone.crashed && drone.speed < 1.2 && (drone.grounded || drone.agl < 0.35); }
+function chargeBattery(fromMenu) {
+  if (!canCharge()) { UI.toast('Zum Laden erst landen und disarmen (DISARM).', 'warn'); return false; }
+  if (drone.soc > 0.97) { UI.toast('Akku ist schon voll.', ''); return false; }
+  drone.soc = 1; drone.mah = 0; drone.volt = drone.P.cells * 4.15; drone.vfac = 1; lowBatWarned = 0; buzzT = 0;
+  UI.toast('Akku geladen: 100 %', 'go'); Sound.beep(1200, 0.12, 0.2); setTimeout(() => Sound.beep(1600, 0.12, 0.2), 140); return true;
+}
 function forceCrash() { if (!drone.crashed) { drone.crashed = true; armed = false; UI.armLabel(); Sound.crash(6); crashT = 0; } }
 
 /* ---------- Kamera ---------- */
@@ -2317,7 +2327,7 @@ function stepSim(dt) {
   else if (oobT > 0) { oobT = 0; UI.warn(''); }
   /* Akku */
   if (settings.battery && !drone.crashed) {
-    if (drone.soc < 0.15 && lowBatWarned < 1) { lowBatWarned = 1; UI.toast('Akku schwach', 'warn'); }
+    if (drone.soc < 0.15 && lowBatWarned < 1) { lowBatWarned = 1; UI.toast('Akku schwach: landen, DISARM, dann Akku laden', 'warn'); }
     if (drone.soc < 0.15) { buzzT -= dt; if (buzzT <= 0) { buzzT = 3; Sound.buzzer(); } }
     if (drone.soc <= 0.001 && lowBatWarned < 2) { lowBatWarned = 2; UI.toast('Akku leer · Notlandung!', 'bad'); }
   }
@@ -2579,6 +2589,7 @@ const UI = (() => {
     $('o-lq').textContent = lq; $('o-lqrow').classList.toggle('low', lq < 60); $('o-lqrow').classList.toggle('crit', lq < 30);
     grainCv.style.opacity = String(0.09 + (1 - lq / 100) * 0.6);
     $('o-name').textContent = P.name.toUpperCase() + ' · ' + modeName[settings.fmode];
+    $('b-batt').hidden = !(settings.battery && d.soc < 0.97 && canCharge());
     Online.hudUpdate(); GoPro.hudUpdate(0.1);
     if (race.on) {
       const N = gates.length;
@@ -2794,7 +2805,7 @@ const UI = (() => {
     $('p-settings').addEventListener('click', () => openSettings('pause'));
     $('p-menu').addEventListener('click', toMenu);
     $('b-respawn').addEventListener('click', () => respawn());
-    $('b-arm').addEventListener('click', toggleArm);
+    $('b-arm').addEventListener('click', toggleArm); $('b-batt').addEventListener('click', () => chargeBattery()); $('p-batt').addEventListener('click', () => { if (chargeBattery(true)) resume(); });
     $('b-cam').addEventListener('click', cycleCam);
     $('b-mode').addEventListener('click', () => { const v = MODES[(MODES.indexOf(settings.fmode) + 1) % 4]; setFlightMode(v); toast('Modus: ' + modeName[v], ''); });
     $('c-retry').addEventListener('click', () => respawn());
@@ -2803,7 +2814,7 @@ const UI = (() => {
       if (e.repeat) return;
       if (state === 'play') {
         if (e.code === 'KeyR') respawn(); else if (e.code === 'KeyC') cycleCam(); else if (e.code === 'KeyP' || e.code === 'Escape') pause();
-        else if (e.code === 'KeyM') $('b-mode').click(); else if (e.code === 'KeyX') toggleArm();
+        else if (e.code === 'KeyM') $('b-mode').click(); else if (e.code === 'KeyB') chargeBattery(); else if (e.code === 'KeyX') toggleArm();
       } else if (state === 'pause' && (e.code === 'KeyP' || e.code === 'Escape')) resume();
     });
     document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); });
