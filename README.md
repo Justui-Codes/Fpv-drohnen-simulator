@@ -26,3 +26,10 @@ Manche Mobilfunk-/Firmennetze blockieren P2P (kein TURN-Server eingerichtet).
 ## Werkstatt (eigener Copter)
 Unter Einstellungen → Drohne → „Eigener Copter“: Radstand, Schub pro Motor, Zellenzahl, Kapazität, GoPro, Schutzring, LEDs und
 vier Farben. Gewicht, Schub/Gewicht, Strom und Schwebezeit werden aus den Bauteilen berechnet (kalibriert an der Nazgul XL5 ECO).
+
+## Sound, GoPro, LEDs
+- Sound (`src/06-audio.js`): pro Motor Blattfrequenz, Motorpfeifen und Propellerrauschen, Doppler bei Außenkameras, Hall in der Halle,
+  ESC-Töne beim Armieren, Akku-Buzzer, Aufprallsound.
+- GoPro (`src/11-gopro.js`): erst montieren (+115 g), dann einrichten (Auflösung, FPS, Linse, Stabilisierung, Neigung, SD-Karte), dann REC.
+  Eigene Kamera ohne OSD, mit Motorton; Akku und Speicher der GoPro werden verbraucht; Clips lassen sich ansehen und speichern/teilen.
+- LEDs: Modus (Dauer, Blinken, Pulsieren, Regenbogen, Polizei), Farbe, Helligkeit; werfen echtes Licht.

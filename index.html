@@ -65,7 +65,7 @@ button { font: inherit; color: inherit; }
 .ibtn:active { background: rgba(255, 255, 255, .18); }
 .hud-b { position: absolute; left: 50%; bottom: calc(20px + var(--safe-b)); transform: translateX(-50%); display: flex; gap: 22px; padding: 8px 20px; border-radius: 16px; background: rgba(8, 12, 18, .5); border: 1px solid var(--line); }
 .osd { display: flex; flex-direction: column; align-items: center; min-width: 62px; } .osd b { font-size: 22px; font-variant-numeric: tabular-nums; } .osd-l { font-size: 9px; letter-spacing: .16em; color: var(--muted); }
-.toast { position: absolute; left: 50%; top: 24%; transform: translate(-50%, 0); padding: 10px 20px; border-radius: 14px; background: rgba(8, 12, 18, .72); border: 1px solid var(--line); font: 700 20px var(--mono); opacity: 0; transition: opacity .25s; white-space: nowrap; }
+.toast { position: absolute; left: 50%; top: 24%; transform: translate(-50%, 0); padding: 10px 20px; border-radius: 14px; background: rgba(8, 12, 18, .78); border: 1px solid var(--line); font: 700 18px var(--mono); opacity: 0; transition: opacity .25s; text-align: center; max-width: min(640px, 86vw); }
 .toast.show { opacity: 1; } .toast.go { color: var(--go); border-color: rgba(53, 255, 168, .6); } .toast.warn { color: var(--warn); } .toast.bad { color: var(--bad); }
 .warn { position: absolute; left: 50%; top: 34%; transform: translateX(-50%); padding: 10px 20px; border-radius: 12px; background: rgba(60, 10, 14, .75); border: 1px solid var(--bad); color: #ffd6da; font: 700 18px var(--mono); white-space: nowrap; }
 .tips { position: absolute; left: 50%; bottom: 36%; transform: translateX(-50%); padding: 12px 18px; border-radius: 14px; background: rgba(8, 12, 18, .7); border: 1px solid var(--line); font: 500 15px/1.5 var(--font); text-align: center; max-width: min(560px, 80vw); transition: opacity .6s; }
@@ -188,6 +188,14 @@ select.txt { appearance: none; -webkit-appearance: none; }
 .chipbtn.on { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); font-weight: 800; }
 .colorin { width: 100%; height: 48px; padding: 3px; border-radius: 12px; border: 1px solid var(--line); background: rgba(255, 255, 255, .06); cursor: pointer; }
 
+/* ---------- GoPro ---------- */
+.o-row.rec { margin-top: 4px; color: #ff6a6a; } .o-row.rec b { margin-left: 6px; }
+.recdot { width: 12px; height: 12px; border-radius: 50%; background: #ff2d2d; margin: 0 2px 0 0 !important; align-self: center; animation: blink .9s steps(2) infinite; opacity: 1 !important; }
+#b-rec.on { border-color: rgba(255, 60, 60, .9); background: rgba(80, 10, 14, .75); }
+.gpstat { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; }
+.gpstat > div { display: flex; flex-direction: column; padding: 10px 12px; border-radius: 12px; background: var(--panel-solid); border: 1px solid var(--line); } .gpstat span { font-size: 12px; color: var(--muted); } .gpstat b { font: 800 16px var(--mono); } .gpstat .ok b { color: var(--go); } .gpstat .no b { color: var(--bad); }
+.cliplist { display: flex; flex-wrap: wrap; gap: 8px; }
+
 </style>
 </head>
 <body>
@@ -208,6 +216,7 @@ select.txt { appearance: none; -webkit-appearance: none; }
       <div class="o-row"><b id="h-cell">4.10</b><i>V/ZELLE</i></div>
       <div class="o-row"><b id="h-amp">0.0</b><i>A</i></div>
       <div class="o-row"><b id="h-mah">0</b><i>MAH</i></div>
+      <div class="o-row rec" id="o-rec" hidden><i class="recdot"></i><b id="o-rect">0:00</b><i id="o-recinfo">GOPRO</i></div>
     </div>
     <div class="hud-tc">
       <button class="chip" id="b-mode" type="button" aria-label="Flugmodus wechseln">STABIL</button>
@@ -218,6 +227,7 @@ select.txt { appearance: none; -webkit-appearance: none; }
       </div>
     </div>
     <div class="hud-tr">
+      <button class="ibtn" id="b-rec" type="button" hidden aria-label="GoPro Aufnahme"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><circle cx="12" cy="12" r="7" fill="#ff3b3b"/></svg><span id="rec-l">REC</span></button>
       <button class="ibtn" id="b-arm" type="button" aria-label="Motoren scharf schalten"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M12 3v9M6.5 6.5a8 8 0 1 0 11 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span id="arm-l">ARM</span></button>
       <button class="ibtn" id="b-cam" type="button" aria-label="Kamera wechseln"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M4 8h3l1.5-2h7L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="12" cy="13" r="3.4" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><span id="cam-l">FPV</span></button>
       <button class="ibtn" id="b-respawn" type="button" aria-label="Neu starten"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.6-5.9M4 4v4h4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Reset</span></button>
@@ -308,6 +318,15 @@ select.txt { appearance: none; -webkit-appearance: none; }
       <button class="btn big" id="p-restart" type="button">Neu starten</button>
       <button class="btn big" id="p-settings" type="button">Einstellungen</button>
       <button class="btn big" id="p-menu" type="button">Hauptmenü</button>
+    </div>
+  </section>
+
+  <section id="clip" class="screen center" hidden style="z-index:12">
+    <div class="panel" style="max-width:min(760px,94vw)">
+      <h2 id="clip-t">GX010001.MP4</h2>
+      <video id="clip-v" controls playsinline style="width:100%;max-height:52vh;border-radius:14px;background:#000"></video>
+      <p id="clip-i" style="margin:0;color:var(--muted);font:600 13px var(--mono)"></p>
+      <div class="crash-btns"><button class="btn primary big" id="clip-save" type="button">Speichern / Teilen</button><button class="btn big" id="clip-del" type="button">Löschen</button><button class="btn big" id="clip-close" type="button">Schließen</button></div>
     </div>
   </section>
 
@@ -1748,62 +1767,103 @@ const Input = (() => {
 })();
 
 'use strict';
-/* ===== Sound: Motoren (4 Sägezahn-Oszillatoren), Wind, Crash, Gate-Piep ===== */
+/* ===== Sound =====
+   Pro Motor: Blattfrequenz (Sägezahn, ~ Drehzahl x Blätter), Motor-/ESC-Pfeifen (Rechteck, Vielfaches) und
+   Propeller-Rauschen (gefiltertes Rauschen). Dazu Fahrtwind. Außenkameras: Abstand + Doppler-Effekt.
+   Halle: Hall. ESC-Töne beim Armieren/Disarmieren, Akku-Alarm (Buzzer). Aufprall/Crash-Sound bleibt wie gehabt.
+   Alles läuft über einen Bus, der auch die GoPro-Aufnahme speist. */
 const Sound = (() => {
-  let ctx = null, master = null, motors = [], wind = null, windGain = null, on = true, ready = false;
+  let ctx = null, master = null, bus = null, comp = null, verbSend = null, recDest = null, motors = [], windG = null, windBp = null, whoosh = null, on = true, ready = false;
+  let pitchScale = 1;
   function noiseBuf(sec) {
-    const b = ctx.createBuffer(1, ctx.sampleRate * sec, ctx.sampleRate), d = b.getChannelData(0);
-    for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    const b = ctx.createBuffer(1, ctx.sampleRate * sec, ctx.sampleRate), d = b.getChannelData(0); let last = 0;
+    for (let i = 0; i < d.length; i++) { const w = Math.random() * 2 - 1; last = (last + 0.04 * w) / 1.04; d[i] = (w * 0.6 + last * 6 * 0.4); }
+    return b;
+  }
+  function impulse(sec) {
+    const n = Math.floor(ctx.sampleRate * sec), b = ctx.createBuffer(2, n, ctx.sampleRate);
+    for (let c = 0; c < 2; c++) { const d = b.getChannelData(c); for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 2.6); }
     return b;
   }
   function init() {
     if (ready) { if (ctx.state === 'suspended') ctx.resume(); return; }
     try {
       const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
-      ctx = new AC(); master = ctx.createGain(); master.gain.value = on ? 0.55 : 0; master.connect(ctx.destination);
-      const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 2200; lp.connect(master);
+      ctx = new AC(); master = ctx.createGain(); master.gain.value = on ? 0.6 : 0; master.connect(ctx.destination);
+      comp = ctx.createDynamicsCompressor(); comp.threshold.value = -14; comp.ratio.value = 4; comp.connect(master);
+      bus = ctx.createGain(); bus.gain.value = 1; bus.connect(comp);
+      const verb = ctx.createConvolver(); verb.buffer = impulse(1.5); verbSend = ctx.createGain(); verbSend.gain.value = 0; bus.connect(verbSend); verbSend.connect(verb); verb.connect(comp);
+      const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 6500; lp.Q.value = 0.5; lp.connect(bus);
+      const nb = noiseBuf(2);
       for (let i = 0; i < 4; i++) {
-        const o = ctx.createOscillator(); o.type = i % 2 ? 'sawtooth' : 'square'; o.frequency.value = 90;
-        const g = ctx.createGain(); g.gain.value = 0; o.connect(g); g.connect(lp); o.start(); motors.push({ o, g });
+        const o1 = ctx.createOscillator(); o1.type = 'sawtooth'; o1.frequency.value = 120;
+        const o2 = ctx.createOscillator(); o2.type = 'square'; o2.frequency.value = 700;
+        const g1 = ctx.createGain(), g2 = ctx.createGain(); g1.gain.value = 0; g2.gain.value = 0;
+        const ns = ctx.createBufferSource(); ns.buffer = nb; ns.loop = true; ns.playbackRate.value = 0.9 + i * 0.07;
+        const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 1500; bp.Q.value = 0.7; const g3 = ctx.createGain(); g3.gain.value = 0;
+        const out = ctx.createGain(); out.gain.value = 1; let pan = null;
+        if (ctx.createStereoPanner) { pan = ctx.createStereoPanner(); pan.pan.value = [-0.5, 0.5, -0.5, 0.5][i]; out.connect(pan); pan.connect(lp); } else out.connect(lp);
+        o1.connect(g1); o2.connect(g2); ns.connect(bp); bp.connect(g3); g1.connect(out); g2.connect(out); g3.connect(out);
+        o1.start(); o2.start(); ns.start(); motors.push({ o1, o2, g1, g2, g3, bp });
       }
-      wind = ctx.createBufferSource(); wind.buffer = noiseBuf(2); wind.loop = true;
-      const bp = ctx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 700; bp.Q.value = 0.4;
-      windGain = ctx.createGain(); windGain.gain.value = 0; wind.connect(bp); bp.connect(windGain); windGain.connect(master); wind.start();
+      const wn = ctx.createBufferSource(); wn.buffer = nb; wn.loop = true; wn.playbackRate.value = 0.6;
+      windBp = ctx.createBiquadFilter(); windBp.type = 'bandpass'; windBp.frequency.value = 700; windBp.Q.value = 0.35; windG = ctx.createGain(); windG.gain.value = 0;
+      wn.connect(windBp); windBp.connect(windG); windG.connect(bus); wn.start();
       ready = true;
     } catch (e) { ready = false; }
   }
-  function setOn(v) { on = v; if (master) master.gain.setTargetAtTime(v ? 0.55 : 0, ctx.currentTime, 0.05); }
-  function update(drone, speed, active) {
-    if (!ready) return; const t = ctx.currentTime;
+  function setOn(v) { on = v; if (master) master.gain.setTargetAtTime(v ? 0.6 : 0, ctx.currentTime, 0.05); }
+  function setIndoor(v) { if (verbSend) verbSend.gain.setTargetAtTime(v ? 0.45 : 0, ctx.currentTime, 0.1); }
+  function setDrone(P) { pitchScale = clamp(Math.pow(0.065 / P.pr, 0.7), 0.7, 1.9); }
+  /* env: { dist, away } dist = Abstand Hörer-Drohne (0 = FPV), away = Geschwindigkeit weg vom Hörer (m/s) */
+  function update(drone, speed, active, env) {
+    if (!ready) return; const t = ctx.currentTime, dist = env ? env.dist : 0, doppler = env && dist > 0.5 ? 343 / (343 + clamp(env.away, -60, 60)) : 1;
+    const att = dist > 0 ? 1 / (1 + dist * 0.09) : 1;
     for (let i = 0; i < 4; i++) {
-      const u = active ? drone.u[i] : 0;
-      motors[i].o.frequency.setTargetAtTime(95 + u * 560 + i * 3.1, t, 0.04);
-      motors[i].g.gain.setTargetAtTime(active ? 0.014 + u * 0.03 : 0, t, 0.05);
+      const m = motors[i], u = active ? drone.u[i] : 0, f1 = (70 + u * 1250) * pitchScale * doppler * (1 + i * 0.004);
+      m.o1.frequency.setTargetAtTime(f1, t, 0.03); m.o2.frequency.setTargetAtTime(clamp(f1 * 5.6, 200, 11000), t, 0.03);
+      m.g1.gain.setTargetAtTime(active ? (0.012 + 0.052 * Math.pow(u, 1.15)) * att : 0, t, 0.04);
+      m.g2.gain.setTargetAtTime(active ? 0.004 + 0.02 * Math.pow(u, 1.6) * att : 0, t, 0.04);
+      m.bp.frequency.setTargetAtTime(600 + u * 3800 * pitchScale, t, 0.05);
+      m.g3.gain.setTargetAtTime(active ? 0.55 * Math.pow(u, 1.8) * att : 0, t, 0.05);
     }
-    windGain.gain.setTargetAtTime(active ? clamp(speed / 45, 0, 1) * 0.5 : 0, t, 0.15);
+    const sp = clamp(speed / 45, 0, 1);
+    windBp.frequency.setTargetAtTime(350 + sp * 1700, t, 0.15);
+    windG.gain.setTargetAtTime(active ? Math.pow(sp, 1.3) * 0.5 * (dist > 0 ? att * 0.6 : 1) : 0, t, 0.15);
   }
-  function beep(f, dur, vol) {
-    if (!ready || !on) return; const t = ctx.currentTime;
-    const o = ctx.createOscillator(), g = ctx.createGain(); o.type = 'sine'; o.frequency.value = f;
-    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol || 0.25, t + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-    o.connect(g); g.connect(master); o.start(t); o.stop(t + dur + 0.02);
+  function tone(f, dur, vol, type, when, toBus) {
+    if (!ready) return; const t = ctx.currentTime + (when || 0);
+    const o = ctx.createOscillator(), g = ctx.createGain(); o.type = type || 'sine'; o.frequency.value = f;
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + 0.008); g.gain.setValueAtTime(vol, t + dur * 0.7); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g); g.connect(toBus ? bus : master); o.start(t); o.stop(t + dur + 0.03);
   }
+  function beep(f, dur, vol) { if (!ready || !on) return; tone(f, dur, vol || 0.25, 'sine', 0, false); }
+  /* ESC-Töne: aus den Motoren */
+  function armTune() { if (!ready) return; [[1047, 0], [1319, 0.11], [1568, 0.22]].forEach(a => tone(a[0], 0.1, 0.07, 'square', a[1], true)); }
+  function disarmTune() { if (!ready) return; [[1568, 0], [1175, 0.11], [784, 0.22]].forEach(a => tone(a[0], 0.1, 0.07, 'square', a[1], true)); }
+  function buzzer() { if (!ready || !on) return; tone(2700, 0.16, 0.12, 'square', 0, false); tone(2700, 0.16, 0.12, 'square', 0.26, false); }
   function crash(power) {
-    if (!ready || !on) return; const t = ctx.currentTime;
+    if (!ready) return; const t = ctx.currentTime;
     const s = ctx.createBufferSource(); s.buffer = noiseBuf(0.7);
     const f = ctx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.setValueAtTime(2400, t); f.frequency.exponentialRampToValueAtTime(180, t + 0.6);
     const g = ctx.createGain(); g.gain.setValueAtTime(clamp(power / 12, 0.2, 1) * 0.9, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.65);
-    s.connect(f); f.connect(g); g.connect(master); s.start(t);
+    s.connect(f); f.connect(g); g.connect(bus); s.start(t);
   }
   function thud(power) {
-    if (!ready || !on) return; const t = ctx.currentTime;
+    if (!ready) return; const t = ctx.currentTime;
     const o = ctx.createOscillator(), g = ctx.createGain(); o.type = 'sine'; o.frequency.setValueAtTime(130, t); o.frequency.exponentialRampToValueAtTime(45, t + 0.15);
     g.gain.setValueAtTime(clamp(power / 6, 0.1, 0.7), t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.18);
-    o.connect(g); g.connect(master); o.start(t); o.stop(t + 0.2);
+    o.connect(g); g.connect(bus); o.start(t); o.stop(t + 0.2);
+  }
+  /* Tonspur für die GoPro-Aufnahme (Mikrofon der Kamera hört Motoren und Wind, unabhängig von der Lautstärke) */
+  function recStream() {
+    if (!ready) return null;
+    if (!recDest) { recDest = ctx.createMediaStreamDestination(); const g = ctx.createGain(); g.gain.value = 0.9; bus.connect(g); g.connect(recDest); }
+    return recDest.stream;
   }
   function suspend() { if (ctx && ctx.state === 'running') ctx.suspend(); }
   function resume() { if (ctx && ctx.state === 'suspended') ctx.resume(); }
-  return { init, setOn, update, beep, crash, thud, suspend, resume };
+  return { init, setOn, setIndoor, setDrone, update, beep, armTune, disarmTune, buzzer, crash, thud, recStream, suspend, resume };
 })();
 
 'use strict';
@@ -1842,38 +1902,121 @@ function makeSky() {
 }
 const sky = makeSky(); scene.add(sky);
 
-function buildDroneModel(P) {
-  const g = new THREE.Group(), s = P.arm / 0.108, a = P.arm / Math.SQRT2;
-  const M = (c, r, m, e) => new THREE.MeshStandardMaterial({ color: c, roughness: r, metalness: m, emissive: e || 0x000000 });
-  const carbon = M(P.frameCol || 0x242933, 0.5, 0.4), dark = M(0x111317, 0.7, 0.2), accent = M(P.color, 0.45, 0.3, 0x000000);
-  const add = (geo, mat, x, y, z, ry) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); if (ry) m.rotation.y = ry; m.castShadow = true; g.add(m); return m; };
-  add(new THREE.BoxGeometry(0.05 * s, 0.028, 0.115 * s), carbon, 0, 0, 0.0);
-  add(new THREE.BoxGeometry(0.058 * s, 0.004, 0.105 * s), dark, 0, 0.0165, 0.005);
-  add(new THREE.BoxGeometry(0.04 * s, 0.028, 0.092 * s), accent, 0, 0.032, 0.012);
-  add(new THREE.BoxGeometry(0.034 * s, 0.036, 0.03), carbon, 0, 0.008, -0.07 * s);
-  const lens = add(new THREE.CylinderGeometry(0.011, 0.011, 0.012, 12), dark, 0, 0.008, -0.088 * s); lens.rotation.x = Math.PI / 2;
-  add(new THREE.BoxGeometry(2 * P.arm, 0.006, 0.014), carbon, 0, 0.002, 0, Math.PI / 4);
-  add(new THREE.BoxGeometry(2 * P.arm, 0.006, 0.014), carbon, 0, 0.002, 0, -Math.PI / 4);
-  const lc = P.ledCol || 0xff2020, led = M(lc, 0.5, 0, lc), led2 = M(0xffffff, 0.5, 0, 0xcfe8ff), ledOn = P.ledOn !== false;
-  if (P.gopro) { add(new THREE.BoxGeometry(0.06, 0.04, 0.035), dark, 0, 0.062, -0.012 * s); const gl = add(new THREE.CylinderGeometry(0.012, 0.012, 0.01, 12), M(0x335577, 0.3, 0.6), 0, 0.062, -0.034 * s); gl.rotation.x = Math.PI / 2; }
-  if (ledOn) add(new THREE.SphereGeometry(0.006, 8, 6), led, 0, 0.012, 0.07 * s);
-  add(new THREE.SphereGeometry(0.005, 8, 6), led2, 0, 0.03, -0.045 * s);
-  g.userData.props = [];
-  const mp = [[a, -a, 1], [-a, -a, -1], [-a, a, 1], [a, a, -1]];
-  const bladeM = M(P.propCol || 0x1b1d22, 0.6, 0.1);
-  for (const [x, z, dir] of mp) {
-    add(new THREE.CylinderGeometry(0.015, 0.016, 0.024, 12), accent, x, 0.012, z);
-    if (ledOn) add(new THREE.SphereGeometry(0.005, 8, 6), led, x, 0.0, z);
-    const pg = new THREE.Group(); pg.position.set(x, 0.03, z);
-    for (let k = 0; k < 2; k++) { const b = new THREE.Mesh(new THREE.BoxGeometry(2 * P.pr, 0.002, 0.011), bladeM); b.rotation.y = k * Math.PI / 2; pg.add(b); }
-    const disc = new THREE.Mesh(new THREE.CircleGeometry(P.pr, 20), new THREE.MeshBasicMaterial({ color: 0xcfd8e4, transparent: true, opacity: 0.1, side: THREE.DoubleSide, depthWrite: false }));
-    disc.rotation.x = -Math.PI / 2; disc.position.y = 0.001; pg.add(disc);
-    if (P.id === 'whoop' || P.ducts) { const ring = new THREE.Mesh(new THREE.TorusGeometry(P.pr + 0.006, 0.005, 6, 20), carbon); ring.rotation.x = Math.PI / 2; pg.add(ring); }
-    g.add(pg); g.userData.props.push({ pg, dir, disc });
+/* ---------- Realistisches Drohnenmodell (5"-Freestyle-Quad) ---------- */
+let _carbonTex = null, _haloTex = null;
+function carbonTex() {
+  if (_carbonTex) return _carbonTex;
+  _carbonTex = canvasTex(64, 64, (c, w, h) => { c.fillStyle = '#9a9a9c'; c.fillRect(0, 0, w, h); for (let i = -h; i < w; i += 4) { c.fillStyle = (i / 4) % 2 ? '#c4c4c8' : '#767678'; c.beginPath(); c.moveTo(i, 0); c.lineTo(i + 2, 0); c.lineTo(i + 2 + h, h); c.lineTo(i + h, h); c.fill(); } });
+  _carbonTex.repeat.set(3, 3); return _carbonTex;
+}
+function haloTex() {
+  if (_haloTex) return _haloTex;
+  _haloTex = canvasTex(64, 64, (c, w, h) => { const g = c.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(0.25, 'rgba(255,255,255,.55)'); g.addColorStop(1, 'rgba(255,255,255,0)'); c.fillStyle = g; c.fillRect(0, 0, w, h); });
+  _haloTex.wrapS = _haloTex.wrapT = THREE.ClampToEdgeWrapping; return _haloTex;
+}
+function bladeGeo(pr, hub) { /* verwundenes, verjüngtes Propellerblatt */
+  const N = 10, pos = [], idx = [];
+  for (let i = 0; i <= N; i++) {
+    const t = i / N, r = hub + (pr - hub) * t, chord = 0.0115 * (0.5 + 0.7 * Math.sin(Math.PI * Math.pow(t, 0.75))) * (pr / 0.065) * (1 - 0.5 * t * t * t), half = chord / 2, pitch = 0.62 - 0.42 * t;
+    pos.push(r, Math.sin(pitch) * half, -Math.cos(pitch) * half, r, -Math.sin(pitch) * half, Math.cos(pitch) * half);
+    if (i < N) { const k = i * 2; idx.push(k, k + 1, k + 2, k + 1, k + 3, k + 2); }
   }
-  g.scale.setScalar(1.0);
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals(); return g;
+}
+function buildDroneModel(P) {
+  const g = new THREE.Group(), sc = clamp(P.arm / 0.1225, 0.7, 1.45), a = P.arm / Math.SQRT2;
+  const M = (c, r, m, e) => new THREE.MeshStandardMaterial({ color: c, roughness: r, metalness: m, emissive: e || 0x000000 });
+  const carbon = new THREE.MeshStandardMaterial({ color: P.frameCol || 0x242933, map: carbonTex(), roughness: 0.42, metalness: 0.3 });
+  const alu = M(0xb7bcc6, 0.35, 0.9), dark = M(0x111317, 0.7, 0.2), tpu = M(P.color, 0.5, 0.1), black = M(0x16181c, 0.55, 0.3), glass = M(0x0a1426, 0.08, 0.95);
+  const lc = P.ledCol || 0xff2020, ledMat = new THREE.MeshBasicMaterial({ color: lc, toneMapped: false });
+  const add = (geo, mat, x, y, z, ry, rx, parent) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); if (ry) m.rotation.y = ry; if (rx) m.rotation.x = rx; m.castShadow = true; (parent || g).add(m); return m; };
+  const plate = (pts, depth, y) => { const sh = new THREE.Shape(); pts.forEach((p, i) => i ? sh.lineTo(p[0] * sc, p[1] * sc) : sh.moveTo(p[0] * sc, p[1] * sc)); const geo = new THREE.ExtrudeGeometry(sh, { depth, bevelEnabled: false }); geo.rotateX(Math.PI / 2); geo.translate(0, depth, 0); return add(geo, carbon, 0, y, 0); };
+  /* Platten: untere Hauptplatte mit Armen, obere Deckplatte */
+  plate([[-0.028, -0.05], [0.028, -0.05], [0.037, -0.02], [0.037, 0.03], [0.027, 0.064], [-0.027, 0.064], [-0.037, 0.03], [-0.037, -0.02]], 0.0035, 0);
+  plate([[-0.024, -0.042], [0.024, -0.042], [0.03, 0.0], [0.03, 0.03], [0.022, 0.058], [-0.022, 0.058], [-0.03, 0.03], [-0.03, 0.0]], 0.002, 0.045);
+  const arm = new THREE.Shape(); arm.moveTo(0, -0.012); arm.lineTo(P.arm, -0.008); arm.lineTo(P.arm, 0.008); arm.lineTo(0, 0.012);
+  const armG = new THREE.ExtrudeGeometry(arm, { depth: 0.006, bevelEnabled: false }); armG.rotateX(Math.PI / 2); armG.translate(0, 0.006, 0);
+  const mp = [[a, -a, 1, Math.PI / 4], [-a, -a, -1, 3 * Math.PI / 4], [-a, a, 1, -3 * Math.PI / 4], [a, a, -1, -Math.PI / 4]];
+  for (const m of mp) add(armG, carbon, 0, 0, 0, m[3]);
+  /* Abstandshalter, Stack (FC/ESC), Akku, Gurte, XT60 */
+  for (const [x, z] of [[-0.024, -0.038], [0.024, -0.038], [-0.024, 0.05], [0.024, 0.05]]) add(new THREE.CylinderGeometry(0.0035, 0.0035, 0.043, 8), alu, x * sc, 0.0245, z * sc);
+  add(new THREE.BoxGeometry(0.036 * sc, 0.0016, 0.036 * sc), M(0x1e2a24, 0.6, 0.3), 0, 0.012, 0.006);
+  add(new THREE.BoxGeometry(0.036 * sc, 0.0016, 0.036 * sc), M(0x22252c, 0.6, 0.3), 0, 0.022, 0.006);
+  for (const [x, z] of [[-0.012, 0.0], [0.012, 0.0], [0, 0.016]]) add(new THREE.CylinderGeometry(0.004, 0.004, 0.008, 8), dark, x, 0.0285, z + 0.006);
+  add(new THREE.BoxGeometry(0.032 * sc, 0.028, 0.102 * sc), M(0x1b1d22, 0.6, 0.1), 0, 0.061, 0.016 * sc);
+  add(new THREE.BoxGeometry(0.024 * sc, 0.0006, 0.074 * sc), tpu, 0, 0.0755, 0.016 * sc);
+  for (const z of [-0.008, 0.04]) add(new THREE.BoxGeometry(0.0345 * sc, 0.0305, 0.006), dark, 0, 0.061, z * sc + 0.0);
+  add(new THREE.BoxGeometry(0.016, 0.008, 0.014), M(0xe6b800, 0.5, 0.2), 0, 0.056, (0.016 + 0.051) * sc + 0.006);
+  /* FPV-Kamera mit TPU-Käfig (Uptilt 30°) */
+  const cam = new THREE.Group(); cam.position.set(0, 0.032, -0.05 * sc); cam.rotation.x = 0.52; g.add(cam);
+  add(new THREE.BoxGeometry(0.021, 0.021, 0.024), black, 0, 0, 0, 0, 0, cam);
+  add(new THREE.BoxGeometry(0.003, 0.03, 0.03), tpu, 0.013, 0, 0.002, 0, 0, cam); add(new THREE.BoxGeometry(0.003, 0.03, 0.03), tpu, -0.013, 0, 0.002, 0, 0, cam);
+  const lens = add(new THREE.CylinderGeometry(0.0085, 0.0085, 0.012, 14), alu, 0, 0, -0.016, 0, Math.PI / 2, cam); add(new THREE.CylinderGeometry(0.0062, 0.0062, 0.0125, 14), glass, 0, 0, -0.0165, 0, Math.PI / 2, cam);
+  /* Antennen: VTX-Stab mit Kugel, zwei RX-Drähte */
+  add(new THREE.CylinderGeometry(0.0022, 0.0022, 0.09, 8), black, 0, 0.082, 0.07 * sc, 0, 0.5);
+  add(new THREE.SphereGeometry(0.0045, 8, 6), black, 0, 0.12, 0.086 * sc);
+  for (const sx of [-1, 1]) add(new THREE.CylinderGeometry(0.0012, 0.0012, 0.075, 6), dark, sx * 0.012, 0.012, 0.118 * sc, 0, Math.PI / 2 - 0.15 * sx);
+  /* LED-Leisten unter den Armen und Halos */
+  g.userData.leds = [ledMat]; g.userData.halos = [];
+  for (const m of mp) { const mid = new THREE.Mesh(new THREE.BoxGeometry(P.arm * 0.78, 0.0025, 0.005), ledMat); mid.position.set(0, -0.0015, 0); const holder = new THREE.Group(); holder.rotation.y = m[3]; mid.position.x = P.arm * 0.45; holder.add(mid); g.add(holder); }
+  const mkHalo = (x, y, z, size) => { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: haloTex(), color: lc, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, toneMapped: false })); sp.position.set(x, y, z); sp.scale.setScalar(size * sc); g.add(sp); g.userData.halos.push(sp.material); };
+  for (const m of mp) mkHalo(m[0], 0.0, m[1], 0.085); mkHalo(0, 0.002, 0.09 * sc, 0.07); mkHalo(0, 0.0, -0.03 * sc, 0.06);
+  add(new THREE.SphereGeometry(0.0055, 8, 6), M(0xffffff, 0.5, 0, 0xcfe8ff), 0, 0.034, -0.062 * sc);
+  /* Motoren (Glocke, Sockel, Mutter) und Propeller */
+  g.userData.props = []; const bladeM = new THREE.MeshStandardMaterial({ color: P.propCol || 0x1b1d22, roughness: 0.5, metalness: 0.1, side: THREE.DoubleSide, transparent: true }), bg = bladeGeo(P.pr, 0.007);
+  for (const [x, z, dir] of mp) {
+    add(new THREE.CylinderGeometry(0.0175, 0.0175, 0.004, 16), alu, x, 0.008, z);
+    add(new THREE.CylinderGeometry(0.0165, 0.0165, 0.006, 16), black, x, 0.012, z);
+    add(new THREE.CylinderGeometry(0.015, 0.0155, 0.016, 18), tpu, x, 0.023, z);
+    add(new THREE.CylinderGeometry(0.0152, 0.0152, 0.0022, 18), dark, x, 0.0225, z);
+    add(new THREE.CylinderGeometry(0.0045, 0.0045, 0.006, 10), alu, x, 0.034, z);
+    const pg = new THREE.Group(); pg.position.set(x, 0.037, z);
+    for (let k = 0; k < 3; k++) { const b = new THREE.Mesh(bg, bladeM); b.rotation.y = -k * Math.PI * 2 / 3; b.castShadow = true; pg.add(b); }
+    const hub = new THREE.Mesh(new THREE.CylinderGeometry(0.0075, 0.0085, 0.006, 12), tpu); hub.position.y = 0.0; pg.add(hub);
+    const disc = new THREE.Mesh(new THREE.CircleGeometry(P.pr, 28), new THREE.MeshBasicMaterial({ color: 0xe6edf5, transparent: true, opacity: 0.05, side: THREE.DoubleSide, depthWrite: false }));
+    disc.rotation.x = -Math.PI / 2; disc.position.y = 0.001; pg.add(disc);
+    const tip = new THREE.Mesh(new THREE.RingGeometry(P.pr * 0.86, P.pr, 32), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.1, side: THREE.DoubleSide, depthWrite: false }));
+    tip.rotation.x = -Math.PI / 2; tip.position.y = 0.002; pg.add(tip);
+    if (P.id === 'whoop' || P.ducts) { const ring = new THREE.Mesh(new THREE.TorusGeometry(P.pr + 0.008, 0.0055, 8, 28), carbon); ring.rotation.x = Math.PI / 2; ring.position.y = -0.012; pg.add(ring); }
+    g.add(pg); g.userData.props.push({ pg, dir, disc, tip, bm: bladeM });
+  }
+  /* GoPro mit Halterung */
+  if (P.gopro) {
+    const gp = new THREE.Group(); gp.position.set(0, 0.1, -0.004 * sc); gp.rotation.x = 0.26; g.add(gp);
+    add(new THREE.BoxGeometry(0.058, 0.043, 0.033), black, 0, 0, 0, 0, 0, gp);
+    add(new THREE.BoxGeometry(0.056, 0.041, 0.002), M(0x1a1c20, 0.4, 0.5), 0, 0, -0.0165, 0, 0, gp);
+    add(new THREE.CylinderGeometry(0.0115, 0.0115, 0.006, 16), M(0x23262c, 0.3, 0.7), -0.012, 0.004, -0.019, 0, Math.PI / 2, gp);
+    add(new THREE.CylinderGeometry(0.0085, 0.0085, 0.0065, 16), glass, -0.012, 0.004, -0.0195, 0, Math.PI / 2, gp);
+    add(new THREE.BoxGeometry(0.014, 0.01, 0.001), M(0x30363f, 0.3, 0.2), 0.014, -0.006, -0.0175, 0, 0, gp);
+    add(new THREE.SphereGeometry(0.0028, 8, 6), M(0xff2020, 0.5, 0, 0xff2020), 0.021, 0.014, -0.0175, 0, 0, gp);
+    add(new THREE.BoxGeometry(0.04, 0.008, 0.05), tpu, 0, 0.0765, 0.0, 0, 0, g);
+  }
   return g;
 }
+
+/* ---------- LEDs: einstellbares Leuchten (Farbe, Modus, Helligkeit) + echtes Licht ---------- */
+const ledLight = new THREE.PointLight(0xff2020, 0, 8, 2); scene.add(ledLight);
+const _lcol = new THREE.Color();
+function ledState(t, L) {
+  if (!L || L.mode === 'off') return { k: 0, c: _lcol.set('#000000') };
+  const c = _lcol.set(L.color); let k = 1;
+  switch (L.mode) {
+    case 'blink': k = (Math.floor(t * 2.2) % 2) ? 0.03 : 1; break;
+    case 'pulse': k = 0.15 + 0.85 * (0.5 + 0.5 * Math.sin(t * 3.4)); break;
+    case 'rainbow': c.setHSL((t * 0.22) % 1, 1, 0.5); break;
+    case 'police': c.set(Math.floor(t * 3) % 2 ? '#2a5bff' : '#ff1a1a'); k = ((t * 9) % 2 < 1.2) ? 1 : 0.05; break;
+  }
+  return { k: k * (L.bright == null ? 1 : L.bright), c };
+}
+function ledApply(model, t, L) {
+  const s = ledState(t, L), kk = Math.min(1, s.k), m = model.userData;
+  m.leds.forEach(mt => { mt.color.copy(s.c).multiplyScalar(kk); });
+  m.halos.forEach(mt => { mt.color.copy(s.c); mt.opacity = clamp(s.k * 0.85, 0, 1); });
+  return s;
+}
+
+/* Sichtbarkeit der Propeller je nach Drehzahl: langsam = einzelne Blätter, schnell = Blur-Scheibe + Spitzenring */
+function propState(p, u) { p.disc.material.opacity = 0.04 + 0.42 * u; p.tip.material.opacity = 0.08 + 0.6 * u; p.bm.opacity = 1 - 0.78 * Math.min(1, u * 1.2); }
 
 function applyEnvironment(map) {
   const c = map.cfg;
@@ -1896,7 +2039,9 @@ function applyEnvironment(map) {
 const settings = Object.assign({
   ver: 2, fixed: true, drone: 'nazgul', fmode: 'acro', fov: 108, tilt: 30, analog: true, ah: true, autoarm: false, angle: 55, rpC: 200, rpM: 800, rpE: 0.3, yC: 180, yM: 600, yE: 0.2, quality: 1, sound: true, battery: true, wind: 1, layout: 2, gm: 'free'
 }, (() => { try { return JSON.parse(localStorage.getItem('fpv.settings') || '{}'); } catch (e) { return {}; } })());
-settings.custom = Object.assign({}, DEFAULT_CUSTOM, settings.custom); PROFILES.custom = makeCustomProfile(settings.custom);
+settings.led = Object.assign({ mode: 'solid', color: '#ff2020', bright: 1 }, settings.led);
+settings.gp = Object.assign({ mounted: false, setup: false, res: 720, fps: 30, fov: 'wide', stab: 'smooth', tilt: 15, sd: 64, used: 0, batt: 100 }, settings.gp);
+settings.custom = Object.assign({}, DEFAULT_CUSTOM, settings.custom); settings.custom.gopro = settings.gp.mounted; PROFILES.custom = makeCustomProfile(settings.custom);
 if (!PROFILES[settings.drone]) settings.drone = 'nazgul';
 if (!(settings.ver >= 2)) { settings.ver = 2; settings.fmode = 'acro'; settings.fixed = true; }
 function saveSettings() { try { localStorage.setItem('fpv.settings', JSON.stringify(settings)); } catch (e) { } }
@@ -1910,7 +2055,7 @@ let camMode = 0, simTime = 0, flightT = 0, acc = 0, shake = 0, crashT = 0, crash
 const SIM_H = 1 / 480;
 const wind = new V3(), prevPos = new V3(), tmpV = new V3(), tmpV2 = new V3(), AX = new V3(1, 0, 0), AY = new V3(0, 1, 0);
 const camTilt = new Q4(), chasePos = new V3(), chaseHead = new V3(0, 0, -1), obsPos = new V3();
-let modeOverride = null, lastInp = null, armed = false, crashSpeed = 0, obsInit = false, windDir = 0.7, basePR = 1, dynScale = 1, lastFov = -1;
+let buzzT = 0, modeOverride = null, lastInp = null, armed = false, crashSpeed = 0, obsInit = false, windDir = 0.7, basePR = 1, dynScale = 1, lastFov = -1;
 const race = { on: false, next: 0, started: false, lapStart: 0, lap: 0, best: null, last: null, lastGate: -1 };
 
 /* ---------- Grafik / Größe ---------- */
@@ -1937,8 +2082,14 @@ function rebuildModel() {
   if (model) { scene.remove(model); disposeObject(model); }
   model = buildDroneModel(drone.P); scene.add(model);
 }
+/* GoPro-Montage macht jede Drohne 115 g schwerer */
+function effectiveProfile(P) {
+  if (P.gopro || !settings.gp.mounted) return P;
+  const m = P.mass + 0.115;
+  return Object.assign({}, P, { mass: m, twr: P.twr * P.mass / m, hoverAmps: P.hoverAmps * Math.pow(m / P.mass, 1.5), gopro: true });
+}
 function applyDrone() {
-  drone.setProfile(PROFILES[settings.drone]);
+  drone.setProfile(effectiveProfile(PROFILES[settings.drone])); Sound.setDrone(drone.P);
   rebuildModel();
 }
 
@@ -1956,7 +2107,7 @@ function startMap(id, opts) {
       const def = MAPS.find(m => m.id === id);
       const t0 = performance.now();
       map = def.build(); map.def = def; world = map.world; gates = map.gates;
-      scene.add(map.group); applyEnvironment(map); applyQuality(); applyDrone();
+      scene.add(map.group); applyEnvironment(map); applyQuality(); applyDrone(); Sound.setIndoor(!!map.cfg.indoor);
       world.indoor = !!map.cfg.indoor;
       windDir = (map.id.length * 1.7) % 6.28;
       resetRace(); respawn(true); obsInit = false; camMode = camMode || 0; onCamChange();
@@ -2030,11 +2181,11 @@ drone.onCrash = imp => {
 };
 function toggleArm() {
   if (drone.crashed || state !== 'play') return;
-  if (armed) { armed = false; UI.toast('DISARMED', 'bad'); Sound.beep(400, 0.2, 0.2); }
+  if (armed) { armed = false; UI.toast('DISARMED', 'bad'); Sound.disarmTune(); }
   else {
     const thr = Input.read(0).thr, limit = settings.fmode === 'stabil' ? 0.15 : -0.8;
     if (thr > limit) { UI.toast('Gas zu hoch: Gas-Stick nach unten', 'warn'); return; }
-    armed = true; UI.toast('ARMED', 'go'); Sound.beep(1000, 0.12, 0.22);
+    armed = true; UI.toast('ARMED', 'go'); Sound.armTune();
   }
   UI.armLabel();
 }
@@ -2057,7 +2208,7 @@ function updateCamera(dt) {
   } else if (camMode === 1) {
     fov = 68;
     chaseHead.lerp(d.heading, 1 - Math.exp(-dt * 3.2)); chaseHead.y = 0; if (chaseHead.lengthSq() < 1e-4) chaseHead.copy(d.heading); chaseHead.normalize();
-    tmpV2.copy(d.pos).addScaledVector(chaseHead, -3.4); tmpV2.y += 1.15;
+    tmpV2.copy(d.pos).addScaledVector(chaseHead, -2.9); tmpV2.y += 0.95;
     chasePos.lerp(tmpV2, 1 - Math.exp(-dt * 7));
     const gh = world.groundHeight(chasePos.x, chasePos.z); if (chasePos.y < gh + 0.5) chasePos.y = gh + 0.5;
     camera.position.copy(chasePos); camera.lookAt(d.pos.x, d.pos.y + 0.2, d.pos.z);
@@ -2102,7 +2253,8 @@ function stepSim(dt) {
   else if (oobT > 0) { oobT = 0; UI.warn(''); }
   /* Akku */
   if (settings.battery && !drone.crashed) {
-    if (drone.soc < 0.15 && lowBatWarned < 1) { lowBatWarned = 1; UI.toast('Akku schwach', 'warn'); Sound.beep(660, 0.3, 0.2); }
+    if (drone.soc < 0.15 && lowBatWarned < 1) { lowBatWarned = 1; UI.toast('Akku schwach', 'warn'); }
+    if (drone.soc < 0.15) { buzzT -= dt; if (buzzT <= 0) { buzzT = 3; Sound.buzzer(); } }
     if (drone.soc <= 0.001 && lowBatWarned < 2) { lowBatWarned = 2; UI.toast('Akku leer · Notlandung!', 'bad'); }
   }
   /* Crash-Overlay */
@@ -2136,11 +2288,13 @@ function renderFrame(dt) {
   if (!renderer || !map) return;
   const d = drone;
   model.position.copy(d.pos); model.quaternion.copy(d.q); model.visible = camMode !== 0;
+  model.scale.setScalar(camMode === 1 ? 1.8 : camMode === 2 ? clamp(d.pos.distanceTo(obsPos) / 9, 1.4, 7) : 1);
   if (model.visible || true) {
     const pr = model.userData.props;
-    for (let i = 0; i < 4; i++) { const u = d.u[i]; pr[i].pg.rotation.y += pr[i].dir * (u * 90 + 4) * dt; pr[i].disc.material.opacity = 0.06 + 0.3 * u; }
+    for (let i = 0; i < 4; i++) { const u = d.u[i]; pr[i].pg.rotation.y += pr[i].dir * (u * 90 + 4) * dt; propState(pr[i], u); }
   }
   Online.render(dt);
+  { const ls = ledApply(model, performance.now() / 1000, settings.led); ledLight.position.set(d.pos.x, d.pos.y - 0.045, d.pos.z); ledLight.color.copy(ls.c); ledLight.intensity = Math.min(1.5, ls.k) * 1.8; }
   updateCamera(dt);
   sky.position.copy(camera.position);
   if (sun.visible) {
@@ -2149,6 +2303,7 @@ function renderFrame(dt) {
   map.gateMats.next.emissiveIntensity = 0.85 + 0.4 * Math.sin(performance.now() * 0.006);
   camera.updateMatrixWorld();
   updateMarker();
+  GoPro.pass(dt);
   renderer.render(scene, camera);
 }
 
@@ -2210,6 +2365,12 @@ function drawSticks() {
   c.font = '600 11px ui-monospace,Menlo,monospace'; c.fillStyle = 'rgba(255,255,255,.7)'; c.fillText('WINKEL', W / 2, 86);
 }
 
+function soundEnv() {
+  if (camMode === 0) return { dist: 0, away: 0 };
+  const dx = drone.pos.x - camera.position.x, dy = drone.pos.y - camera.position.y, dz = drone.pos.z - camera.position.z, dist = Math.hypot(dx, dy, dz) || 1;
+  return { dist, away: (drone.vel.x * dx + drone.vel.y * dy + drone.vel.z * dz) / dist };
+}
+
 /* ---------- Hauptschleife ---------- */
 let last = performance.now(), fpsAcc = 0, fpsN = 0, hudAcc = 0;
 window.__noDyn = false;
@@ -2218,7 +2379,7 @@ function frame(now) {
   let dt = (now - last) / 1000; last = now; if (!(dt > 0)) dt = 0.016; dt = Math.min(dt, 0.05);
   if (state === 'play') {
     stepSim(dt); renderFrame(dt); updateGrain(dt); drawAH(); drawSticks();
-    Sound.update(drone, drone.speed, !drone.crashed || crashT < 0.4);
+    Sound.update(drone, drone.speed, !drone.crashed || crashT < 0.4, soundEnv());
     hudAcc += dt; if (hudAcc > 0.1) { hudAcc = 0; UI.hudUpdate(); }
     fpsAcc += dt; fpsN++;
     if (fpsAcc > 1.6) {
@@ -2331,7 +2492,7 @@ const UI = (() => {
     $('o-lq').textContent = lq; $('o-lqrow').classList.toggle('low', lq < 60); $('o-lqrow').classList.toggle('crit', lq < 30);
     grainCv.style.opacity = String(0.09 + (1 - lq / 100) * 0.6);
     $('o-name').textContent = P.name.toUpperCase() + ' · ' + modeName[settings.fmode];
-    Online.hudUpdate();
+    Online.hudUpdate(); GoPro.hudUpdate(0.1);
     if (race.on) {
       const N = gates.length;
       $('r-gate').textContent = (race.started ? (race.next === 0 ? N : race.next) : 0) + '/' + N;
@@ -2399,6 +2560,8 @@ const UI = (() => {
       dr.appendChild(c);
     }
     if (settings.drone === 'custom') customEditor(b);
+    ledPanel(b);
+    gpPanel(b);
     /* Flug & Steuerung */
     g = document.createElement('div'); g.className = 'grp'; g.innerHTML = '<h3>Flug &amp; Steuerung</h3>'; const rows = document.createElement('div'); rows.className = 'rows'; g.appendChild(rows); b.appendChild(g);
     let f = field('Flugmodus', rows);
@@ -2444,7 +2607,7 @@ const UI = (() => {
       PV.r = new THREE.WebGLRenderer({ canvas: cv, antialias: true, alpha: true }); PV.r.setSize(cv.width, cv.height, false);
       PV.sc = new THREE.Scene(); PV.sc.add(new THREE.HemisphereLight(0xffffff, 0x445566, 1.0)); const dl = new THREE.DirectionalLight(0xffffff, 1.1); dl.position.set(1, 2, 1.5); PV.sc.add(dl);
       PV.cam = new THREE.PerspectiveCamera(32, cv.width / cv.height, 0.05, 6); PV.cam.position.set(0.3, 0.24, 0.4); PV.cam.lookAt(0, 0.015, 0);
-      pvModel(); const loop = () => { if (!PV.r || $('settings').hidden || !document.body.contains(cv)) { pvStop(); return; } PV.model.rotation.y += 0.012; PV.model.userData.props.forEach(p => { p.pg.rotation.y += p.dir * 0.5; }); PV.r.render(PV.sc, PV.cam); PV.raf = requestAnimationFrame(loop); }; PV.raf = requestAnimationFrame(loop);
+      pvModel(); const loop = () => { if (!PV.r || $('settings').hidden || !document.body.contains(cv)) { pvStop(); return; } PV.model.rotation.y += 0.012; PV.model.userData.props.forEach(p => { p.pg.rotation.y += p.dir * 0.5; propState(p, 0.55); }); ledApply(PV.model, performance.now() / 1000, settings.led); PV.r.render(PV.sc, PV.cam); PV.raf = requestAnimationFrame(loop); }; PV.raf = requestAnimationFrame(loop);
     } catch (e) { cv.style.display = 'none'; }
   }
   function pvModel() { if (!PV.r) return; if (PV.model) { PV.sc.remove(PV.model); disposeObject(PV.model); } PV.model = buildDroneModel(PROFILES.custom); PV.sc.add(PV.model); }
@@ -2471,16 +2634,61 @@ const UI = (() => {
     f = cf('Akku: Zellenzahl'); seg(f, [[3, '3S'], [4, '4S'], [5, '5S'], [6, '6S']], c.cells, v => { c.cells = +v; refresh(); });
     cs('Akku: Kapazität', 'cap', 450, 2200, 50, v => v + ' mAh', 'Mehr Kapazität gibt längere Flugzeit, wiegt aber mehr.');
     f = cf('Zubehör'); const tg = (label, key) => { const bt = document.createElement('button'); bt.type = 'button'; bt.className = 'chipbtn' + (c[key] ? ' on' : ''); bt.textContent = label; bt.addEventListener('click', () => { c[key] = !c[key]; bt.classList.toggle('on', c[key]); refresh(); }); f.appendChild(bt); };
-    const tr = document.createElement('div'); tr.className = 'chiprow'; f.appendChild(tr); const f0 = f; f = tr; tg('GoPro (+115 g)', 'gopro'); tg('Schutzring', 'ducts'); tg('LEDs', 'ledOn'); f = f0;
+    const tr = document.createElement('div'); tr.className = 'chiprow'; f.appendChild(tr); const f0 = f; f = tr; tg('GoPro (+115 g)', 'gopro'); tg('Schutzring', 'ducts'); f = f0;
     const colorField = (title, key) => { const f2 = cf(title), i = document.createElement('input'); i.type = 'color'; i.className = 'colorin'; i.id = 'cu-' + key; i.value = c[key]; i.setAttribute('aria-label', title); i.addEventListener('input', () => { c[key] = i.value; refresh(); }); f2.appendChild(i); };
-    colorField('Farbe: Rahmen', 'frameCol'); colorField('Farbe: Akzente (Motoren, Akku)', 'accent'); colorField('Farbe: Propeller', 'propCol'); colorField('Farbe: LEDs', 'led');
+    colorField('Farbe: Rahmen', 'frameCol'); colorField('Farbe: Akzente (Motoren, Akku)', 'accent'); colorField('Farbe: Propeller', 'propCol');
     f = cf('Design-Schnellwahl'); const row = document.createElement('div'); row.className = 'chiprow'; f.appendChild(row);
     const looks = [['Stealth', '#15171b', '#e8e8ea', '#2a2d33', '#ffffff'], ['Feuer', '#2a1410', '#ff5a1a', '#ffb347', '#ff3b00'], ['Neon', '#101820', '#35ffa8', '#1b6b52', '#35ffa8'], ['Arctic', '#dfe6ee', '#2f7bd6', '#9ab', '#2f9bff'], ['Sunset', '#2b1738', '#ff4d8d', '#ffd23f', '#ff4d8d']];
-    const apply = l => { c.frameCol = l[1]; c.accent = l[2]; c.propCol = l[3]; c.led = l[4]; ['frameCol', 'accent', 'propCol', 'led'].forEach(k => { const i = $('cu-' + k); if (i) i.value = c[k]; }); refresh(); };
+    const apply = l => { c.frameCol = l[1]; c.accent = l[2]; c.propCol = l[3]; c.led = l[4]; settings.led.color = l[4]; const li = $('led-color'); if (li) li.value = l[4]; ['frameCol', 'accent', 'propCol'].forEach(k => { const i = $('cu-' + k); if (i) i.value = c[k]; }); refresh(); };
     looks.forEach(l => { const bt = document.createElement('button'); bt.type = 'button'; bt.className = 'chipbtn'; bt.textContent = l[0]; bt.addEventListener('click', () => apply(l)); row.appendChild(bt); });
     const rb = document.createElement('button'); rb.type = 'button'; rb.className = 'chipbtn'; rb.textContent = 'Zufall'; const rc = () => '#' + ((Math.random() * 0xffffff) | 0).toString(16).padStart(6, '0'); rb.addEventListener('click', () => apply(['', rc(), rc(), rc(), rc()])); row.appendChild(rb);
     const sb = document.createElement('button'); sb.type = 'button'; sb.className = 'chipbtn'; sb.textContent = 'Zurücksetzen'; sb.addEventListener('click', () => { Object.assign(c, DEFAULT_CUSTOM); saveSettings(); buildSettings(); }); row.appendChild(sb);
     refresh(); pvInit(cv);
+  }
+  /* ---------- LEDs ---------- */
+  function ledPanel(b) {
+    const L = settings.led, g = document.createElement('div'); g.className = 'grp'; g.innerHTML = '<h3>LEDs (Leuchtstreifen)</h3>'; b.appendChild(g);
+    const rows = document.createElement('div'); rows.className = 'rows'; g.appendChild(rows);
+    let f = field('Modus', rows); seg(f, [['off', 'Aus'], ['solid', 'Dauerlicht'], ['blink', 'Blinken'], ['pulse', 'Pulsieren'], ['rainbow', 'Regenbogen'], ['police', 'Polizei']], L.mode, v => { L.mode = v; saveSettings(); });
+    const n = document.createElement('small'); n.textContent = 'Die LEDs leuchten unter den Armen und werfen echtes Licht auf Boden und Umgebung, besonders schön in Halle und City.'; f.appendChild(n);
+    f = field('Farbe', rows); const ci = document.createElement('input'); ci.type = 'color'; ci.className = 'colorin'; ci.id = 'led-color'; ci.value = L.color; ci.setAttribute('aria-label', 'LED-Farbe'); ci.addEventListener('input', () => { L.color = ci.value; saveSettings(); }); f.appendChild(ci);
+    const row = document.createElement('div'); row.className = 'chiprow'; f.appendChild(row);
+    [['Rot', '#ff2020'], ['Orange', '#ff8a1f'], ['Gelb', '#ffd23f'], ['Grün', '#35ff6a'], ['Cyan', '#2ad8ff'], ['Blau', '#2f5bff'], ['Pink', '#ff3fa8'], ['Weiß', '#ffffff']].forEach(c => { const x = document.createElement('button'); x.type = 'button'; x.className = 'chipbtn'; x.textContent = c[0]; x.style.borderColor = c[1]; x.addEventListener('click', () => { L.color = c[1]; ci.value = c[1]; if (L.mode === 'off' || L.mode === 'rainbow') L.mode = 'solid'; saveSettings(); buildSettings(); }); row.appendChild(x); });
+    const bf = field('Helligkeit', rows), bv = bf.querySelector('.val'), bi = document.createElement('input'); bi.type = 'range'; bi.min = 0.2; bi.max = 1.5; bi.step = 0.05; bi.value = L.bright; bi.id = 'led-bright'; bi.setAttribute('aria-label', 'LED-Helligkeit');
+    const bu = () => { bv.textContent = Math.round(L.bright * 100) + ' %'; }; bi.addEventListener('input', () => { L.bright = +bi.value; bu(); saveSettings(); }); bf.appendChild(bi); bu();
+  }
+  /* ---------- GoPro & Aufnahme ---------- */
+  function gpPanel(b) {
+    const gp = settings.gp, g = document.createElement('div'); g.className = 'grp'; g.innerHTML = '<h3>GoPro &amp; Aufnahme</h3>'; b.appendChild(g);
+    const st = document.createElement('div'); st.className = 'gpstat'; g.appendChild(st);
+    const stat = () => {
+      st.innerHTML = ''; const add = (k, v, ok) => { const d = document.createElement('div'); d.className = ok === true ? 'ok' : ok === false ? 'no' : ''; const a = document.createElement('span'); a.textContent = k; const bb = document.createElement('b'); bb.textContent = v; d.append(a, bb); st.appendChild(d); };
+      add('Montage', gp.mounted ? 'Ja, +115 g' : 'Nein', gp.mounted); add('Einrichtung', gp.setup ? 'Fertig' : 'Offen', gp.setup);
+      add('GoPro-Akku', Math.round(gp.batt) + ' %', gp.batt > 15); add('Speicher frei', Math.floor(GoPro.freeMin()) + ' min', GoPro.freeMin() > 1);
+    };
+    const rows = document.createElement('div'); rows.className = 'rows'; rows.style.marginTop = '12px'; g.appendChild(rows);
+    const hint = document.createElement('p'); hint.className = 'menu-foot'; hint.style.margin = '0 0 0 2px'; hint.textContent = 'Wie in echt: Erst die GoPro auf den Copter schrauben (macht ihn 115 g schwerer), dann einrichten. Aufnehmen geht danach mit der REC-Taste im Flug, ohne OSD und mit Motorton.'; g.insertBefore(hint, rows);
+    const mk = (title) => field(title, rows);
+    let f = mk('GoPro montieren'); seg(f, [[0, 'Nicht montiert'], [1, 'Montiert (+115 g)']], gp.mounted ? 1 : 0, v => { gp.mounted = +v === 1; settings.custom.gopro = gp.mounted; PROFILES.custom = makeCustomProfile(settings.custom); saveSettings(); customDirty = true; GoPro.ui(); stat(); if (gp.mounted === false && GoPro.recording) GoPro.stop(); });
+    const sm = document.createElement('small'); sm.textContent = 'Mehr Gewicht heißt weniger Schub pro Kilo und eine kürzere Flugzeit. Beim Eigenen Copter geht das auch in der Werkstatt.'; f.appendChild(sm);
+    f = mk('Auflösung'); seg(f, [[540, '540p'], [720, '720p'], [1080, '1080p']], gp.res, v => { gp.res = +v; saveSettings(); stat(); });
+    const rh = document.createElement('small'); rh.textContent = 'Die echte Bildgröße hängt von der Grafikqualität ab (Hoch = schärfer).'; f.appendChild(rh);
+    f = mk('Bildrate (FPS)'); seg(f, [[24, '24'], [30, '30'], [60, '60']], gp.fps, v => { gp.fps = +v; saveSettings(); stat(); });
+    const fh = document.createElement('small'); fh.textContent = '60 FPS rendert das Spiel zusätzlich ein zweites Mal pro Bild und braucht deutlich mehr Leistung.'; f.appendChild(fh);
+    f = mk('Sichtfeld (Linse)'); seg(f, [['linear', 'Linear'], ['wide', 'Weitwinkel'], ['super', 'SuperView']], gp.fov, v => { gp.fov = v; saveSettings(); });
+    f = mk('Stabilisierung'); seg(f, [['off', 'Aus'], ['smooth', 'HyperSmooth'], ['horizon', 'Horizon-Lock']], gp.stab, v => { gp.stab = v; saveSettings(); });
+    const sh = document.createElement('small'); sh.textContent = 'HyperSmooth glättet Wackler, Horizon-Lock hält den Horizont waagerecht, auch bei Rollen.'; f.appendChild(sh);
+    const tl = mk('Montagewinkel'), tv = tl.querySelector('.val'), ti = document.createElement('input'); ti.type = 'range'; ti.min = 0; ti.max = 45; ti.step = 1; ti.value = gp.tilt; ti.id = 'gp-tilt'; ti.setAttribute('aria-label', 'Montagewinkel');
+    const tu = () => { tv.textContent = gp.tilt + '°'; }; ti.addEventListener('input', () => { gp.tilt = +ti.value; tu(); saveSettings(); }); tl.appendChild(ti); tu();
+    f = mk('Speicherkarte'); seg(f, [[32, '32 GB'], [64, '64 GB'], [128, '128 GB']], gp.sd, v => { gp.sd = +v; saveSettings(); stat(); });
+    f = mk('Wartung'); const row = document.createElement('div'); row.className = 'chiprow'; f.appendChild(row);
+    const bt = (t, fn) => { const x = document.createElement('button'); x.type = 'button'; x.className = 'chipbtn'; x.textContent = t; x.addEventListener('click', fn); row.appendChild(x); };
+    bt('Akku laden', () => { gp.batt = 100; saveSettings(); stat(); }); bt('Karte formatieren', () => { gp.used = 0; saveSettings(); stat(); });
+    f = mk('Einrichtung'); const done = document.createElement('button'); done.type = 'button'; done.className = 'btn primary big'; done.textContent = gp.setup ? 'Eingerichtet. Erneut bestätigen' : 'Einrichtung abschließen';
+    done.addEventListener('click', () => { if (!gp.mounted) { toast('Erst die GoPro montieren.', 'warn'); return; } gp.setup = true; saveSettings(); stat(); done.textContent = 'Eingerichtet. Erneut bestätigen'; toast('GoPro ist bereit: REC im Flug', 'go'); });
+    f.appendChild(done);
+    if (GoPro.clips.length) { f = mk('Aufnahmen dieser Sitzung'); const cl = document.createElement('div'); cl.className = 'cliplist'; f.appendChild(cl); GoPro.clips.forEach(c => { const x = document.createElement('button'); x.type = 'button'; x.className = 'chipbtn'; x.textContent = c.name + ' · ' + Math.floor(c.dur / 60) + ':' + String(Math.floor(c.dur % 60)).padStart(2, '0'); x.addEventListener('click', () => GoPro.showClip(c)); cl.appendChild(x); }); const n = document.createElement('small'); n.textContent = 'Die Clips liegen nur im Browser. Speichere sie direkt nach der Aufnahme.'; f.appendChild(n); }
+    stat();
   }
   function setFlightMode(v) {
     settings.fmode = v; saveSettings();
@@ -2488,7 +2696,7 @@ const UI = (() => {
     drone.iRate.set(0, 0, 0); drone.iAlt = 0; $('b-mode').textContent = modeName[v];
   }
   function pause() { if (state !== 'play') return; state = 'pause'; Sound.suspend(); show('pause'); }
-  function resume() { if (state !== 'pause') return; state = 'play'; Sound.resume(); last = performance.now(); show(null); }
+  function resume() { if (state !== 'pause') return; state = 'play'; Sound.resume(); last = performance.now(); show(null); GoPro.ui(); }
   function openSettings(from) { pvStop(); returnTo = from; buildSettings(); show('settings'); applyAnalog(); }
   function init() {
     $('seg-gm').querySelectorAll('button').forEach(b => {
@@ -2497,7 +2705,7 @@ const UI = (() => {
     });
     $('m-settings').addEventListener('click', () => openSettings('menu'));
     $('m-fs').addEventListener('click', () => { const e = document.documentElement; try { (e.requestFullscreen || e.webkitRequestFullscreen).call(e); } catch (err) { } });
-    $('s-close').addEventListener('click', () => { pvStop(); if (customDirty && map && settings.drone === 'custom') { customDirty = false; applyDrone(); respawn(true); } if (returnTo === 'pause') show('pause'); else show('menu'); });
+    $('s-close').addEventListener('click', () => { pvStop(); if (customDirty && map) { customDirty = false; applyDrone(); respawn(true); } if (returnTo === 'pause') show('pause'); else show('menu'); });
     $('b-pause').addEventListener('click', pause); $('p-resume').addEventListener('click', resume);
     $('p-restart').addEventListener('click', () => { resetRace(); respawn(true); resume(); });
     $('p-settings').addEventListener('click', () => openSettings('pause'));
@@ -2518,7 +2726,7 @@ const UI = (() => {
     document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); });
     document.addEventListener('touchmove', e => { if (!(e.target.closest && e.target.closest('.scroll'))) e.preventDefault(); }, { passive: false });
     ['gesturestart', 'gesturechange', 'gestureend', 'dblclick', 'contextmenu'].forEach(ev => document.addEventListener(ev, e => e.preventDefault()));
-    buildCards(); buildSettings();
+    buildCards();
   }
   return { show, toast, warn, vibrate, error, hudStatic, hudUpdate, camLabel, showCrash, showTips, refreshBest, init, pause, resume, armLabel };
 })();
@@ -2703,7 +2911,7 @@ const Online = (() => {
     if (scene) scene.add(model);
     const tag = document.createElement('div'); tag.className = 'tag'; tag.style.borderColor = PAL[i % PAL.length];
     const nm = document.createElement('b'); nm.textContent = p.name; const ds = document.createElement('span'); tag.append(nm, ds); tagBox.appendChild(tag);
-    r = { i, model, tag, ds, pos: new V3(), tp: new V3(), quat: new Q4(), tq: new Q4(), u: 0.3, armed: 0, crashed: 0, seen: 0, init: false, name: p.name };
+    r = { i, led: (lk && lk.led) || PAL[i % PAL.length], model, tag, ds, pos: new V3(), tp: new V3(), quat: new Q4(), tq: new Q4(), u: 0.3, armed: 0, crashed: 0, seen: 0, init: false, name: p.name };
     remotes.set(i, r); return r;
   }
   function removeRemote(i) { const r = remotes.get(i); if (!r) return; if (scene) scene.remove(r.model); r.tag.remove(); remotes.delete(i); }
@@ -2722,7 +2930,7 @@ const Online = (() => {
     if (!active) return;
     if (locked) {
       cd -= dt; const n = Math.ceil(cd);
-      if (cd <= 0) { locked = false; UI.toast('GO!', 'go'); Sound.beep(1320, 0.4, 0.3); armed = true; UI.armLabel(); }
+      if (cd <= 0) { locked = false; UI.toast('GO!', 'go'); Sound.beep(1320, 0.4, 0.3); armed = true; UI.armLabel(); Sound.armTune(); }
       else if (n !== cdShown) { cdShown = n; UI.toast(String(n), 'warn'); Sound.beep(660, 0.15, 0.25); }
     }
     sendT += dt;
@@ -2736,8 +2944,9 @@ const Online = (() => {
     const now = performance.now(), k = 1 - Math.exp(-dt * 14), w = window.innerWidth, h = window.innerHeight;
     remotes.forEach(r => {
       const fresh = now - r.seen < 4000 && r.init; r.model.visible = fresh; r.tag.style.display = 'none'; if (!fresh) return;
+      ledApply(r.model, now / 1000, { mode: 'solid', color: r.led, bright: 1 });
       r.pos.lerp(r.tp, k); r.quat.slerp(r.tq, k); r.model.position.copy(r.pos); r.model.quaternion.copy(r.quat);
-      const pr = r.model.userData.props; for (let i = 0; i < 4; i++) { pr[i].pg.rotation.y += pr[i].dir * ((r.armed ? r.u : 0) * 90 + 3) * dt; pr[i].disc.material.opacity = 0.06 + 0.3 * (r.armed ? r.u : 0); }
+      const pr = r.model.userData.props; for (let i = 0; i < 4; i++) { pr[i].pg.rotation.y += pr[i].dir * ((r.armed ? r.u : 0) * 90 + 3) * dt; propState(pr[i], r.armed ? r.u : 0); }
       const v = r.pos.clone().project(camera); if (v.z > 1 || Math.abs(v.x) > 1.05 || Math.abs(v.y) > 1.05) return;
       const dist = r.pos.distanceTo(camera.position); r.tag.style.display = 'block'; r.ds.textContent = Math.round(dist) + ' m' + (r.crashed ? ' · abgestürzt' : '');
       r.tag.style.transform = 'translate(' + ((v.x * 0.5 + 0.5) * w) + 'px,' + ((-v.y * 0.5 + 0.5) * h - 34) + 'px) translate(-50%,-100%)';
@@ -2807,6 +3016,114 @@ const Online = (() => {
   return { afterLoad, tick, render, hudUpdate, onProgress, onLap, leave, get active() { return active; }, get locked() { return locked; }, get myIdx() { return myIdx; }, get count() { return players.length; }, get cfg() { return cfg; }, get inGame() { return inGame; }, createRoom, joinRoom, hostStart, players: () => players, prog };
 })();
 window.__online = Online;
+
+'use strict';
+/* ===== GoPro: montieren, einrichten, aufnehmen =====
+   - Montage macht die Drohne 115 g schwerer (Physik, Modell).
+   - Ohne abgeschlossene Einrichtung (Auflösung, FPS, Sichtfeld, Stabilisierung, Neigung, SD-Karte) lässt sich nicht aufnehmen.
+   - Aufnahme: eigene Kamera (16:9, GoPro-Sichtfeld, eigener Neigungswinkel), ohne OSD und Videorauschen, mit Motor- und Windton.
+   - Akku und SD-Karte der GoPro werden verbraucht. Clips lassen sich ansehen und speichern/teilen.
+   Technik: In jedem Aufnahme-Takt wird die Szene zusätzlich aus der GoPro-Sicht in einen Teil des Hauptcanvas gerendert und per
+   drawImage in ein Aufnahme-Canvas kopiert (MediaRecorder). Danach folgt das normale FPV-Bild. */
+const GoPro = (() => {
+  const gp = settings.gp, VFOV = { linear: 52, wide: 76, super: 92 };
+  const clips = []; let rec = null, seq = 1, curClip = null;
+  const gpCam = new THREE.PerspectiveCamera(76, 16 / 9, 0.06, 2400), gpQ = new Q4(), tq = new Q4(), tiltQ = new Q4(), eu = new THREE.Euler(), vv = new V3(), AXX = new V3(1, 0, 0);
+  const bitrate = () => ({ 540: 4e6, 720: 7e6, 1080: 12e6 }[gp.res] || 7e6) * (gp.fps >= 60 ? 1.5 : 1);
+  function mime() {
+    const c = ['video/mp4;codecs=avc1.42E01E,mp4a.40.2', 'video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm'];
+    for (const m of c) if (window.MediaRecorder && MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(m)) return m; return '';
+  }
+  const freeMin = () => Math.max(0, gp.sd * 1000 - gp.used - (rec ? rec.est : 0)) * 8 / (bitrate() / 1e6) / 60;
+  function check() {
+    if (!gp.mounted) return 'Keine GoPro montiert. Einstellungen → GoPro & Aufnahme.';
+    if (!gp.setup) return 'GoPro nicht eingerichtet. Einstellungen → GoPro & Aufnahme: Einrichtung abschließen.';
+    if (!window.MediaRecorder) return 'Dieser Browser kann keine Videos aufnehmen.';
+    if (gp.batt <= 1) return 'GoPro-Akku leer. Unter Einstellungen laden.';
+    if (freeMin() < 0.2) return 'Speicherkarte der GoPro ist voll. Unter Einstellungen formatieren.';
+    return null;
+  }
+  function start() {
+    const why = check(); if (why) { UI.toast(why, 'warn'); return; }
+    try {
+      const H = gp.res, W = Math.round(H * 16 / 9), cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+      const ctx = cv.getContext('2d'); ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H);
+      const stream = cv.captureStream(gp.fps), au = Sound.recStream(); if (au) au.getAudioTracks().forEach(t => stream.addTrack(t));
+      const mt = mime(), mr = new MediaRecorder(stream, mt ? { mimeType: mt, videoBitsPerSecond: bitrate() } : { videoBitsPerSecond: bitrate() });
+      const chunks = []; mr.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); }; mr.onstop = () => finish(chunks, mr.mimeType || mt);
+      gpCam.fov = VFOV[gp.fov] || 76; gpCam.updateProjectionMatrix(); gpQ.copy(drone.q);
+      rec = { mr, cv, ctx, t0: performance.now(), last: 0, est: 0, batt0: gp.batt, mime: mt }; mr.start(1000);
+      Sound.beep(1500, 0.08, 0.18); setTimeout(() => Sound.beep(1500, 0.08, 0.18), 160); UI.toast('GoPro: Aufnahme gestartet', 'go'); ui();
+    } catch (e) { rec = null; UI.toast('Aufnahme nicht möglich: ' + (e && e.message || 'Fehler'), 'bad'); }
+  }
+  function stop(why) {
+    if (!rec) return; const r = rec; r.stopped = true; rec = null; r.dur = (performance.now() - r.t0) / 1000;
+    try { r.mr.stop(); } catch (e) { } Sound.beep(1000, 0.2, 0.18); if (why) UI.toast(why, 'warn'); ui(); r.keep = r.dur;
+    pending = r;
+  }
+  let pending = null;
+  function finish(chunks, mt) {
+    const r = pending; pending = null; if (!chunks.length || !r) return;
+    const type = (mt || 'video/webm').split(';')[0], blob = new Blob(chunks, { type }), ext = type.indexOf('mp4') >= 0 ? 'MP4' : 'WEBM';
+    const clip = { name: 'GX01' + String(seq++).padStart(4, '0') + '.' + ext, blob, url: URL.createObjectURL(blob), dur: r.keep, size: blob.size, type, res: gp.res, fps: gp.fps };
+    clips.unshift(clip); gp.used += blob.size / 1e6; saveSettings(); UI.pause(); showClip(clip);
+  }
+  const toggle = () => { rec ? stop() : start(); };
+  /* GoPro-Aufnahmetakt: vor dem normalen Rendern aufrufen */
+  function pass(dt) {
+    if (!rec || !renderer) return; const now = performance.now();
+    if (now - rec.last < 1000 / gp.fps - 3) return; const dtc = rec.last ? (now - rec.last) / 1000 : 0.033; rec.last = now;
+    /* Ausrichtung: Montagewinkel + Stabilisierung */
+    tiltQ.setFromAxisAngle(AXX, gp.tilt * DEG); tq.copy(drone.q).multiply(tiltQ);
+    if (gp.stab === 'smooth') gpQ.slerp(tq, 1 - Math.exp(-dtc * 5));
+    else if (gp.stab === 'horizon') { eu.setFromQuaternion(tq, 'YXZ'); eu.z = 0; gpQ.setFromEuler(eu); }
+    else gpQ.copy(tq);
+    gpCam.quaternion.copy(gpQ); gpCam.position.copy(drone.pos).add(vv.set(0, 0.05, -0.055).applyQuaternion(drone.q));
+    const el = renderer.domElement, W = el.width, Hh = el.height, pr = renderer.getPixelRatio();
+    let gw = W, gh = Math.round(W * 9 / 16); if (gh > Hh) { gh = Hh; gw = Math.round(gh * 16 / 9); }
+    gpCam.aspect = gw / gh; gpCam.updateProjectionMatrix(); gpCam.updateMatrixWorld();
+    const vis = model.visible; model.visible = false;
+    renderer.setScissorTest(true); renderer.setViewport(0, 0, gw / pr, gh / pr); renderer.setScissor(0, 0, gw / pr, gh / pr);
+    renderer.render(scene, gpCam);
+    renderer.setScissorTest(false); renderer.setViewport(0, 0, W / pr, Hh / pr); model.visible = vis;
+    rec.ctx.drawImage(el, 0, Hh - gh, gw, gh, 0, 0, rec.cv.width, rec.cv.height);
+  }
+  /* wird alle ~0,1 s aufgerufen: Akku, Speicher, Anzeige */
+  function hudUpdate(dt) {
+    const bt = $('b-rec'); bt.hidden = !gp.mounted;
+    if (rec) {
+      const el = (performance.now() - rec.t0) / 1000; rec.est = bitrate() * el / 8e6; gp.batt = Math.max(0, rec.batt0 - el / (70 * 60) * 100);
+      if (gp.batt <= 0.5) { stop('GoPro-Akku leer, Aufnahme beendet'); } else if (freeMin() <= 0.05) stop('Speicherkarte voll, Aufnahme beendet');
+    }
+    ui();
+  }
+  function ui() {
+    const bt = $('b-rec'), row = $('o-rec'); bt.hidden = !gp.mounted; bt.classList.toggle('on', !!rec); $('rec-l').textContent = rec ? 'STOP' : 'REC';
+    row.hidden = !rec; if (rec) { const s = Math.floor((performance.now() - rec.t0) / 1000); $('o-rect').textContent = Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); $('o-recinfo').textContent = 'GOPRO ' + Math.round(gp.batt) + '% · ' + Math.floor(freeMin()) + 'MIN'; }
+  }
+  /* ---------- Clip ansehen / speichern ---------- */
+  function showClip(c) {
+    curClip = c; const v = $('clip-v'); v.src = c.url; v.load(); $('clip-t').textContent = c.name;
+    $('clip-i').textContent = fmtDur(c.dur) + ' · ' + c.res + 'p' + c.fps + ' · ' + (c.size / 1e6).toFixed(1) + ' MB · ' + c.type.replace('video/', '').toUpperCase();
+    $('clip').hidden = false;
+  }
+  const fmtDur = d => Math.floor(d / 60) + ':' + String(Math.floor(d % 60)).padStart(2, '0');
+  async function save() {
+    const c = curClip; if (!c) return; const file = new File([c.blob], c.name, { type: c.type });
+    try { if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: c.name }); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
+    const a = document.createElement('a'); a.href = c.url; a.download = c.name; document.body.appendChild(a); a.click(); a.remove();
+    UI.toast('Falls nichts passiert: Video gedrückt halten und „Sichern“. Im Claude-Artifact sind Downloads gesperrt.', 'warn');
+  }
+  function closeClip() { $('clip').hidden = true; const v = $('clip-v'); v.pause(); }
+  function removeClip() { const c = curClip; if (!c) return; const i = clips.indexOf(c); if (i >= 0) clips.splice(i, 1); URL.revokeObjectURL(c.url); closeClip(); UI.refreshGp && UI.refreshGp(); }
+  function init() {
+    $('clip-save').addEventListener('click', save); $('clip-close').addEventListener('click', closeClip); $('clip-del').addEventListener('click', removeClip);
+    $('b-rec').addEventListener('click', toggle);
+    addEventListener('keydown', e => { if (e.code === 'KeyG' && !e.repeat && typeof state !== 'undefined' && state === 'play') toggle(); });
+  }
+  init();
+  return { start, stop, toggle, pass, hudUpdate, ui, check, freeMin, clips, showClip, get recording() { return !!rec; }, bitrate };
+})();
 
 </script>
 </body>
