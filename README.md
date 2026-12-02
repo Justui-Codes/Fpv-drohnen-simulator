@@ -46,3 +46,8 @@ Helligkeit und Tempo. Jeder Arm leuchtet einzeln; die LEDs werfen echtes Licht. 
 - Propeller im FPV-Bild: 3D-Rotorscheiben mit Shader (nicht in der GoPro-Aufnahme).
 - RGB-Ringe um die Propeller (Pavo-Stil) + Streifen; sehr detailliertes Modell, starre Teile pro Material zusammengefasst.
 - Online ohne Server: Einladungs-/Antwortcode per Messenger (WebRTC von Hand), Host + mehrere Freunde.
+
+## Story-Modus „SkyCourier“ (`src/13-story.js`)
+8 Missionen mit Briefing, Zielmarkierungen (Leuchtsäule, Pfeil, Entfernung), Zeitlimit, Sternen und Speicherstand (localStorage):
+Hovern und Gates, Pakete abholen und abliefern (auch auf Dächern), Fotos von Schornstein/Kühlturm/Halle, Wald-, Hallen- und Schluchtkurier.
+Das Paket hat echtes Gewicht (Physik), zerbrechliche Pakete dürfen nicht hart landen.

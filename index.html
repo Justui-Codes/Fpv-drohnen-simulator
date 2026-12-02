@@ -237,6 +237,16 @@ select.txt { appearance: none; -webkit-appearance: none; }
 .hm-ico { position: absolute; left: -16px; top: -16px; width: 32px; height: 32px; border-radius: 50%; border: 3px solid #ff8a1f; background: rgba(0, 0, 0, .45); color: #ff8a1f; font: 800 16px/26px var(--mono); text-align: center; box-shadow: 0 0 12px rgba(255, 138, 31, .8); }
 .hm-d { position: absolute; left: -40px; top: 20px; width: 80px; text-align: center; font: 700 12px var(--mono); color: #ffb470; text-shadow: 0 0 3px #000; }
 
+/* ---------- Story ---------- */
+.online-banner.story { border-color: rgba(255, 138, 31, .6); background: linear-gradient(100deg, rgba(255, 138, 31, .2), rgba(255, 210, 63, .1)); }
+.online-banner.story .ob-go { background: var(--accent); color: var(--accent-ink); }
+.objbox { min-width: min(430px, 70vw); max-width: min(520px, 76vw); padding: 8px 14px 10px; border-radius: 14px; background: rgba(8, 12, 18, .72); border: 1px solid rgba(255, 138, 31, .55); text-align: left; font-family: var(--font); }
+.ob-h { display: flex; justify-content: space-between; gap: 12px; font: 700 12px var(--mono); color: var(--accent); letter-spacing: .06em; text-transform: uppercase; } .ob-h span { color: #fff; }
+.ob-x { font-weight: 700; font-size: 16px; margin: 3px 0; } .ob-f { display: flex; justify-content: space-between; gap: 12px; font: 600 12px var(--mono); color: var(--muted); } #obj-d { color: var(--go); font-weight: 800; }
+.ob-bar { height: 4px; border-radius: 2px; background: rgba(255,255,255,.14); margin-top: 6px; overflow: hidden; } .ob-bar i { display: block; height: 100%; width: 0; background: var(--go); }
+.stars { color: var(--warn); letter-spacing: .1em; }
+#story .cards { grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); }
+
 </style>
 </head>
 <body>
@@ -263,6 +273,7 @@ select.txt { appearance: none; -webkit-appearance: none; }
     </div>
     <div class="hud-tc">
       <button class="chip" id="b-mode" type="button" aria-label="Flugmodus wechseln">STABIL</button>
+      <div id="obj" class="objbox" hidden><div class="ob-h"><b id="obj-t">Mission</b><span id="obj-c">0:00</span></div><div id="obj-x" class="ob-x"></div><div class="ob-f"><span id="obj-d"></span><span id="obj-p"></span></div><div class="ob-bar"><i id="obj-h"></i></div></div>
       <div id="h-race" class="racebox" hidden>
         <div class="rb-main"><span class="rb-l">GATE</span><b id="r-gate">0/0</b></div>
         <div class="rb-main"><span class="rb-l">RUNDE</span><b id="r-lap">1</b></div>
@@ -319,6 +330,7 @@ select.txt { appearance: none; -webkit-appearance: none; }
       </div>
     </header>
     <div class="scroll menu-body">
+      <button class="online-banner story" id="m-story" type="button"><span class="ob-t">Story-Modus: SkyCourier</span><span class="ob-s">Pakete abholen und abliefern, Fotos machen, Missionen mit Sternen</span><span class="ob-go">Los</span></button>
       <button class="online-banner" id="m-online2" type="button"><span class="ob-t">Online mit Freunden</span><span class="ob-s">Raum erstellen oder mit Code beitreten · Rennen gegen bis zu 7 Freunde</span><span class="ob-go">Spielen</span></button>
       <div class="cards" id="cards"></div>
       <p class="menu-foot">Tipp: Gas-Stick links, Neigen rechts. Im Modus <b>Stabil</b> hält die Drohne automatisch Höhe und Lage. Wenn du bereit bist, wechsle auf <b>Angle</b> oder <b>Acro</b>.</p>
@@ -364,6 +376,18 @@ select.txt { appearance: none; -webkit-appearance: none; }
       <p class="menu-foot">Die Verbindung läuft direkt zwischen den Geräten (WebRTC). Über den öffentlichen PeerJS-Server werden nur Raumcodes und Verbindungsdaten vermittelt. Es gibt keinen Voice-Chat und keine Kollision zwischen Drohnen.</p>
     </div>
   </section>
+
+  <section id="story" class="screen" hidden>
+    <header class="menu-head"><div><h2>Story: SkyCourier</h2><p style="margin:2px 0 0;color:var(--muted)" id="story-sum">0 Sterne</p></div><button class="btn" id="story-back" type="button">Zurück</button></header>
+    <div class="scroll menu-body"><div class="cards" id="story-list"></div></div>
+  </section>
+  <section id="brief" class="screen center" hidden>
+    <div class="panel" style="max-width:min(640px,94vw);text-align:left"><h2 id="br-t" style="text-align:center">Mission</h2><p id="br-s" style="margin:0;color:var(--ink)"></p><ol id="br-o" style="margin:0 0 0 18px;padding:0;color:var(--muted)"></ol><p id="br-i" style="margin:0;font:600 13px var(--mono);color:var(--accent)"></p><div class="crash-btns"><button class="btn primary big" id="br-go" type="button">Mission starten</button><button class="btn big" id="br-back" type="button">Zurück</button></div></div>
+  </section>
+  <section id="storyres" class="screen center" hidden>
+    <div class="panel"><h2 id="sr-t">Mission</h2><p id="sr-s" style="margin:0"></p><div id="sr-stars" style="font-size:44px;letter-spacing:.1em;color:var(--warn)"></div><p id="sr-i" style="margin:0;color:var(--muted);font:600 13px var(--mono)"></p><button class="btn primary big" id="sr-next" type="button">Nächste Mission</button><button class="btn big" id="sr-retry" type="button">Wiederholen</button><button class="btn big" id="sr-list" type="button">Missionsliste</button></div>
+  </section>
+  <div id="flash" style="position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:6"></div>
 
   <section id="pause" class="screen center" hidden>
     <div class="panel">
@@ -1225,6 +1249,7 @@ function buildMeadow() {
   }
   mb.course(pts, { w: 4.6, rel: true });
   mb.spawnAt(0, 30, pts[0][0], pts[0][2]);
+  mb.anchors = { barn: { x: barn.x, z: barn.z } };
   /* Scheune + Silo */
   const by = mb.world.groundHeight(barn.x, barn.z);
   mb.addBox(barn.x, by, barn.z, 16, 6, 10, 0.25, [0.62, 0.14, 0.1]);
@@ -1368,6 +1393,7 @@ function buildCity() {
       const w = 22 + rnd() * 5, d = 22 + rnd() * 5, maxH = Math.max(24, 118 - 21 * dc);
       const h = 16 + Math.pow(rnd(), 1.6) * maxH, col = pal[(rnd() * pal.length) | 0];
       mb.addBox(lx, 0, lz, w, h, d, 0, col, { facade: true });
+      if (h <= 50) (mb.roofs = mb.roofs || []).push({ x: lx, z: lz, y: h, w, d });
       if (h > 50) mb.addBox(lx, h, lz, w * 0.62, 12 + rnd() * 14, d * 0.62, 0, col, { facade: true });
       if (rnd() < 0.4) {
         const side = rnd() < 0.5 ? 1 : -1, nc = neon[(rnd() * neon.length) | 0], sy = h * (0.45 + rnd() * 0.35);
@@ -1649,13 +1675,16 @@ function buildFactory() {
   mb.addBox(CX, 8, -60, 56, 1.0, 12, 0, [0.46, 0.46, 0.46]);
   /* Wohnhäuser */
   const hcols = [[0.82, 0.78, 0.7], [0.78, 0.7, 0.55], [0.7, 0.74, 0.78], [0.82, 0.68, 0.62], [0.74, 0.8, 0.7]], rcols = [[0.55, 0.22, 0.16], [0.35, 0.3, 0.28], [0.5, 0.3, 0.2]];
+  let curBlk = 'W';
   function house(x, z, yaw) {
+    (mb.houses = mb.houses || []).push({ x, z, blk: curBlk });
     const w = 8 + rnd() * 4, d = 9 + rnd() * 4, h = 5 + rnd() * 2.5, col = hcols[(rnd() * hcols.length) | 0], rc = rcols[(rnd() * rcols.length) | 0];
     const gy = mb.world.groundHeight(x, z); mb.addBox(x, gy, z, w, h, d, yaw, col);
     mb.addBox(x, gy + h, z, w + 0.8, 0.5, d + 0.8, yaw, rc); mb.addBox(x, gy + h + 0.5, z, w * 0.66, 1.3, d + 0.4, yaw, rc); mb.addBox(x, gy + h + 1.8, z, w * 0.3, 1.2, d, yaw, rc);
     if (rnd() < 0.5) mb.addBox(x + w * 0.25, gy + h + 1, z, 1, 3, 1, yaw, [0.4, 0.3, 0.28]);
   }
   for (let i = 0; i < 6; i++) for (let j = 0; j < 8; j++) { if (rnd() < 0.08) continue; house(-290 + i * 24 + (rnd() - 0.5) * 3, -20 + j * 24 + (rnd() - 0.5) * 3, (rnd() - 0.5) * 0.12); }
+  curBlk = 'N';
   for (let i = 0; i < 8; i++) for (let j = 0; j < 6; j++) { const x = -110 + i * 26, z = -240 + j * 26; if (Math.hypot(x - 0, z + 150) < 24) continue; if (rnd() < 0.1) continue; house(x + (rnd() - 0.5) * 3, z + (rnd() - 0.5) * 3, (rnd() - 0.5) * 0.12); }
   /* Kirche */
   mb.addBox(0, 0, -150, 12, 10, 24, 0, [0.76, 0.72, 0.64]); mb.addBox(0, 10, -150, 13, 0.6, 25, 0, [0.35, 0.28, 0.25]); mb.addBox(0, 10.6, -150, 7, 3.4, 25, 0, [0.35, 0.28, 0.25]);
@@ -2210,11 +2239,14 @@ function rebuildModel() {
   model = buildDroneModel(drone.P); scene.add(model);
 }
 /* GoPro-Montage macht jede Drohne 115 g schwerer */
+let payloadKg = 0;
 function effectiveProfile(P) {
-  if (P.gopro || !settings.gp.mounted) return P;
-  const m = P.mass + 0.115;
-  return Object.assign({}, P, { mass: m, twr: P.twr * P.mass / m, hoverAmps: P.hoverAmps * Math.pow(m / P.mass, 1.5), gopro: true });
+  const goproExtra = (P.gopro || !settings.gp.mounted) ? 0 : 0.115, extra = goproExtra + payloadKg;
+  if (extra <= 0) return P;
+  const m = P.mass + extra;
+  return Object.assign({}, P, { mass: m, twr: P.twr * P.mass / m, hoverAmps: P.hoverAmps * Math.pow(m / P.mass, 1.5), gopro: P.gopro || !!settings.gp.mounted });
 }
+function setPayload(kg) { payloadKg = kg; drone.setProfile(effectiveProfile(PROFILES[settings.drone])); }
 function applyDrone() {
   drone.setProfile(effectiveProfile(PROFILES[settings.drone])); Sound.setDrone(drone.P);
   rebuildModel();
@@ -2239,7 +2271,8 @@ function startMap(id, opts) {
       windDir = (map.id.length * 1.7) % 6.28;
       resetRace(); respawn(true); obsInit = false; camMode = camMode || 0; onCamChange();
       state = 'play'; $('hud').hidden = false; Input.configure({ layout: settings.layout, hold: settings.fmode !== 'stabil', fixed: settings.fixed });
-      UI.hudStatic(); if (wantOnline) Online.afterLoad(); else UI.showTips();
+      if (opts.story) Story.begin(opts.story); else Story.end();
+      UI.hudStatic(); if (wantOnline) Online.afterLoad(); else if (!opts.story) UI.showTips();
       console.log('Karte', id, 'gebaut in', (performance.now() - t0).toFixed(0), 'ms;', world.items.length, 'Kollisionskörper');
     } catch (err) {
       console.error(err); state = 'menu'; UI.show('menu'); UI.error(String(err && err.stack || err));
@@ -2248,7 +2281,7 @@ function startMap(id, opts) {
   }, 60);
 }
 function toMenu() {
-  Online.leave(true); modeOverride = null;
+  Online.leave(true); Story.end(); modeOverride = null;
   state = 'menu'; $('hud').hidden = true; $('crash').hidden = true; Sound.update(drone, 0, false); UI.show('menu'); UI.refreshBest();
 }
 
@@ -2300,7 +2333,7 @@ function respawn(initial) {
   if (!air && Online.active) { const off = (Online.myIdx - 3) * 1.4; pos.x += Math.cos(yaw) * off; pos.z += -Math.sin(yaw) * off; pos.y = world.groundHeight(pos.x, pos.z) + 0.09; drone.pos.copy(pos); }
   armed = air || settings.autoarm; UI.armLabel();
   acc = 0; crashT = 0; crashShown = false; oobT = 0; flightT = 0; shake = 0; lowBatWarned = 0;
-  $('crash').hidden = true; $('noise').hidden = true; UI.warn('');
+  $('crash').hidden = true; $('noise').hidden = true; UI.warn(''); Story.onRespawn();
   chasePos.copy(pos).addScaledVector(chaseHead.set(-Math.sin(yaw), 0, -Math.cos(yaw)), -3.6); chasePos.y += 1.3;
 }
 drone.onCrash = imp => {
@@ -2392,6 +2425,7 @@ function stepSim(dt) {
     if (drone.soc < 0.15) { buzzT -= dt; if (buzzT <= 0) { buzzT = 3; Sound.buzzer(); } }
     if (drone.soc <= 0.001 && lowBatWarned < 2) { lowBatWarned = 2; UI.toast('Akku leer · Notlandung!', 'bad'); }
   }
+  Story.update(dt);
   /* Crash-Overlay */
   if (drone.crashed) {
     crashT += dt;
@@ -2404,9 +2438,10 @@ function stepSim(dt) {
 const mkV = new V3();
 function updateMarker() {
   const el = $('marker');
-  if (!race.on || state !== 'play' || drone.crashed) { el.style.opacity = 0; return; }
-  const g = gates[race.next]; mkV.copy(g.pos).project(camera);
-  const dist = drone.pos.distanceTo(g.pos);
+  const sp = Story.targetPos();
+  if (!sp && (!race.on || state !== 'play' || drone.crashed)) { el.style.opacity = 0; return; }
+  const gp = sp || gates[race.next].pos; mkV.copy(gp).project(camera);
+  const dist = drone.pos.distanceTo(gp);
   let x = mkV.x, y = mkV.y; const behind = mkV.z > 1;
   if (behind) { x = -x; y = -y; }
   const off = behind || Math.abs(x) > 0.92 || Math.abs(y) > 0.86;
@@ -2428,7 +2463,7 @@ function renderFrame(dt) {
     const pr = model.userData.props;
     for (let i = 0; i < 4; i++) { const u = d.u[i]; pr[i].pg.rotation.y += pr[i].dir * (u * 90 + 4) * dt; propState(pr[i], u); }
   }
-  Online.render(dt);
+  Online.render(dt); Story.render();
   { const ls = ledApply(model, performance.now() / 1000, settings.led); ledLight.position.set(d.pos.x, d.pos.y - 0.045, d.pos.z); ledLight.color.copy(ls.c); ledLight.intensity = Math.min(1.5, ls.k) * 1.8; }
   updateCamera(dt);
   sky.position.copy(camera.position);
@@ -2685,7 +2720,7 @@ function drawThumb(c, kind) {
 
 const UI = (() => {
   let returnTo = 'menu', toastT = 0, tipsT = 0, tipsShown = 0, vibrateOk = !!navigator.vibrate;
-  const show = name => { for (const id of ['menu', 'settings', 'pause', 'online']) $(id).hidden = id !== name; };
+  const show = name => { for (const id of ['menu', 'settings', 'pause', 'online', 'story', 'brief', 'storyres']) $(id).hidden = id !== name; };
   function toast(msg, cls) {
     const t = $('toast'); t.textContent = msg; t.className = 'toast show ' + (cls || '');
     clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 2200);
@@ -2720,7 +2755,7 @@ const UI = (() => {
     grainCv.style.opacity = String(0.09 + (1 - lq / 100) * 0.55);
     $('o-name').textContent = P.name.toUpperCase() + ' · ' + modeName[settings.fmode];
     $('b-batt').hidden = !(settings.battery && d.soc < 0.97 && canCharge());
-    Online.hudUpdate(); GoPro.hudUpdate(0.1);
+    Online.hudUpdate(); GoPro.hudUpdate(0.1); Story.hud();
     if (race.on) {
       const N = gates.length;
       $('r-gate').textContent = (race.started ? (race.next === 0 ? N : race.next) : 0) + '/' + N;
@@ -3569,6 +3604,206 @@ const Phone = (() => {
   addEventListener('keydown', e => { if (e.code === 'KeyL' && !e.repeat && typeof state !== 'undefined' && (state === 'play' || open)) { open ? closePhone() : openPhone(); } });
   setInterval(() => { if (typeof state !== 'undefined' && (state === 'play' || state === 'pause') && !$('hud').hidden) { mini.hidden = false; tickMini(); const d = new Date(); $('phone-time').textContent = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); } else if (!open) mini.hidden = true; }, 120);
   return { open: openPhone, close: closePhone, get isOpen() { return open; } };
+})();
+
+'use strict';
+/* ===== Story-Modus: SkyCourier ===== */
+const MISSIONS = [
+  { id: 'm1', map: 'meadow', title: 'Lizenzprüfung', time: 0, par: [95, 150],
+    story: 'Willkommen bei SkyCourier! Die Fluglehrerin Mia funkt dich an: „Bevor du Pakete fliegst, zeig mir, dass du den Copter im Griff hast. Hovern, Gates, sauber landen.“',
+    obj: [
+      { t: 'hover', text: 'Steige auf 6 m und halte die Höhe 3 Sekunden', at: c => c.air(c.spawn(), 6), r: 3.5, hold: 3 },
+      { t: 'gate', text: 'Fliege durch das erste Gate', g: 0 }, { t: 'gate', text: 'Weiter durch das zweite Gate', g: 1 }, { t: 'gate', text: 'Und durch das dritte Gate', g: 2 },
+      { t: 'land', text: 'Lande wieder auf der Landeplatte (H)', at: c => c.spawn(), r: 4 }] },
+  { id: 'm2', map: 'meadow', title: 'Ersatzteile für den Bauernhof', time: 260, par: [75, 125], payload: 0.3,
+    story: 'Der Mähdrescher von Landwirt Brandt ist kaputt. „Das Ersatzteil liegt bei euch in der Zentrale. Bring es zur Scheune, bevor es regnet!“ Das Paket wiegt 300 g. Dein Copter fliegt damit spürbar träger.',
+    obj: [
+      { t: 'pickup', text: 'Nimm das Paket an der Landeplatte (H) auf: landen und kurz warten', at: c => c.spawn(), r: 4 },
+      { t: 'drop', text: 'Liefere das Paket an der Scheune ab: landen', at: c => c.spot(c.barn().x + 4, c.barn().z + 14), r: 4.5 }] },
+  { id: 'm3', map: 'city', title: 'Dach-Express', time: 170, par: [95, 140], payload: 0.35, fragile: true,
+    story: 'Neon-City, Rushhour. Die Zentrale: „Ein Notfall-Schlüssel muss vom Dach des Bürohauses zu einem Kunden auf einem anderen Dach. Nicht fallen lassen, das Paket ist zerbrechlich!“',
+    obj: [
+      { t: 'pickup', text: 'Lande auf dem Dach (Abholung) und nimm das Paket auf', at: c => c.roofSpot(-100, -110), r: 5 },
+      { t: 'drop', text: 'Liefere das Paket auf dem Zieldach ab: sanft landen', at: c => c.roofSpot(140, 90), r: 5 }] },
+  { id: 'm4', map: 'forest', title: 'Medikamente für den Förster', time: 230, par: [110, 170], payload: 0.25, fragile: true,
+    story: 'Der Förster hat sich im Wald verletzt und kommt nicht heraus. „Tief fliegen, Bäume meiden. Das Paket muss heil ankommen!“',
+    obj: [
+      { t: 'pickup', text: 'Nimm das Medikamentenpaket am Startpunkt auf', at: c => c.gspot(0), r: 5 },
+      { t: 'goto', text: 'Fliege durch den Wald zum Wegpunkt', at: c => c.gate(4), r: 6 },
+      { t: 'drop', text: 'Lande beim Förster und liefere ab', at: c => c.gspot(9), r: 5 }] },
+  { id: 'm5', map: 'factory', title: 'Industrie-Inspektion', time: 300, par: [150, 220],
+    story: 'Die Stadt will die verlassene Fabrik abreißen und braucht Fotos. „Fotografiere Schornstein, Kühlturm und die Halle. Halte die Kamera ruhig auf das Ziel.“',
+    obj: [
+      { t: 'photo', text: 'Fotografiere die Spitze des Schornsteins (15–55 m Abstand)', at: () => new V3(100, 72, 20), min: 12, max: 55 },
+      { t: 'photo', text: 'Fotografiere den Kühlturm (20–70 m Abstand)', at: () => new V3(120, 45, 135), min: 18, max: 70 },
+      { t: 'photo', text: 'Fotografiere die Halle mit den Dachlöchern (10–45 m)', at: () => new V3(40, 15, 70), min: 10, max: 45 },
+      { t: 'land', text: 'Lande wieder am Startpunkt', at: c => c.spawn(), r: 4 }] },
+  { id: 'm6', map: 'factory', title: 'Wohnviertel-Express', time: 190, par: [110, 160], payload: 0.3, fragile: true,
+    story: 'Zwei Häuser, ein Kanal und ein Viadukt dazwischen. „Familie Weber braucht ihr Paket noch heute. Hole es im Westviertel ab und bring es zum Nordviertel.“',
+    obj: [
+      { t: 'pickup', text: 'Nimm das Paket am Haus im Westviertel auf', at: c => c.spot(c.house('W', 11).x + 12, c.house('W', 11).z), r: 5 },
+      { t: 'drop', text: 'Liefere das Paket am Haus im Nordviertel ab', at: c => c.spot(c.house('N', 22).x + 13, c.house('N', 22).z), r: 5 }] },
+  { id: 'm7', map: 'hall', title: 'Hochregal-Rettung', time: 150, par: [80, 120], payload: 0.2, fragile: true,
+    story: 'In der Lagerhalle steht ein wichtiger Sensor auf dem Zwischengeschoss. „Hol ihn dort ab und bring ihn zum Ausgang bei der Startposition. Die Halle ist eng, Vorsicht bei den Regalen.“',
+    obj: [
+      { t: 'pickup', text: 'Lande auf dem Zwischengeschoss und nimm den Sensor auf', at: c => c.spotY(52, -26, 6.95), r: 4 },
+      { t: 'drop', text: 'Bringe den Sensor zur Startposition und lande', at: c => c.spawn(), r: 4 }] },
+  { id: 'm8', map: 'canyon', title: 'Schluchtkurier', time: 260, par: [140, 210], payload: 0.3, fragile: true,
+    story: 'Ein Forschungsteam sitzt am Ende der roten Schlucht fest. „Sie brauchen ein Funkgerät. Folge dem Canyon, achte auf Felsen, Brücken und den Wind.“',
+    obj: [
+      { t: 'pickup', text: 'Nimm das Funkgerät am Startplatz auf', at: c => c.spawn(), r: 4 },
+      { t: 'goto', text: 'Fliege durch die Schlucht zum ersten Wegpunkt', at: c => c.gate(5), r: 7 },
+      { t: 'goto', text: 'Weiter zum zweiten Wegpunkt', at: c => c.gate(10), r: 7 },
+      { t: 'drop', text: 'Lande beim Forschungsteam und liefere ab', at: c => c.gspot(14), r: 6 }] }
+];
+
+const Story = (() => {
+  let active = false, m = null, idx = 0, t = 0, hold = 0, carrying = false, crashes = 0, done = false, crashCounted = false, targets = [], beacon = null, pkg = null, dropped = null, photoFlash = 0;
+  const prev = new V3(), tmp = new V3(), fwd = new V3(), tq = new Q4(), tiltQ = new Q4(), AXX = new V3(1, 0, 0);
+  const load = () => { try { return JSON.parse(localStorage.getItem('fpv.story') || '{}'); } catch (e) { return {}; } };
+  const save = () => { try { localStorage.setItem('fpv.story', JSON.stringify(prog)); } catch (e) { } };
+  const prog = load();
+  const gnd = (x, z) => world.groundHeight(x, z);
+  function findSpot(x, z, y, minY) {
+    const offs = [[0, 0]]; for (let r = 2; r <= 18; r += 2) for (let k = 0; k < 8; k++) offs.push([Math.cos(k * 0.785) * r, Math.sin(k * 0.785) * r]);
+    for (const [dx, dz] of offs) {
+      const cx = x + dx, cz = z + dz, gy = y != null ? y : gnd(cx, cz); if (minY != null && gy < minY) continue;
+      tmp.set(cx, gy + 0.9, cz); let ok = !world.pointBlocked(tmp, 0.75);
+      if (ok) for (const [ox, oz] of [[1.8, 0], [-1.8, 0], [0, 1.8], [0, -1.8]]) { tmp.set(cx + ox, gy + 0.9, cz + oz); if (world.pointBlocked(tmp, 0.6)) { ok = false; break; } }
+      if (ok && y == null) { const s = Math.max(Math.abs(gnd(cx + 1.5, cz) - gy), Math.abs(gnd(cx, cz + 1.5) - gy), Math.abs(gnd(cx - 1.5, cz) - gy)); if (s > 0.45) ok = false; }
+      if (ok && y != null) { /* Dach: Fläche muss tragen */ tmp.set(cx, gy - 0.4, cz); if (!world.pointBlocked(tmp, 0.3)) ok = false; }
+      if (ok) return new V3(cx, gy, cz);
+    }
+    return new V3(x, y != null ? y : gnd(x, z), z);
+  }
+  const C = {
+    spawn: () => map.spawn.pos.clone(), air: (v, h) => new V3(v.x, gnd(v.x, v.z) + h, v.z), spot: (x, z) => findSpot(x, z), spotY: (x, z, y) => findSpot(x, z, y),
+    gate: i => map.gates[i % map.gates.length].pos.clone(),
+    gspot: i => { const g = map.gates[i % map.gates.length].pos; return findSpot(g.x, g.z, null, map.id === 'canyon' ? 1.6 : null); },
+    barn: () => map.anchors.barn, house: (blk, i) => { const a = map.houses.filter(h => h.blk === blk); return a[i % a.length]; },
+    roofSpot: (x, z) => { const a = map.roofs.filter(r => r.y >= 22 && r.y <= 46); let b = a[0], bd = 1e9; for (const r of a) { const d = Math.hypot(r.x - x, r.z - z); if (d < bd) { bd = d; b = r; } } return findSpot(b.x, b.z, b.y); }
+  };
+  const best = id => (prog[id] && prog[id].stars) || 0;
+  const unlocked = i => i === 0 || best(MISSIONS[i - 1].id) > 0;
+
+  function makeBeacon() {
+    if (beacon) { scene.remove(beacon.g); }
+    const g = new THREE.Group(), mat = c => new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: 0.3, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: false });
+    const ring = new THREE.Mesh(new THREE.RingGeometry(0.9, 1, 48), mat(0xffffff)); ring.rotation.x = -Math.PI / 2;
+    const beam = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.3, 70, 12, 1, true), mat(0xffffff)); beam.position.y = 35;
+    const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: haloTex(), color: 0xffffff, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, fog: false }));
+    g.add(ring, beam, halo); scene.add(g); beacon = { g, ring, beam, halo };
+  }
+  const COL = { pickup: 0x35e0ff, drop: 0x35ff8a, goto: 0xffffff, hover: 0xffffff, land: 0xff8a1f, photo: 0xff3fa8 };
+  function setBeacon() {
+    const o = m.obj[idx], p = targets[idx]; if (!o || !p) { beacon.g.visible = false; return; }
+    if (o.t === 'gate') { beacon.g.visible = false; return; }
+    beacon.g.visible = true; const c = COL[o.t] || 0xffffff;
+    [beacon.ring.material, beacon.beam.material].forEach(x => x.color.setHex(c)); beacon.halo.material.color.setHex(c);
+    const ground = o.t === 'pickup' || o.t === 'drop' || o.t === 'land';
+    beacon.g.position.copy(p); beacon.ring.visible = ground || o.t === 'goto' || o.t === 'hover'; beacon.ring.scale.setScalar(o.r || 3);
+    beacon.ring.position.y = ground ? 0.08 : 0; beacon.ring.rotation.x = -Math.PI / 2;
+    beacon.beam.visible = ground; beacon.beam.position.y = 35; beacon.halo.scale.setScalar(o.t === 'photo' ? 7 : 2.4); beacon.halo.position.y = ground ? 1.2 : 0;
+  }
+  function makePkg() {
+    if (pkg) scene.remove(pkg);
+    pkg = new THREE.Group(); const box = new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.09, 0.13), new THREE.MeshStandardMaterial({ color: 0xb98a4e, roughness: 0.8 }));
+    const tape = new THREE.Mesh(new THREE.BoxGeometry(0.134, 0.093, 0.025), new THREE.MeshStandardMaterial({ color: 0xe8d9b0, roughness: 0.7 })); pkg.add(box, tape); pkg.visible = false; scene.add(pkg);
+  }
+  function setObjective() {
+    if (!active) return; const o = m.obj[idx]; hold = 0;
+    if (map.gates) map.gates.forEach(g => g.setState('idle'));
+    if (o.t === 'gate') map.gates[o.g].setState('next');
+    setBeacon(); UI.toast(o.text, '');
+  }
+  function begin(id) {
+    m = MISSIONS.find(x => x.id === id); if (!m) return; active = true; done = false; idx = 0; t = 0; hold = 0; carrying = false; crashes = 0; crashCounted = false;
+    targets = m.obj.map(o => o.t === 'gate' ? map.gates[o.g].pos.clone() : o.at(C)); makePkg(); makeBeacon(); setPayload(0);
+    if (dropped) { scene.remove(dropped); dropped = null; } prev.copy(drone.pos); setObjective(); $('obj').hidden = false;
+  }
+  function next() {
+    const o = m.obj[idx]; Sound.beep(1100, 0.12, 0.25);
+    if (o.t === 'pickup') { carrying = true; setPayload(m.payload || 0.3); UI.toast('Paket aufgenommen (' + Math.round((m.payload || 0.3) * 1000) + ' g)', 'go'); }
+    else if (o.t === 'drop') { carrying = false; setPayload(0); const d = new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.09, 0.13), new THREE.MeshStandardMaterial({ color: 0xb98a4e })); d.position.copy(targets[idx]).add(new V3(0, 0.05, 0)); scene.add(d); dropped = d; UI.toast('Paket abgeliefert!', 'go'); }
+    else if (o.t === 'gate') map.gates[o.g].setState('done');
+    idx++; if (idx >= m.obj.length) { finish(true); return; } setObjective();
+  }
+  function finish(ok, reason) {
+    if (done) return; done = true; active = true; if (beacon) beacon.g.visible = false; setPayload(0); carrying = false; if (pkg) pkg.visible = false;
+    let stars = 0; if (ok) { stars = t <= m.par[0] ? 3 : t <= m.par[1] ? 2 : 1; if (crashes > 0) stars = Math.max(1, stars - 1); const old = prog[m.id] || {}; prog[m.id] = { stars: Math.max(old.stars || 0, stars), best: old.best ? Math.min(old.best, t) : t }; save(); Sound.beep(1568, 0.4, 0.3); }
+    else Sound.beep(300, 0.4, 0.25);
+    $('sr-t').textContent = ok ? 'Mission geschafft!' : 'Mission fehlgeschlagen'; $('sr-t').style.color = ok ? 'var(--go)' : 'var(--bad)';
+    $('sr-s').textContent = ok ? m.title : (reason || ''); $('sr-stars').textContent = ok ? '★'.repeat(stars) + '☆'.repeat(3 - stars) : '';
+    $('sr-i').textContent = ok ? 'Zeit ' + fmtTime(t) + ' · Bestzeit ' + fmtTime(prog[m.id].best) + (crashes ? ' · ' + crashes + ' Absturz' + (crashes > 1 ? 'e' : '') : '') + ' · 3★ unter ' + m.par[0] + ' s' : '';
+    const i = MISSIONS.indexOf(m); $('sr-next').hidden = !(ok && i + 1 < MISSIONS.length);
+    if (state === 'play') { state = 'pause'; Sound.suspend(); } UI.show('storyres');
+  }
+  /* Schub-/Massenänderung durch das Paket */
+  function update(dt) {
+    if (!active || done) return; t += dt; const o = m.obj[idx], tp = targets[idx], d = drone, p = d.pos;
+    if (m.time && t > m.time) { finish(false, 'Zeit abgelaufen.'); return; }
+    if (d.crashed) { if (!crashCounted) { crashCounted = true; crashes++; if (carrying) { finish(false, 'Absturz mit Paket: Das Paket ist zerstört.'); return; } } } else crashCounted = false;
+    if (carrying && m.fragile && d.impact > 3.4 && !d.crashed) { finish(false, 'Das Paket wurde beschädigt: zu harte Landung.'); return; }
+    switch (o.t) {
+      case 'hover': hold = p.distanceTo(tp) <= o.r ? hold + dt : 0; if (hold >= o.hold) next(); break;
+      case 'goto': if (p.distanceTo(tp) <= o.r) next(); break;
+      case 'gate': { const g = map.gates[o.g], d0 = (prev.x - g.pos.x) * g.f.x + (prev.z - g.pos.z) * g.f.z, d1 = (p.x - g.pos.x) * g.f.x + (p.z - g.pos.z) * g.f.z;
+        if (d0 < 0 && d1 >= 0) { const k = d0 / (d0 - d1), ix = prev.x + (p.x - prev.x) * k, iy = prev.y + (p.y - prev.y) * k, iz = prev.z + (p.z - prev.z) * k; if (Math.abs((ix - g.pos.x) * g.r.x + (iz - g.pos.z) * g.r.z) < g.w / 2 && Math.abs(iy - g.pos.y) < g.h / 2) next(); } break; }
+      case 'land': case 'pickup': case 'drop': {
+        const near = Math.hypot(p.x - tp.x, p.z - tp.z) <= o.r && Math.abs(p.y - tp.y) < 2.4;
+        if (near && d.grounded && d.speed < 1.2 && !d.crashed) hold += dt; else hold = Math.max(0, hold - dt * 2);
+        if (hold >= (o.t === 'land' ? 0.8 : 1.3)) next(); break; }
+      case 'photo': {
+        const dist = p.distanceTo(tp); tiltQ.setFromAxisAngle(AXX, settings.tilt * DEG); tq.copy(d.q).multiply(tiltQ); fwd.set(0, 0, -1).applyQuaternion(tq);
+        tmp.copy(tp).sub(p).normalize(); const ang = fwd.angleTo(tmp);
+        o.ok = dist >= o.min && dist <= o.max && ang < 0.2 && !d.crashed; hold = o.ok ? hold + dt : Math.max(0, hold - dt);
+        if (hold >= 1.1) { photoFlash = 1; UI.toast('Foto aufgenommen!', 'go'); next(); } break; }
+    }
+    prev.copy(p);
+    if (photoFlash > 0) { photoFlash = Math.max(0, photoFlash - dt * 2.2); $('flash').style.opacity = String(photoFlash); }
+  }
+  function render() {
+    if (!active) return; if (pkg) { pkg.visible = carrying && camMode !== 0 && !done; if (pkg.visible) { pkg.position.copy(drone.pos).add(tmp.set(0, -0.075, 0).applyQuaternion(drone.q)); pkg.quaternion.copy(drone.q); } }
+    if (beacon && beacon.g.visible) { const s = 1 + 0.06 * Math.sin(performance.now() * 0.005); beacon.ring.scale.setScalar((m.obj[idx].r || 3) * s); }
+  }
+  const targetPos = () => (active && !done && targets[idx]) || null;
+  function hud() {
+    const box = $('obj'); if (!active || done || !m) { box.hidden = true; return; } box.hidden = false; const o = m.obj[idx], tp = targets[idx];
+    $('obj-t').textContent = m.title + ' · ' + (idx + 1) + '/' + m.obj.length; $('obj-x').textContent = o.text;
+    $('obj-d').textContent = tp ? Math.round(drone.pos.distanceTo(tp)) + ' m' : '';
+    const rem = m.time ? Math.max(0, m.time - t) : t; $('obj-c').textContent = (m.time ? '⏱ ' : '') + fmtTime(rem); $('obj-c').style.color = m.time && rem < 20 ? 'var(--bad)' : '';
+    $('obj-p').textContent = carrying ? '📦 Paket an Bord (' + Math.round((m.payload || 0.3) * 1000) + ' g)' + (m.fragile ? ' · zerbrechlich' : '') : (o.t === 'photo' ? (o.ok ? '📷 Ziel im Bild: halten …' : '📷 Ziel mittig im Bild halten, Abstand beachten') : '');
+    $('obj-h').style.width = Math.round(clamp(hold / (o.hold || (o.t === 'photo' ? 1.1 : o.t === 'land' ? 0.8 : 1.3)), 0, 1) * 100) + '%';
+  }
+  function end() { active = false; done = false; if (beacon) beacon.g.visible = false; if (pkg) pkg.visible = false; if (dropped) { scene.remove(dropped); dropped = null; } setPayload(0); carrying = false; $('obj').hidden = true; $('flash').style.opacity = 0; }
+  function onRespawn() { hold = 0; prev.copy(drone.pos); crashCounted = false; }
+  /* ---------- Oberfläche ---------- */
+  function openList() {
+    const box = $('story-list'); box.innerHTML = ''; let total = 0;
+    MISSIONS.forEach((mi, i) => {
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'card'; const lock = !unlocked(i), s = best(mi.id); total += s;
+      b.innerHTML = '<canvas></canvas><div class="go-tag" style="background:' + (lock ? '#4a505c' : s ? 'var(--go)' : 'var(--accent)') + '">' + (lock ? 'GESPERRT' : s ? 'ERLEDIGT' : 'MISSION ' + (i + 1)) + '</div><div class="meta"><h3></h3><p></p><div class="row"><span class="best"></span><span class="stars"></span></div></div>';
+      b.querySelector('h3').textContent = mi.title; b.querySelector('p').textContent = MAPS.find(x => x.id === mi.map).name + (mi.payload ? ' · Paket ' + Math.round(mi.payload * 1000) + ' g' : '') + (mi.time ? ' · ' + mi.time + ' s' : '');
+      b.querySelector('.best').textContent = prog[mi.id] && prog[mi.id].best ? 'Bestzeit ' + fmtTime(prog[mi.id].best) : (lock ? 'Erst die vorige Mission schaffen' : 'Noch nicht geflogen'); b.querySelector('.stars').textContent = '★'.repeat(s) + '☆'.repeat(3 - s);
+      drawThumb(b.querySelector('canvas'), MAPS.find(x => x.id === mi.map).kind); if (lock) b.style.opacity = 0.5;
+      b.addEventListener('click', () => { if (!lock) brief(mi); else UI.toast('Gesperrt: Schaffe zuerst die vorige Mission.', 'warn'); }); box.appendChild(b);
+    });
+    $('story-sum').textContent = total + ' von ' + MISSIONS.length * 3 + ' Sternen'; UI.show('story');
+  }
+  function brief(mi) {
+    $('br-t').textContent = mi.title; $('br-s').textContent = mi.story; const ul = $('br-o'); ul.innerHTML = '';
+    mi.obj.forEach((o, i) => { const li = document.createElement('li'); li.textContent = o.text; ul.appendChild(li); });
+    $('br-i').textContent = (mi.time ? 'Zeitlimit ' + mi.time + ' s · ' : '') + (mi.payload ? 'Paket ' + Math.round(mi.payload * 1000) + ' g' + (mi.fragile ? ' (zerbrechlich)' : '') + ' · ' : '') + '3 Sterne unter ' + mi.par[0] + ' s';
+    $('br-go').onclick = () => { startMap(mi.map, { story: mi.id, race: false }); }; UI.show('brief');
+  }
+  function init() {
+    $('m-story').addEventListener('click', openList); $('story-back').addEventListener('click', () => UI.show('menu')); $('br-back').addEventListener('click', openList);
+    $('sr-retry').addEventListener('click', () => { const id = m.id; end(); startMap(m.map, { story: id, race: false }); });
+    $('sr-next').addEventListener('click', () => { const i = MISSIONS.indexOf(m); end(); brief(MISSIONS[i + 1]); });
+    $('sr-list').addEventListener('click', () => { end(); toMenu(); openList(); });
+  }
+  init();
+  return { begin, update, render, hud, end, onRespawn, openList, targetPos, get active() { return active; }, get done() { return done; }, get carrying() { return carrying; }, get idx() { return idx; }, get mission() { return m; }, findSpot, C, targets: () => targets, prog };
 })();
 
 </script>
