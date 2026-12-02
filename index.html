@@ -196,6 +196,39 @@ select.txt { appearance: none; -webkit-appearance: none; }
 .gpstat > div { display: flex; flex-direction: column; padding: 10px 12px; border-radius: 12px; background: var(--panel-solid); border: 1px solid var(--line); } .gpstat span { font-size: 12px; color: var(--muted); } .gpstat b { font: 800 16px var(--mono); } .gpstat .ok b { color: var(--go); } .gpstat .no b { color: var(--bad); }
 .cliplist { display: flex; flex-wrap: wrap; gap: 8px; }
 
+/* ---------- Handy (LED-App) ---------- */
+.phone-mini { position: absolute; left: calc(14px + var(--safe-l)); top: 42%; width: 34px; height: 60px; padding: 0; border-radius: 9px; border: 2px solid #3a3f48; background: #0b0d11; pointer-events: auto; box-shadow: 0 0 0 1px rgba(255,255,255,.08), 0 0 18px var(--pc, #ff2020); animation: pmglow 2.4s ease-in-out infinite; }
+.phone-mini .pm-screen { position: absolute; inset: 4px 3px 7px; border-radius: 5px; background: linear-gradient(160deg, var(--pc, #ff2020), #111 120%); opacity: var(--pk, 1); }
+.phone-mini .pm-dot { position: absolute; left: 50%; bottom: 2px; width: 8px; height: 2px; margin-left: -4px; border-radius: 2px; background: #666; }
+.phone-mini:active { transform: scale(.94); }
+@keyframes pmglow { 50% { box-shadow: 0 0 0 1px rgba(255,255,255,.2), 0 0 30px var(--pc, #ff2020); } }
+.phone-wrap { position: absolute; inset: 0; z-index: 9; display: flex; align-items: center; justify-content: flex-end; padding-right: max(14px, 4vw); background: rgba(4, 6, 10, .25); opacity: 0; transition: opacity .2s; }
+.phone-wrap.open { opacity: 1; }
+.phone { position: relative; width: min(380px, 92vw); height: min(92vh, 760px); padding: 14px 12px 24px; border-radius: 46px; background: linear-gradient(145deg, #2b2f38, #0e1014); border: 2px solid #4a505c; box-shadow: 0 30px 80px rgba(0,0,0,.65), inset 0 0 0 3px #0a0b0e; transform: scale(.14) translate(-180%, 15%); transform-origin: 100% 45%; transition: transform .28s cubic-bezier(.2,.9,.25,1); display: flex; flex-direction: column; }
+.phone-wrap.open .phone { transform: none; }
+.phone-notch { position: absolute; top: 14px; left: 50%; width: 110px; height: 24px; margin-left: -55px; border-radius: 14px; background: #05060a; z-index: 3; }
+.phone-screen { flex: 1; min-height: 0; border-radius: 32px; overflow: hidden; background: #0d1219; display: flex; flex-direction: column; }
+.ph-status { display: flex; justify-content: space-between; padding: 10px 24px 0; font: 700 12px var(--mono); color: #cfd6e2; }
+.ph-head { display: flex; justify-content: space-between; align-items: center; padding: 16px 18px 8px; } .ph-head b { font-size: 22px; display: block; } .ph-head small { color: var(--muted); font-size: 12px; }
+.ph-x { width: 40px; height: 40px; border-radius: 50%; border: 0; background: rgba(255,255,255,.1); font-size: 24px; line-height: 1; cursor: pointer; }
+.ph-body { padding: 4px 16px 18px; flex: 1; min-height: 0; }
+.phone-home { position: absolute; bottom: 7px; left: 50%; width: 120px; height: 9px; margin-left: -60px; border: 0; border-radius: 5px; background: #8b93a3; cursor: pointer; }
+.ledapp { display: flex; flex-direction: column; gap: 10px; }
+.led-prev { width: 100%; height: auto; border-radius: 14px; background: #06080c; border: 1px solid var(--line); }
+.la-h { margin-top: 6px; font: 700 12px var(--font); letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+.la-modes { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.la-mode { min-height: 42px; padding: 6px 8px; border-radius: 12px; border: 1px solid var(--line); background: rgba(255,255,255,.06); font-weight: 600; font-size: 13px; cursor: pointer; }
+.la-mode.on { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); font-weight: 800; }
+.la-sw { display: grid; grid-template-columns: repeat(8, 1fr); gap: 5px; }
+.la-s { aspect-ratio: 1; min-height: 24px; border-radius: 8px; border: 2px solid rgba(255,255,255,.15); cursor: pointer; padding: 0; }
+.la-s.on { border-color: #fff; box-shadow: 0 0 0 2px var(--bg); }
+.la-hue { -webkit-appearance: none; appearance: none; width: 100%; height: 22px; border-radius: 11px; background: linear-gradient(90deg, #f00, #ff0, #0f0, #0ff, #00f, #f0f, #f00); }
+.la-hue::-webkit-slider-thumb { -webkit-appearance: none; width: 30px; height: 30px; border-radius: 50%; background: #fff; border: 3px solid #222; }
+.la-sl label { display: flex; justify-content: space-between; font-weight: 600; font-size: 14px; } .la-sl b { font: 700 13px var(--mono); color: var(--accent); }
+@media (max-height: 640px) { .phone { height: 96vh; } }
+
+#propfx { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 1; }
+
 </style>
 </head>
 <body>
@@ -203,6 +236,7 @@ select.txt { appearance: none; -webkit-appearance: none; }
   <canvas id="gl"></canvas>
   <div id="fx-vignette"></div>
   <div id="fx-scan" hidden></div>
+  <canvas id="propfx"></canvas>
   <canvas id="grain" width="160" height="120" hidden></canvas>
   <canvas id="noise" width="160" height="120" hidden></canvas>
 
@@ -245,6 +279,7 @@ select.txt { appearance: none; -webkit-appearance: none; }
     <canvas id="sk" width="330" height="106"></canvas>
     <div class="osd-bc"><b id="o-arm" class="off">DISARMED</b><span id="o-name">NAZGUL XL5 ECO</span></div>
     <div id="lb" class="lb" hidden></div>
+    <button id="phone-mini" class="phone-mini" type="button" hidden aria-label="Handy mit LED-App öffnen"><i class="pm-screen"></i><i class="pm-dot"></i></button>
     <div id="warn" class="warn" hidden></div>
     <div id="toast" class="toast"></div>
     <div id="tips" class="tips" hidden></div>
@@ -329,6 +364,18 @@ select.txt { appearance: none; -webkit-appearance: none; }
       <div class="crash-btns"><button class="btn primary big" id="clip-save" type="button">Speichern / Teilen</button><button class="btn big" id="clip-del" type="button">Löschen</button><button class="btn big" id="clip-close" type="button">Schließen</button></div>
     </div>
   </section>
+
+  <div id="phone" class="phone-wrap" hidden>
+    <div class="phone" role="dialog" aria-label="Handy: LED-App">
+      <div class="phone-notch"></div>
+      <div class="phone-screen">
+        <div class="ph-status"><span id="phone-time">12:00</span><span>LTE ▮▮▮ 87%</span></div>
+        <div class="ph-head"><div><b>DroneLight</b><small>Steuere die LEDs deines Copters</small></div><button class="ph-x" id="phone-x" type="button" aria-label="Schließen">×</button></div>
+        <div class="ph-body scroll" id="phone-body"></div>
+      </div>
+      <button class="phone-home" id="phone-home" type="button" aria-label="Zurück zum Spiel"></button>
+    </div>
+  </div>
 
   <section id="loading" class="screen center" hidden><div class="panel"><div class="spin"></div><p>Karte wird aufgebaut …</p></div></section>
   <section id="nogl" class="screen center" hidden><div class="panel"><h2>WebGL nicht verfügbar</h2><p>Dieser Browser kann keine 3D-Grafik darstellen. Bitte Safari/Chrome aktualisieren.</p></div></section>
@@ -1903,7 +1950,7 @@ function makeSky() {
 const sky = makeSky(); scene.add(sky);
 
 /* ---------- Realistisches Drohnenmodell (5"-Freestyle-Quad) ---------- */
-let _carbonTex = null, _haloTex = null;
+let _carbonTex = null, _haloTex = null, _env = null;
 function carbonTex() {
   if (_carbonTex) return _carbonTex;
   _carbonTex = canvasTex(64, 64, (c, w, h) => { c.fillStyle = '#9a9a9c'; c.fillRect(0, 0, w, h); for (let i = -h; i < w; i += 4) { c.fillStyle = (i / 4) % 2 ? '#c4c4c8' : '#767678'; c.beginPath(); c.moveTo(i, 0); c.lineTo(i + 2, 0); c.lineTo(i + 2 + h, h); c.lineTo(i + h, h); c.fill(); } });
@@ -1914,65 +1961,103 @@ function haloTex() {
   _haloTex = canvasTex(64, 64, (c, w, h) => { const g = c.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(0.25, 'rgba(255,255,255,.55)'); g.addColorStop(1, 'rgba(255,255,255,0)'); c.fillStyle = g; c.fillRect(0, 0, w, h); });
   _haloTex.wrapS = _haloTex.wrapT = THREE.ClampToEdgeWrapping; return _haloTex;
 }
-function bladeGeo(pr, hub) { /* verwundenes, verjüngtes Propellerblatt */
-  const N = 10, pos = [], idx = [];
+/* Umgebungsreflexion für Metall, Glas und Carbon (einmal erzeugt, nur im Hauptrenderer) */
+function droneEnv() {
+  return null; /* Umgebungsreflexion deaktiviert: überbelichtet das Modell und ist auf manchen Geräten langsam */
+  if (_env || !renderer || !THREE.PMREMGenerator) return _env;
+  try {
+    const es = new THREE.Scene(), mat = new THREE.ShaderMaterial({ side: THREE.BackSide, uniforms: {}, vertexShader: 'varying vec3 vP; void main(){ vP=position; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }',
+      fragmentShader: 'varying vec3 vP; void main(){ vec3 d=normalize(vP); vec3 sky=mix(vec3(.34,.38,.42),vec3(.12,.2,.36),pow(max(d.y,0.),.6)); vec3 gr=mix(vec3(.2,.2,.19),vec3(.07,.07,.07),pow(max(-d.y,0.),.5)); vec3 c=d.y>0.?sky:gr; c+=vec3(1.,.95,.85)*pow(max(dot(d,normalize(vec3(.4,.8,.3))),0.),60.)*0.9; c+=vec3(.5)*smoothstep(.97,.99,abs(d.x))*0.25; gl_FragColor=vec4(c,1.); }' });
+    es.add(new THREE.Mesh(new THREE.SphereGeometry(10, 24, 16), mat));
+    const pm = new THREE.PMREMGenerator(renderer); _env = pm.fromScene(es, 0.03).texture; pm.dispose();
+  } catch (e) { _env = null; }
+  return _env;
+}
+function labelTex(l1, l2, bg, fg, w, h) {
+  return canvasTex(w || 256, h || 64, (c, W, H) => { c.fillStyle = bg; c.fillRect(0, 0, W, H); c.fillStyle = fg; c.textBaseline = 'middle'; c.font = '800 ' + Math.round(H * 0.46) + 'px system-ui,Arial'; c.fillText(l1, 8, H * (l2 ? 0.32 : 0.5)); if (l2) { c.font = '600 ' + Math.round(H * 0.26) + 'px system-ui,Arial'; c.fillText(l2, 8, H * 0.74); } });
+}
+function bladeGeo(pr, hub) { /* verwundenes, verjüngtes Propellerblatt mit gerundeter Spitze */
+  const N = 12, pos = [], idx = [];
   for (let i = 0; i <= N; i++) {
-    const t = i / N, r = hub + (pr - hub) * t, chord = 0.0115 * (0.5 + 0.7 * Math.sin(Math.PI * Math.pow(t, 0.75))) * (pr / 0.065) * (1 - 0.5 * t * t * t), half = chord / 2, pitch = 0.62 - 0.42 * t;
-    pos.push(r, Math.sin(pitch) * half, -Math.cos(pitch) * half, r, -Math.sin(pitch) * half, Math.cos(pitch) * half);
+    const t = i / N, r = hub + (pr - hub) * t, round = Math.sqrt(Math.max(0.02, 1 - Math.pow(Math.max(0, (t - 0.82) / 0.18), 2)));
+    const chord = 0.0115 * (0.5 + 0.7 * Math.sin(Math.PI * Math.pow(t, 0.75))) * (pr / 0.065) * (1 - 0.45 * t * t * t) * round, half = chord / 2, pitch = 0.62 - 0.42 * t, sag = 0.0012 * Math.sin(Math.PI * t);
+    pos.push(r, Math.sin(pitch) * half + sag, -Math.cos(pitch) * half, r, -Math.sin(pitch) * half + sag, Math.cos(pitch) * half);
     if (i < N) { const k = i * 2; idx.push(k, k + 1, k + 2, k + 1, k + 3, k + 2); }
   }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals(); return g;
 }
 function buildDroneModel(P) {
-  const g = new THREE.Group(), sc = clamp(P.arm / 0.1225, 0.7, 1.45), a = P.arm / Math.SQRT2;
-  const M = (c, r, m, e) => new THREE.MeshStandardMaterial({ color: c, roughness: r, metalness: m, emissive: e || 0x000000 });
-  const carbon = new THREE.MeshStandardMaterial({ color: P.frameCol || 0x242933, map: carbonTex(), roughness: 0.42, metalness: 0.3 });
-  const alu = M(0xb7bcc6, 0.35, 0.9), dark = M(0x111317, 0.7, 0.2), tpu = M(P.color, 0.5, 0.1), black = M(0x16181c, 0.55, 0.3), glass = M(0x0a1426, 0.08, 0.95);
-  const lc = P.ledCol || 0xff2020, ledMat = new THREE.MeshBasicMaterial({ color: lc, toneMapped: false });
+  const g = new THREE.Group(), sc = clamp(P.arm / 0.1225, 0.7, 1.45), a = P.arm / Math.SQRT2, env = P.noEnv ? null : droneEnv();
+  const M = (c, r, m, e, ei) => { const x = new THREE.MeshStandardMaterial({ color: c, roughness: r, metalness: m, emissive: e || 0x000000 }); if (env) { x.envMap = env; x.envMapIntensity = ei == null ? 0.25 : ei; } return x; };
+  const carbon = new THREE.MeshStandardMaterial({ color: P.frameCol || 0x242933, map: carbonTex(), roughness: 0.38, metalness: 0.35 });
+  if (env) { carbon.envMap = env; carbon.envMapIntensity = 0.35; }
+  const alu = M(0xb7bcc6, 0.32, 0.9, 0, 0.7), dark = M(0x111317, 0.7, 0.2, 0, 0.15), tpu = M(P.color, 0.55, 0.05, 0, 0.12), black = M(0x16181c, 0.5, 0.3, 0, 0.3), glass = M(0x0a1426, 0.06, 1.0, 0, 0.9), rubber = M(0x0c0d0f, 0.95, 0, 0, 0.05);
+  const lc = P.ledCol || 0xff2020, lmats = []; for (let i = 0; i < 6; i++) lmats.push(new THREE.MeshBasicMaterial({ color: lc, toneMapped: false }));
   const add = (geo, mat, x, y, z, ry, rx, parent) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); if (ry) m.rotation.y = ry; if (rx) m.rotation.x = rx; m.castShadow = true; (parent || g).add(m); return m; };
-  const plate = (pts, depth, y) => { const sh = new THREE.Shape(); pts.forEach((p, i) => i ? sh.lineTo(p[0] * sc, p[1] * sc) : sh.moveTo(p[0] * sc, p[1] * sc)); const geo = new THREE.ExtrudeGeometry(sh, { depth, bevelEnabled: false }); geo.rotateX(Math.PI / 2); geo.translate(0, depth, 0); return add(geo, carbon, 0, y, 0); };
-  /* Platten: untere Hauptplatte mit Armen, obere Deckplatte */
+  const bev = { bevelEnabled: true, bevelThickness: 0.0004, bevelSize: 0.0006, bevelSegments: 1 };
+  const plate = (pts, depth, y) => { const sh = new THREE.Shape(); pts.forEach((p, i) => i ? sh.lineTo(p[0] * sc, p[1] * sc) : sh.moveTo(p[0] * sc, p[1] * sc)); const geo = new THREE.ExtrudeGeometry(sh, Object.assign({ depth }, bev)); geo.rotateX(Math.PI / 2); geo.translate(0, depth, 0); return add(geo, carbon, 0, y, 0); };
   plate([[-0.028, -0.05], [0.028, -0.05], [0.037, -0.02], [0.037, 0.03], [0.027, 0.064], [-0.027, 0.064], [-0.037, 0.03], [-0.037, -0.02]], 0.0035, 0);
   plate([[-0.024, -0.042], [0.024, -0.042], [0.03, 0.0], [0.03, 0.03], [0.022, 0.058], [-0.022, 0.058], [-0.03, 0.03], [-0.03, 0.0]], 0.002, 0.045);
+  /* Gewichtsreduzierende Löcher und Beschriftung auf der Deckplatte */
+  for (const [x, z] of [[-0.016, -0.026], [0.016, -0.026], [-0.018, 0.045], [0.018, 0.045]]) { const d = add(new THREE.CircleGeometry(0.0055, 14), dark, x * sc, 0.0473, z * sc); d.rotation.x = -Math.PI / 2; d.castShadow = false; }
+  const decal = add(new THREE.PlaneGeometry(0.04 * sc, 0.011 * sc), new THREE.MeshBasicMaterial({ map: labelTex(String(P.name || 'XL5').slice(0, 14).toUpperCase(), '', 'rgba(0,0,0,0)', '#e8e8ea', 256, 64), transparent: true }), 0, 0.0474, 0.004 * sc); decal.rotation.x = -Math.PI / 2; decal.castShadow = false;
   const arm = new THREE.Shape(); arm.moveTo(0, -0.012); arm.lineTo(P.arm, -0.008); arm.lineTo(P.arm, 0.008); arm.lineTo(0, 0.012);
-  const armG = new THREE.ExtrudeGeometry(arm, { depth: 0.006, bevelEnabled: false }); armG.rotateX(Math.PI / 2); armG.translate(0, 0.006, 0);
+  const armG = new THREE.ExtrudeGeometry(arm, Object.assign({ depth: 0.006 }, bev)); armG.rotateX(Math.PI / 2); armG.translate(0, 0.0064, 0);
   const mp = [[a, -a, 1, Math.PI / 4], [-a, -a, -1, 3 * Math.PI / 4], [-a, a, 1, -3 * Math.PI / 4], [a, a, -1, -Math.PI / 4]];
-  for (const m of mp) add(armG, carbon, 0, 0, 0, m[3]);
-  /* Abstandshalter, Stack (FC/ESC), Akku, Gurte, XT60 */
-  for (const [x, z] of [[-0.024, -0.038], [0.024, -0.038], [-0.024, 0.05], [0.024, 0.05]]) add(new THREE.CylinderGeometry(0.0035, 0.0035, 0.043, 8), alu, x * sc, 0.0245, z * sc);
+  for (const m of mp) {
+    add(armG, carbon, 0, 0, 0, m[3]);
+    const h = new THREE.Group(); h.rotation.y = m[3]; g.add(h);
+    add(new THREE.BoxGeometry(0.016, 0.006, 0.03), alu, 0.03, 0.003, 0, 0, 0, h);                         /* Arm-Klemme */
+    for (const dz of [-0.009, 0.009]) add(new THREE.CylinderGeometry(0.0022, 0.0022, 0.0016, 8), dark, 0.03, 0.0072, dz, 0, 0, h);
+    for (const [col, dz] of [[0xd8a000, -0.004], [0x202020, 0], [0xb02020, 0.004]]) add(new THREE.CylinderGeometry(0.0011, 0.0011, P.arm * 0.78, 6), M(col, 0.6, 0.1), P.arm * 0.5, 0.0075, dz, 0, Math.PI / 2, h).rotation.z = Math.PI / 2;  /* Motorkabel */
+    add(new THREE.BoxGeometry(0.024, 0.011, 0.024), tpu, P.arm, -0.0045, 0, 0, 0, h);                      /* TPU-Landefuß unter dem Motor */
+    const strip = new THREE.Mesh(new THREE.BoxGeometry(P.arm * 0.7, 0.0025, 0.004), lmats[mp.indexOf(m)]); strip.position.set(P.arm * 0.5, -0.0015, 0); h.add(strip);
+  }
+  /* Schrauben, Abstandshalter, Stack, Buzzer, USB */
+  for (const [x, z] of [[-0.03, -0.04], [0.03, -0.04], [-0.033, 0.03], [0.033, 0.03], [-0.02, 0.058], [0.02, 0.058]]) add(new THREE.CylinderGeometry(0.0022, 0.0022, 0.0016, 8), alu, x * sc, 0.0043, z * sc);
+  for (const [x, z] of [[-0.024, -0.038], [0.024, -0.038], [-0.024, 0.05], [0.024, 0.05]]) { add(new THREE.CylinderGeometry(0.0035, 0.0035, 0.043, 10), alu, x * sc, 0.0245, z * sc); add(new THREE.CylinderGeometry(0.0022, 0.0022, 0.0016, 8), alu, x * sc, 0.0466, z * sc); }
   add(new THREE.BoxGeometry(0.036 * sc, 0.0016, 0.036 * sc), M(0x1e2a24, 0.6, 0.3), 0, 0.012, 0.006);
   add(new THREE.BoxGeometry(0.036 * sc, 0.0016, 0.036 * sc), M(0x22252c, 0.6, 0.3), 0, 0.022, 0.006);
-  for (const [x, z] of [[-0.012, 0.0], [0.012, 0.0], [0, 0.016]]) add(new THREE.CylinderGeometry(0.004, 0.004, 0.008, 8), dark, x, 0.0285, z + 0.006);
-  add(new THREE.BoxGeometry(0.032 * sc, 0.028, 0.102 * sc), M(0x1b1d22, 0.6, 0.1), 0, 0.061, 0.016 * sc);
-  add(new THREE.BoxGeometry(0.024 * sc, 0.0006, 0.074 * sc), tpu, 0, 0.0755, 0.016 * sc);
-  for (const z of [-0.008, 0.04]) add(new THREE.BoxGeometry(0.0345 * sc, 0.0305, 0.006), dark, 0, 0.061, z * sc + 0.0);
+  for (const [x, z] of [[-0.012, 0.0], [0.012, 0.0], [0, 0.016]]) add(new THREE.CylinderGeometry(0.004, 0.004, 0.008, 10), dark, x, 0.0285, z + 0.006);
+  add(new THREE.CylinderGeometry(0.005, 0.005, 0.006, 10), dark, -0.014 * sc, 0.0275, 0.02 * sc); add(new THREE.BoxGeometry(0.009, 0.004, 0.008), alu, 0.018 * sc, 0.0235, 0.026 * sc);
+  /* Akku mit Gummipad, Label, Gurten, XT60 + Kabel */
+  add(new THREE.BoxGeometry(0.03 * sc, 0.0025, 0.098 * sc), rubber, 0, 0.0475, 0.016 * sc);
+  add(new THREE.BoxGeometry(0.032 * sc, 0.027, 0.102 * sc), M(0x1b1d22, 0.55, 0.1, 0, 0.35), 0, 0.0615, 0.016 * sc);
+  const lab = add(new THREE.PlaneGeometry(0.052 * sc, 0.022), new THREE.MeshBasicMaterial({ map: labelTex(String(P.cells || 6) + 'S ' + Math.round((P.cap || 1.4) * 1000) + 'mAh', 'LiPo · 100C · 22.2V', '#15171b', '#ff8a1f', 256, 100) }), 0.0162 * sc, 0.0615, 0.016 * sc, Math.PI / 2); lab.castShadow = false;
+  const lab2 = lab.clone(); lab2.position.x = -0.0162 * sc; lab2.rotation.y = -Math.PI / 2; g.add(lab2);
+  for (const z of [-0.008, 0.04]) add(new THREE.BoxGeometry(0.0345 * sc, 0.0295, 0.006), rubber, 0, 0.0615, z * sc);
   add(new THREE.BoxGeometry(0.016, 0.008, 0.014), M(0xe6b800, 0.5, 0.2), 0, 0.056, (0.016 + 0.051) * sc + 0.006);
-  /* FPV-Kamera mit TPU-Käfig (Uptilt 30°) */
+  for (const dx of [-0.003, 0.003]) add(new THREE.CylinderGeometry(0.0016, 0.0016, 0.03, 6), M(dx < 0 ? 0xb02020 : 0x202020, 0.6, 0.1), dx, 0.046, 0.09 * sc, 0, Math.PI / 2 - 0.3);
+  /* FPV-Kamera mit TPU-Käfig */
   const cam = new THREE.Group(); cam.position.set(0, 0.032, -0.05 * sc); cam.rotation.x = 0.52; g.add(cam);
   add(new THREE.BoxGeometry(0.021, 0.021, 0.024), black, 0, 0, 0, 0, 0, cam);
   add(new THREE.BoxGeometry(0.003, 0.03, 0.03), tpu, 0.013, 0, 0.002, 0, 0, cam); add(new THREE.BoxGeometry(0.003, 0.03, 0.03), tpu, -0.013, 0, 0.002, 0, 0, cam);
-  const lens = add(new THREE.CylinderGeometry(0.0085, 0.0085, 0.012, 14), alu, 0, 0, -0.016, 0, Math.PI / 2, cam); add(new THREE.CylinderGeometry(0.0062, 0.0062, 0.0125, 14), glass, 0, 0, -0.0165, 0, Math.PI / 2, cam);
-  /* Antennen: VTX-Stab mit Kugel, zwei RX-Drähte */
+  for (const sx of [-1, 1]) add(new THREE.CylinderGeometry(0.0018, 0.0018, 0.0016, 8), alu, sx * 0.0148, 0.008, 0.004, 0, 0, cam).rotation.z = Math.PI / 2;
+  add(new THREE.CylinderGeometry(0.0085, 0.0085, 0.012, 16), alu, 0, 0, -0.016, 0, Math.PI / 2, cam); add(new THREE.CylinderGeometry(0.0062, 0.0062, 0.0125, 16), glass, 0, 0, -0.0165, 0, Math.PI / 2, cam);
+  /* Antennen */
+  add(new THREE.CylinderGeometry(0.0035, 0.004, 0.012, 8), tpu, 0, 0.05, 0.062 * sc);
   add(new THREE.CylinderGeometry(0.0022, 0.0022, 0.09, 8), black, 0, 0.082, 0.07 * sc, 0, 0.5);
   add(new THREE.SphereGeometry(0.0045, 8, 6), black, 0, 0.12, 0.086 * sc);
   for (const sx of [-1, 1]) add(new THREE.CylinderGeometry(0.0012, 0.0012, 0.075, 6), dark, sx * 0.012, 0.012, 0.118 * sc, 0, Math.PI / 2 - 0.15 * sx);
-  /* LED-Leisten unter den Armen und Halos */
-  g.userData.leds = [ledMat]; g.userData.halos = [];
-  for (const m of mp) { const mid = new THREE.Mesh(new THREE.BoxGeometry(P.arm * 0.78, 0.0025, 0.005), ledMat); mid.position.set(0, -0.0015, 0); const holder = new THREE.Group(); holder.rotation.y = m[3]; mid.position.x = P.arm * 0.45; holder.add(mid); g.add(holder); }
-  const mkHalo = (x, y, z, size) => { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: haloTex(), color: lc, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, toneMapped: false })); sp.position.set(x, y, z); sp.scale.setScalar(size * sc); g.add(sp); g.userData.halos.push(sp.material); };
-  for (const m of mp) mkHalo(m[0], 0.0, m[1], 0.085); mkHalo(0, 0.002, 0.09 * sc, 0.07); mkHalo(0, 0.0, -0.03 * sc, 0.06);
-  add(new THREE.SphereGeometry(0.0055, 8, 6), M(0xffffff, 0.5, 0, 0xcfe8ff), 0, 0.034, -0.062 * sc);
-  /* Motoren (Glocke, Sockel, Mutter) und Propeller */
-  g.userData.props = []; const bladeM = new THREE.MeshStandardMaterial({ color: P.propCol || 0x1b1d22, roughness: 0.5, metalness: 0.1, side: THREE.DoubleSide, transparent: true }), bg = bladeGeo(P.pr, 0.007);
+  /* LED-Kanäle: 0-3 Arme, 4 Heck, 5 Bug (+ Halos) */
+  g.userData.leds = lmats; g.userData.halos = [];
+  const mkHalo = (x, y, z, size, i) => { const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: haloTex(), color: lc, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, toneMapped: false })); sp.position.set(x, y, z); sp.scale.setScalar(size * sc); g.add(sp); g.userData.halos[i] = sp.material; };
+  mp.forEach((m, i) => mkHalo(m[0], 0.0, m[1], 0.085, i)); mkHalo(0, 0.002, 0.09 * sc, 0.07, 4); mkHalo(0, 0.0, -0.03 * sc, 0.06, 5);
+  add(new THREE.BoxGeometry(0.03, 0.002, 0.004), lmats[4], 0, 0.004, 0.066 * sc); add(new THREE.BoxGeometry(0.02, 0.002, 0.004), lmats[5], 0, 0.004, -0.047 * sc);
+  /* Motoren (Sockel, Glocke mit Schrauben, Mutter) und Propeller */
+  g.userData.props = []; const bladeM = new THREE.MeshStandardMaterial({ color: P.propCol || 0x1b1d22, roughness: 0.45, metalness: 0.1, side: THREE.DoubleSide, transparent: true }); if (env) { bladeM.envMap = env; bladeM.envMapIntensity = 0.25; }
+  const bg = bladeGeo(P.pr, 0.007);
   for (const [x, z, dir] of mp) {
-    add(new THREE.CylinderGeometry(0.0175, 0.0175, 0.004, 16), alu, x, 0.008, z);
-    add(new THREE.CylinderGeometry(0.0165, 0.0165, 0.006, 16), black, x, 0.012, z);
-    add(new THREE.CylinderGeometry(0.015, 0.0155, 0.016, 18), tpu, x, 0.023, z);
-    add(new THREE.CylinderGeometry(0.0152, 0.0152, 0.0022, 18), dark, x, 0.0225, z);
-    add(new THREE.CylinderGeometry(0.0045, 0.0045, 0.006, 10), alu, x, 0.034, z);
+    add(new THREE.CylinderGeometry(0.0175, 0.0175, 0.004, 18), alu, x, 0.008, z);
+    add(new THREE.CylinderGeometry(0.0165, 0.0165, 0.006, 18), black, x, 0.012, z);
+    add(new THREE.CylinderGeometry(0.015, 0.0155, 0.016, 20), tpu, x, 0.023, z);
+    add(new THREE.CylinderGeometry(0.0152, 0.0152, 0.0022, 20), dark, x, 0.0225, z);
+    for (let k = 0; k < 6; k++) { const an = k * Math.PI / 3; add(new THREE.CylinderGeometry(0.0013, 0.0013, 0.001, 6), alu, x + Math.cos(an) * 0.0105, 0.0315, z + Math.sin(an) * 0.0105); }
+    add(new THREE.CylinderGeometry(0.0048, 0.0048, 0.006, 6), alu, x, 0.034, z);
     const pg = new THREE.Group(); pg.position.set(x, 0.037, z);
     for (let k = 0; k < 3; k++) { const b = new THREE.Mesh(bg, bladeM); b.rotation.y = -k * Math.PI * 2 / 3; b.castShadow = true; pg.add(b); }
-    const hub = new THREE.Mesh(new THREE.CylinderGeometry(0.0075, 0.0085, 0.006, 12), tpu); hub.position.y = 0.0; pg.add(hub);
+    const hub = new THREE.Mesh(new THREE.CylinderGeometry(0.0075, 0.0085, 0.006, 14), tpu); pg.add(hub);
+    const nut = new THREE.Mesh(new THREE.CylinderGeometry(0.0042, 0.0042, 0.004, 6), alu); nut.position.y = 0.004; pg.add(nut);
     const disc = new THREE.Mesh(new THREE.CircleGeometry(P.pr, 28), new THREE.MeshBasicMaterial({ color: 0xe6edf5, transparent: true, opacity: 0.05, side: THREE.DoubleSide, depthWrite: false }));
     disc.rotation.x = -Math.PI / 2; disc.position.y = 0.001; pg.add(disc);
     const tip = new THREE.Mesh(new THREE.RingGeometry(P.pr * 0.86, P.pr, 32), new THREE.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.1, side: THREE.DoubleSide, depthWrite: false }));
@@ -1984,35 +2069,14 @@ function buildDroneModel(P) {
   if (P.gopro) {
     const gp = new THREE.Group(); gp.position.set(0, 0.1, -0.004 * sc); gp.rotation.x = 0.26; g.add(gp);
     add(new THREE.BoxGeometry(0.058, 0.043, 0.033), black, 0, 0, 0, 0, 0, gp);
-    add(new THREE.BoxGeometry(0.056, 0.041, 0.002), M(0x1a1c20, 0.4, 0.5), 0, 0, -0.0165, 0, 0, gp);
-    add(new THREE.CylinderGeometry(0.0115, 0.0115, 0.006, 16), M(0x23262c, 0.3, 0.7), -0.012, 0.004, -0.019, 0, Math.PI / 2, gp);
-    add(new THREE.CylinderGeometry(0.0085, 0.0085, 0.0065, 16), glass, -0.012, 0.004, -0.0195, 0, Math.PI / 2, gp);
+    add(new THREE.BoxGeometry(0.056, 0.041, 0.002), M(0x1a1c20, 0.35, 0.6, 0, 0.8), 0, 0, -0.0165, 0, 0, gp);
+    add(new THREE.CylinderGeometry(0.0115, 0.0115, 0.006, 18), M(0x23262c, 0.25, 0.8, 0, 1), -0.012, 0.004, -0.019, 0, Math.PI / 2, gp);
+    add(new THREE.CylinderGeometry(0.0085, 0.0085, 0.0065, 18), glass, -0.012, 0.004, -0.0195, 0, Math.PI / 2, gp);
     add(new THREE.BoxGeometry(0.014, 0.01, 0.001), M(0x30363f, 0.3, 0.2), 0.014, -0.006, -0.0175, 0, 0, gp);
     add(new THREE.SphereGeometry(0.0028, 8, 6), M(0xff2020, 0.5, 0, 0xff2020), 0.021, 0.014, -0.0175, 0, 0, gp);
     add(new THREE.BoxGeometry(0.04, 0.008, 0.05), tpu, 0, 0.0765, 0.0, 0, 0, g);
   }
   return g;
-}
-
-/* ---------- LEDs: einstellbares Leuchten (Farbe, Modus, Helligkeit) + echtes Licht ---------- */
-const ledLight = new THREE.PointLight(0xff2020, 0, 8, 2); scene.add(ledLight);
-const _lcol = new THREE.Color();
-function ledState(t, L) {
-  if (!L || L.mode === 'off') return { k: 0, c: _lcol.set('#000000') };
-  const c = _lcol.set(L.color); let k = 1;
-  switch (L.mode) {
-    case 'blink': k = (Math.floor(t * 2.2) % 2) ? 0.03 : 1; break;
-    case 'pulse': k = 0.15 + 0.85 * (0.5 + 0.5 * Math.sin(t * 3.4)); break;
-    case 'rainbow': c.setHSL((t * 0.22) % 1, 1, 0.5); break;
-    case 'police': c.set(Math.floor(t * 3) % 2 ? '#2a5bff' : '#ff1a1a'); k = ((t * 9) % 2 < 1.2) ? 1 : 0.05; break;
-  }
-  return { k: k * (L.bright == null ? 1 : L.bright), c };
-}
-function ledApply(model, t, L) {
-  const s = ledState(t, L), kk = Math.min(1, s.k), m = model.userData;
-  m.leds.forEach(mt => { mt.color.copy(s.c).multiplyScalar(kk); });
-  m.halos.forEach(mt => { mt.color.copy(s.c); mt.opacity = clamp(s.k * 0.85, 0, 1); });
-  return s;
 }
 
 /* Sichtbarkeit der Propeller je nach Drehzahl: langsam = einzelne Blätter, schnell = Blur-Scheibe + Spitzenring */
@@ -2037,9 +2101,9 @@ function applyEnvironment(map) {
 'use strict';
 /* ===== Spiel-Logik ===== */
 const settings = Object.assign({
-  ver: 2, fixed: true, drone: 'nazgul', fmode: 'acro', fov: 108, tilt: 30, analog: true, ah: true, autoarm: false, angle: 55, rpC: 200, rpM: 800, rpE: 0.3, yC: 180, yM: 600, yE: 0.2, quality: 1, sound: true, battery: true, wind: 1, layout: 2, gm: 'free'
+  ver: 2, propfx: true, fixed: true, drone: 'nazgul', fmode: 'acro', fov: 108, tilt: 30, analog: true, ah: true, autoarm: false, angle: 55, rpC: 200, rpM: 800, rpE: 0.3, yC: 180, yM: 600, yE: 0.2, quality: 1, sound: true, battery: true, wind: 1, layout: 2, gm: 'free'
 }, (() => { try { return JSON.parse(localStorage.getItem('fpv.settings') || '{}'); } catch (e) { return {}; } })());
-settings.led = Object.assign({ mode: 'solid', color: '#ff2020', bright: 1 }, settings.led);
+settings.led = Object.assign({ mode: 'solid', color: '#ff2020', color2: '#2a5bff', bright: 1, speed: 1 }, settings.led);
 settings.gp = Object.assign({ mounted: false, setup: false, res: 720, fps: 30, fov: 'wide', stab: 'smooth', tilt: 15, sd: 64, used: 0, batt: 100 }, settings.gp);
 settings.custom = Object.assign({}, DEFAULT_CUSTOM, settings.custom); settings.custom.gopro = settings.gp.mounted; PROFILES.custom = makeCustomProfile(settings.custom);
 if (!PROFILES[settings.drone]) settings.drone = 'nazgul';
@@ -2371,6 +2435,29 @@ function soundEnv() {
   return { dist, away: (drone.vel.x * dx + drone.vel.y * dy + drone.vel.z * dz) / dist };
 }
 
+/* ---------- Propeller im FPV-Bild (unscharf in den unteren Ecken). Nicht in der GoPro-Aufnahme: dort sitzt die Kamera über den Props. ---------- */
+const pfCv = $('propfx'), pfCtx = pfCv.getContext('2d'); let pfAng = [0, 0], pfW = 0, pfH = 0;
+function drawPropFx(dt) {
+  const w = window.innerWidth, h = window.innerHeight; if (pfW !== w || pfH !== h) { pfCv.width = w; pfCv.height = h; pfW = w; pfH = h; }
+  const c = pfCtx; c.clearRect(0, 0, w, h);
+  if (!settings.propfx || camMode !== 0 || drone.crashed) return;
+  const vis = clamp((1.15 - settings.tilt / 55) * (settings.fov / 108), 0.3, 1.3), R = h * 0.58 * vis;
+  for (let s = 0; s < 2; s++) {
+    const u = drone.u[s === 0 ? 1 : 0], a = clamp(u * 1.35, 0, 1); if (a < 0.04) continue;
+    pfAng[s] += (s ? 1 : -1) * (u * 70 + 3) * dt;
+    const cx = s === 0 ? w * 0.02 : w * 0.98, cy = h * 1.02;
+    c.save(); c.translate(cx, cy);
+    const g = c.createRadialGradient(0, 0, R * 0.25, 0, 0, R); g.addColorStop(0, 'rgba(10,10,12,0)'); g.addColorStop(0.7, 'rgba(10,10,12,' + 0.1 * a + ')'); g.addColorStop(1, 'rgba(10,10,12,' + 0.34 * a + ')');
+    c.fillStyle = g; c.beginPath(); c.arc(0, 0, R, 0, 7); c.fill();
+    for (let k = 0; k < 14; k++) {
+      c.save(); c.rotate(pfAng[s] + k * 0.045 - 0.3);
+      for (let b = 0; b < 3; b++) { c.rotate(Math.PI * 2 / 3 * (b ? 1 : 0)); c.fillStyle = 'rgba(8,8,10,' + 0.17 * a + ')'; c.beginPath(); c.moveTo(R * 0.2, -R * 0.03); c.quadraticCurveTo(R * 0.7, -R * 0.1, R, -R * 0.02); c.lineTo(R, R * 0.03); c.quadraticCurveTo(R * 0.7, R * 0.07, R * 0.2, R * 0.03); c.fill(); }
+      c.restore();
+    }
+    c.restore();
+  }
+}
+
 /* ---------- Hauptschleife ---------- */
 let last = performance.now(), fpsAcc = 0, fpsN = 0, hudAcc = 0;
 window.__noDyn = false;
@@ -2378,7 +2465,7 @@ function frame(now) {
   requestAnimationFrame(frame);
   let dt = (now - last) / 1000; last = now; if (!(dt > 0)) dt = 0.016; dt = Math.min(dt, 0.05);
   if (state === 'play') {
-    stepSim(dt); renderFrame(dt); updateGrain(dt); drawAH(); drawSticks();
+    stepSim(dt); renderFrame(dt); updateGrain(dt); drawAH(); drawSticks(); drawPropFx(dt);
     Sound.update(drone, drone.speed, !drone.crashed || crashT < 0.4, soundEnv());
     hudAcc += dt; if (hudAcc > 0.1) { hudAcc = 0; UI.hudUpdate(); }
     fpsAcc += dt; fpsN++;
@@ -2588,6 +2675,8 @@ const UI = (() => {
     slider(rows, 'Sichtfeld (FOV)', 'fov', 70, 130, 1, v => v + '°', 'Breiter = mehr Geschwindigkeitsgefühl.');
     /* Welt & Technik */
     g = document.createElement('div'); g.className = 'grp'; g.innerHTML = '<h3>Welt &amp; Technik</h3>'; const r2 = document.createElement('div'); r2.className = 'rows'; g.appendChild(r2); b.appendChild(g);
+    f = field('Propeller im FPV-Bild', r2); seg(f, [[1, 'An'], [0, 'Aus']], settings.propfx ? 1 : 0, v => { settings.propfx = +v === 1; saveSettings(); });
+    const pfh = document.createElement('small'); pfh.textContent = 'Wie bei echten FPV-Kameras: unscharfe Propeller in den unteren Ecken. Nicht in der GoPro-Aufnahme.'; f.appendChild(pfh);
     f = field('Videobild', r2); seg(f, [[1, 'Analog'], [0, 'Klar']], settings.analog ? 1 : 0, v => { settings.analog = +v === 1; saveSettings(); applyAnalog(); });
     const as = document.createElement('small'); as.textContent = 'Analog: Scanlines und leichtes Rauschen wie bei einer FPV-Brille.'; f.appendChild(as);
     f = field('Grafik', r2); seg(f, [[0, 'Niedrig'], [1, 'Mittel'], [2, 'Hoch']], settings.quality, v => { settings.quality = +v; saveSettings(); applyQuality(); });
@@ -2610,7 +2699,7 @@ const UI = (() => {
       pvModel(); const loop = () => { if (!PV.r || $('settings').hidden || !document.body.contains(cv)) { pvStop(); return; } PV.model.rotation.y += 0.012; PV.model.userData.props.forEach(p => { p.pg.rotation.y += p.dir * 0.5; propState(p, 0.55); }); ledApply(PV.model, performance.now() / 1000, settings.led); PV.r.render(PV.sc, PV.cam); PV.raf = requestAnimationFrame(loop); }; PV.raf = requestAnimationFrame(loop);
     } catch (e) { cv.style.display = 'none'; }
   }
-  function pvModel() { if (!PV.r) return; if (PV.model) { PV.sc.remove(PV.model); disposeObject(PV.model); } PV.model = buildDroneModel(PROFILES.custom); PV.sc.add(PV.model); }
+  function pvModel() { if (!PV.r) return; if (PV.model) { PV.sc.remove(PV.model); disposeObject(PV.model); } PV.model = buildDroneModel(Object.assign({}, PROFILES.custom, { noEnv: true })); PV.sc.add(PV.model); }
   function customEditor(b) {
     const c = settings.custom, g = document.createElement('div'); g.className = 'grp'; g.innerHTML = '<h3>Werkstatt: Eigener Copter</h3>';
     const wrap = document.createElement('div'); wrap.className = 'workshop'; g.appendChild(wrap); b.appendChild(g);
@@ -2647,15 +2736,9 @@ const UI = (() => {
   }
   /* ---------- LEDs ---------- */
   function ledPanel(b) {
-    const L = settings.led, g = document.createElement('div'); g.className = 'grp'; g.innerHTML = '<h3>LEDs (Leuchtstreifen)</h3>'; b.appendChild(g);
-    const rows = document.createElement('div'); rows.className = 'rows'; g.appendChild(rows);
-    let f = field('Modus', rows); seg(f, [['off', 'Aus'], ['solid', 'Dauerlicht'], ['blink', 'Blinken'], ['pulse', 'Pulsieren'], ['rainbow', 'Regenbogen'], ['police', 'Polizei']], L.mode, v => { L.mode = v; saveSettings(); });
-    const n = document.createElement('small'); n.textContent = 'Die LEDs leuchten unter den Armen und werfen echtes Licht auf Boden und Umgebung, besonders schön in Halle und City.'; f.appendChild(n);
-    f = field('Farbe', rows); const ci = document.createElement('input'); ci.type = 'color'; ci.className = 'colorin'; ci.id = 'led-color'; ci.value = L.color; ci.setAttribute('aria-label', 'LED-Farbe'); ci.addEventListener('input', () => { L.color = ci.value; saveSettings(); }); f.appendChild(ci);
-    const row = document.createElement('div'); row.className = 'chiprow'; f.appendChild(row);
-    [['Rot', '#ff2020'], ['Orange', '#ff8a1f'], ['Gelb', '#ffd23f'], ['Grün', '#35ff6a'], ['Cyan', '#2ad8ff'], ['Blau', '#2f5bff'], ['Pink', '#ff3fa8'], ['Weiß', '#ffffff']].forEach(c => { const x = document.createElement('button'); x.type = 'button'; x.className = 'chipbtn'; x.textContent = c[0]; x.style.borderColor = c[1]; x.addEventListener('click', () => { L.color = c[1]; ci.value = c[1]; if (L.mode === 'off' || L.mode === 'rainbow') L.mode = 'solid'; saveSettings(); buildSettings(); }); row.appendChild(x); });
-    const bf = field('Helligkeit', rows), bv = bf.querySelector('.val'), bi = document.createElement('input'); bi.type = 'range'; bi.min = 0.2; bi.max = 1.5; bi.step = 0.05; bi.value = L.bright; bi.id = 'led-bright'; bi.setAttribute('aria-label', 'LED-Helligkeit');
-    const bu = () => { bv.textContent = Math.round(L.bright * 100) + ' %'; }; bi.addEventListener('input', () => { L.bright = +bi.value; bu(); saveSettings(); }); bf.appendChild(bi); bu();
+    const g = document.createElement('div'); g.className = 'grp'; g.innerHTML = '<h3>LEDs: Lichtmodi &amp; Farben</h3>'; b.appendChild(g);
+    const p = document.createElement('p'); p.className = 'menu-foot'; p.style.margin = '0 0 10px'; p.textContent = 'Im Flug steuerst du die LEDs auch über das kleine Handy am linken Bildschirmrand (oder Taste L).'; g.appendChild(p);
+    const box = document.createElement('div'); box.className = 'field'; g.appendChild(box); ledApp(box);
   }
   /* ---------- GoPro & Aufnahme ---------- */
   function gpPanel(b) {
@@ -3123,6 +3206,151 @@ const GoPro = (() => {
   }
   init();
   return { start, stop, toggle, pass, hudUpdate, ui, check, freeMin, clips, showClip, get recording() { return !!rec; }, bitrate };
+})();
+
+'use strict';
+/* ===== LED-System + Handy-App =====
+   6 Kanäle: 0 vorn rechts, 1 vorn links, 2 hinten links, 3 hinten rechts, 4 Heck, 5 Bug.
+   Viele Lichtmodi, viele Farben, Helligkeit, Tempo. Bedienung über ein kleines Handy am Bildschirmrand. */
+const LED_MODES = [
+  ['solid', 'Dauerlicht'], ['blink', 'Blinken'], ['slow', 'Langsam blinken'], ['double', 'Doppelblitz'], ['strobe', 'Stroboskop'],
+  ['pulse', 'Pulsieren'], ['breathe', 'Atmen'], ['heartbeat', 'Herzschlag'], ['rainbow', 'Regenbogen'], ['rainbowfast', 'Regenbogen schnell'],
+  ['wave', 'Regenbogen-Welle'], ['police', 'Polizei'], ['ambulance', 'Rettungswagen'], ['alarm', 'Alarm vorn/hinten'], ['fire', 'Feuer'],
+  ['lava', 'Lava'], ['ocean', 'Ozean'], ['aurora', 'Polarlicht'], ['candle', 'Kerze'], ['lightning', 'Blitze'], ['disco', 'Disco'],
+  ['sparkle', 'Funkeln'], ['matrix', 'Matrix'], ['chase', 'Lauflicht'], ['spin', 'Kreisel'], ['nav', 'Navigationslichter'],
+  ['fade', 'Verlauf (2 Farben)'], ['twocolor', 'Vorn/Hinten (2 Farben)'], ['gradient', 'Armverlauf'], ['neon', 'Neon-Wechsel'], ['rgbcycle', 'RGB-Wechsel'], ['off', 'Aus']
+];
+const LED_PALETTE = [
+  '#ff0000', '#ff2020', '#ff4d4d', '#ff6b6b', '#c1121f', '#7a0010', '#ff5a00', '#ff7a1a', '#ff8a1f', '#ffa94d', '#ffc078', '#b35900',
+  '#ffd000', '#ffe14d', '#fff176', '#ffee00', '#c7a600', '#8a7500', '#b6ff00', '#9dff3a', '#6dff35', '#35ff6a', '#00e050', '#00a040',
+  '#00ffa0', '#35ffa8', '#00ffd5', '#2ad8ff', '#00bfff', '#00a0e0', '#0080ff', '#2f5bff', '#0033ff', '#1a1aff', '#0a0a9a', '#4b00ff',
+  '#7a3cff', '#9b59ff', '#b57bff', '#d000ff', '#ff00ff', '#ff3fa8', '#ff1493', '#ff69b4', '#ffffff', '#fff0d8', '#d8f0ff', '#9aa6b8'
+];
+const _lc = [0, 1, 2, 3, 4, 5].map(() => new THREE.Color()), _lk = new Float32Array(6), _c1 = new THREE.Color(), _c2 = new THREE.Color();
+const hash = n => { const s = Math.sin(n * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); };
+const ORDER = [0, 3, 2, 1]; /* im Uhrzeigersinn um den Copter */
+function ledChannels(t, L) {
+  const mode = L.mode || 'solid', sp = L.speed || 1, T = t * sp, b = L.bright == null ? 1 : L.bright;
+  _c1.set(L.color || '#ff2020'); _c2.set(L.color2 || '#2a5bff');
+  for (let i = 0; i < 6; i++) {
+    const c = _lc[i].copy(_c1); let k = 1; const arm = i < 4, pos = ORDER.indexOf(i);
+    switch (mode) {
+      case 'off': k = 0; break;
+      case 'solid': break;
+      case 'blink': k = (Math.floor(T * 2.2) % 2) ? 0.03 : 1; break;
+      case 'slow': k = (Math.floor(T * 0.8) % 2) ? 0.03 : 1; break;
+      case 'double': { const p = (T * 1.4) % 1; k = (p < 0.08 || (p > 0.18 && p < 0.26)) ? 1 : 0.03; break; }
+      case 'strobe': k = ((T * 14) % 1 < 0.22) ? 1 : 0; break;
+      case 'pulse': k = 0.12 + 0.88 * (0.5 + 0.5 * Math.sin(T * 3.4)); break;
+      case 'breathe': k = 0.08 + 0.92 * Math.pow(0.5 + 0.5 * Math.sin(T * 1.6), 2); break;
+      case 'heartbeat': { const p = (T * 1.1) % 1; k = Math.min(1, 0.12 + (p < 0.1 ? 1 : 0) + (p > 0.2 && p < 0.3 ? 0.75 : 0)); break; }
+      case 'rainbow': c.setHSL((T * 0.12) % 1, 1, 0.5); break;
+      case 'rainbowfast': c.setHSL((T * 0.5) % 1, 1, 0.5); break;
+      case 'wave': c.setHSL((T * 0.15 + i / 6) % 1, 1, 0.5); break;
+      case 'police': { const a = (Math.floor(T * 3) + (arm ? i % 2 : 0)) % 2; c.set(a ? '#2a5bff' : '#ff1a1a'); k = ((T * 9) % 2 < 1.2) ? 1 : 0.05; break; }
+      case 'ambulance': c.set(Math.floor(T * 2.5) % 2 ? '#ff1a1a' : '#ffffff'); break;
+      case 'alarm': { const front = i === 0 || i === 1 || i === 5; c.set('#ff1a1a'); k = ((Math.floor(T * 3) % 2 === 0) === front) ? 1 : 0.04; break; }
+      case 'fire': c.setHSL(0.02 + 0.07 * hash(Math.floor(T * 9) + i), 1, 0.5); k = 0.45 + 0.55 * hash(Math.floor(T * 14) + i * 5); break;
+      case 'lava': c.setHSL(0.01 + 0.06 * (0.5 + 0.5 * Math.sin(T * 0.7 + i)), 1, 0.5); k = 0.5 + 0.5 * (0.5 + 0.5 * Math.sin(T * 1.3 + i * 1.7)); break;
+      case 'ocean': c.setHSL(0.5 + 0.08 * Math.sin(T * 0.8 + i), 0.9, 0.5); k = 0.55 + 0.45 * Math.sin(T * 1.5 + i); break;
+      case 'aurora': c.setHSL(0.33 + 0.27 * (0.5 + 0.5 * Math.sin(T * 0.5 + i * 0.9)), 1, 0.5); k = 0.5 + 0.5 * (0.5 + 0.5 * Math.sin(T * 0.9 + i)); break;
+      case 'candle': c.set('#ff8a1f'); k = 0.5 + 0.25 * Math.sin(T * 7 + i * 2) * Math.sin(T * 3.1) + 0.25 * hash(Math.floor(T * 11) + i); break;
+      case 'lightning': c.set('#cfe3ff'); k = hash(Math.floor(T * 12) + i * 0.0) > 0.88 ? 1 : 0.05; break;
+      case 'disco': c.setHSL(hash(Math.floor(T * 4) + i * 7), 1, 0.5); break;
+      case 'sparkle': k = hash(Math.floor(T * 18) + i * 13) > 0.6 ? 1 : 0.08; break;
+      case 'matrix': c.set('#35ff6a'); k = hash(Math.floor(T * 10) + i * 3) > 0.45 ? 1 : 0.1; break;
+      case 'chase': { const ph = (T * 2.2) % 4, p = pos < 0 ? 0 : pos, d = (ph - p + 4) % 4; k = d < 1.6 ? Math.max(0.05, 1 - d * 0.6) : 0.05; if (!arm) k = 0.3 * (0.5 + 0.5 * Math.sin(T * 6)); break; }
+      case 'spin': { const ph = (T * 1.6) % 4, p = pos < 0 ? 0 : pos, d = Math.min((ph - p + 4) % 4, (ph + 2 - p + 4) % 4); k = d < 1 ? 1 - d * 0.9 : 0.05; if (!arm) k = 0.2; break; }
+      case 'nav': if (i === 0) c.set('#00ff40'); else if (i === 1) c.set('#ff1a1a'); else c.set('#ffffff'); if (i === 5) k = 0.6; break;
+      case 'fade': c.copy(_c1).lerp(_c2, 0.5 + 0.5 * Math.sin(T * 0.8)); break;
+      case 'twocolor': if (i === 2 || i === 3 || i === 4) c.copy(_c2); break;
+      case 'gradient': c.copy(_c1).lerp(_c2, arm ? pos / 3 : 0.5); break;
+      case 'neon': { const odd = (pos < 0 ? 0 : pos) % 2; c.copy(odd ? _c2 : _c1); k = 0.35 + 0.65 * (0.5 + 0.5 * Math.sin(T * 4 + (odd ? Math.PI : 0))); break; }
+      case 'rgbcycle': c.set(['#ff0000', '#00ff00', '#0000ff'][Math.floor(T * 0.8) % 3]); break;
+    }
+    _lk[i] = k * b;
+  }
+  return { c: _lc, k: _lk };
+}
+const ledLight = new THREE.PointLight(0xff2020, 0, 8, 2); scene.add(ledLight);
+const _avg = new THREE.Color();
+function ledApply(model, t, L) {
+  const s = ledChannels(t, L), m = model.userData; _avg.setRGB(0, 0, 0); let ks = 0;
+  for (let i = 0; i < 6; i++) {
+    const kk = Math.min(1, s.k[i]);
+    if (m.leds[i]) m.leds[i].color.copy(s.c[i]).multiplyScalar(kk);
+    if (m.halos[i]) { m.halos[i].color.copy(s.c[i]); m.halos[i].opacity = clamp(s.k[i] * 0.85, 0, 1); }
+    if (i < 4) { _avg.r += s.c[i].r * s.k[i]; _avg.g += s.c[i].g * s.k[i]; _avg.b += s.c[i].b * s.k[i]; ks += s.k[i]; }
+  }
+  if (ks > 0.001) _avg.multiplyScalar(1 / ks);
+  return { c: _avg, k: ks / 4 };
+}
+
+/* ---------- LED-App: wird im Handy und in den Einstellungen verwendet ---------- */
+function ledApp(box) {
+  const L = settings.led; box.classList.add('ledapp'); let editing = 1;
+  const prev = document.createElement('canvas'); prev.className = 'led-prev'; prev.width = 360; prev.height = 70; box.appendChild(prev);
+  const pc = prev.getContext('2d');
+  const tick = setInterval(() => {
+    if (!document.body.contains(prev)) { clearInterval(tick); return; }
+    const s = ledChannels(performance.now() / 1000, L); pc.clearRect(0, 0, 360, 70);
+    const xs = [250, 110, 110, 250, 180, 180], ys = [20, 20, 50, 50, 62, 8], rs = [11, 11, 11, 11, 6, 6];
+    pc.strokeStyle = 'rgba(255,255,255,.25)'; pc.lineWidth = 3; pc.beginPath(); pc.moveTo(110, 20); pc.lineTo(250, 50); pc.moveTo(250, 20); pc.lineTo(110, 50); pc.stroke();
+    for (let i = 0; i < 6; i++) { const c = s.c[i], k = clamp(s.k[i], 0, 1); const g = pc.createRadialGradient(xs[i], ys[i], 0, xs[i], ys[i], rs[i] * 2.4); const rgb = 'rgba(' + ((c.r * 255) | 0) + ',' + ((c.g * 255) | 0) + ',' + ((c.b * 255) | 0) + ','; g.addColorStop(0, rgb + k + ')'); g.addColorStop(0.4, rgb + (k * 0.6) + ')'); g.addColorStop(1, rgb + '0)'); pc.fillStyle = g; pc.beginPath(); pc.arc(xs[i], ys[i], rs[i] * 2.4, 0, 7); pc.fill(); }
+  }, 70);
+  const h = t => { const d = document.createElement('div'); d.className = 'la-h'; d.textContent = t; box.appendChild(d); };
+  h('Lichtmodus');
+  const grid = document.createElement('div'); grid.className = 'la-modes'; box.appendChild(grid);
+  LED_MODES.forEach(m => { const b = document.createElement('button'); b.type = 'button'; b.className = 'la-mode' + (L.mode === m[0] ? ' on' : ''); b.textContent = m[1]; b.dataset.m = m[0]; b.addEventListener('click', () => { L.mode = m[0]; saveSettings(); grid.querySelectorAll('.la-mode').forEach(x => x.classList.toggle('on', x === b)); }); grid.appendChild(b); });
+  h('Farbe');
+  const tabs = document.createElement('div'); tabs.className = 'seg'; tabs.style.alignSelf = 'flex-start';
+  const t1 = document.createElement('button'), t2 = document.createElement('button'); t1.type = t2.type = 'button'; t1.textContent = 'Farbe 1'; t2.textContent = 'Farbe 2 (Verläufe)'; t1.className = 'on';
+  tabs.append(t1, t2); box.appendChild(tabs);
+  const sw = document.createElement('div'); sw.className = 'la-sw'; box.appendChild(sw);
+  const hue = document.createElement('input'); hue.type = 'range'; hue.min = 0; hue.max = 360; hue.step = 1; hue.className = 'la-hue'; hue.id = 'la-hue-' + ((Math.random() * 1e6) | 0); hue.setAttribute('aria-label', 'Farbton');
+  const cin = document.createElement('input'); cin.type = 'color'; cin.className = 'colorin'; cin.setAttribute('aria-label', 'Eigene Farbe');
+  const key = () => editing === 1 ? 'color' : 'color2';
+  const setColor = hex => { L[key()] = hex; saveSettings(); cin.value = hex; sw.querySelectorAll('.la-s').forEach(x => x.classList.toggle('on', x.dataset.c === hex)); const hs = new THREE.Color(hex).getHSL({}); hue.value = Math.round(hs.h * 360); };
+  LED_PALETTE.forEach(c => { const b = document.createElement('button'); b.type = 'button'; b.className = 'la-s'; b.style.background = c; b.dataset.c = c; b.setAttribute('aria-label', c); b.addEventListener('click', () => { if (L.mode === 'off') { L.mode = 'solid'; grid.querySelectorAll('.la-mode').forEach(x => x.classList.toggle('on', x.dataset.m === 'solid')); } setColor(c); }); sw.appendChild(b); });
+  hue.addEventListener('input', () => { const c = new THREE.Color().setHSL(hue.value / 360, 1, 0.5); setColor('#' + c.getHexString()); });
+  box.appendChild(hue); box.appendChild(cin); cin.addEventListener('input', () => setColor(cin.value));
+  const sync = () => { setColor(L[key()] || '#ffffff'); };
+  t1.addEventListener('click', () => { editing = 1; t1.classList.add('on'); t2.classList.remove('on'); sync(); }); t2.addEventListener('click', () => { editing = 2; t2.classList.add('on'); t1.classList.remove('on'); sync(); });
+  sync();
+  const slider = (label, k, min, max, step, fmt) => { const w = document.createElement('div'); w.className = 'la-sl'; const l = document.createElement('label'); const v = document.createElement('b'); const i = document.createElement('input'); i.type = 'range'; i.min = min; i.max = max; i.step = step; i.value = L[k] == null ? 1 : L[k]; i.id = 'la-' + k + '-' + ((Math.random() * 1e6) | 0); i.setAttribute('aria-label', label); l.htmlFor = i.id; l.textContent = label; const u = () => { v.textContent = fmt(+i.value); }; i.addEventListener('input', () => { L[k] = +i.value; u(); saveSettings(); }); l.appendChild(v); w.append(l, i); box.appendChild(w); u(); };
+  slider('Helligkeit', 'bright', 0.2, 1.5, 0.05, v => Math.round(v * 100) + ' %'); slider('Tempo', 'speed', 0.25, 3, 0.05, v => Math.round(v * 100) + ' %');
+  const row = document.createElement('div'); row.className = 'chiprow'; box.appendChild(row);
+  const bt = (t, fn) => { const x = document.createElement('button'); x.type = 'button'; x.className = 'chipbtn'; x.textContent = t; x.addEventListener('click', fn); row.appendChild(x); };
+  bt('Zufälliges Licht', () => { const m = LED_MODES.filter(m => m[0] !== 'off'); L.mode = m[(Math.random() * m.length) | 0][0]; L.color = LED_PALETTE[(Math.random() * LED_PALETTE.length) | 0]; L.color2 = LED_PALETTE[(Math.random() * LED_PALETTE.length) | 0]; saveSettings(); box.innerHTML = ''; ledApp(box); });
+  bt('LEDs aus', () => { L.mode = 'off'; saveSettings(); box.innerHTML = ''; ledApp(box); });
+}
+
+/* ---------- Kleines Handy am Rand → großes Handy ---------- */
+const Phone = (() => {
+  let open = false, was = null, camBefore = 0;
+  const wrap = $('phone'), mini = $('phone-mini');
+  function openPhone() {
+    if (open || (typeof state !== 'undefined' && state !== 'play' && state !== 'pause')) return; open = true;
+    const body = $('phone-body'); body.innerHTML = ''; ledApp(body);
+    if (state === 'play') { was = 'play'; state = 'pause'; Sound.suspend(); } else was = 'pause-screen';
+    camBefore = camMode; camMode = 1; onCamChange(); const W = innerWidth, H = innerHeight; camera.setViewOffset(W, H, W * 0.2, 0, W, H); camera.updateProjectionMatrix();
+    wrap.hidden = false; requestAnimationFrame(() => wrap.classList.add('open'));
+  }
+  function closePhone() {
+    if (!open) return; open = false; wrap.classList.remove('open'); setTimeout(() => { if (!open) wrap.hidden = true; }, 220);
+    camMode = camBefore; onCamChange(); camera.clearViewOffset(); camera.updateProjectionMatrix();
+    if (was === 'play' && state === 'pause') { state = 'play'; Sound.resume(); last = performance.now(); acc = 0; }
+  }
+  function tickMini() {
+    const s = ledChannels(performance.now() / 1000, settings.led), c = s.c[0], k = clamp(s.k[0], 0, 1);
+    const col = 'rgb(' + ((c.r * 255) | 0) + ',' + ((c.g * 255) | 0) + ',' + ((c.b * 255) | 0) + ')';
+    mini.style.setProperty('--pc', col); mini.style.setProperty('--pk', String(0.25 + 0.75 * k));
+  }
+  mini.addEventListener('click', openPhone); $('phone-x').addEventListener('click', closePhone); $('phone-home').addEventListener('click', closePhone);
+  wrap.addEventListener('click', e => { if (e.target === wrap) closePhone(); });
+  addEventListener('keydown', e => { if (e.code === 'KeyL' && !e.repeat && typeof state !== 'undefined' && (state === 'play' || open)) { open ? closePhone() : openPhone(); } });
+  setInterval(() => { if (typeof state !== 'undefined' && (state === 'play' || state === 'pause') && !$('hud').hidden) { mini.hidden = false; tickMini(); const d = new Date(); $('phone-time').textContent = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); } else if (!open) mini.hidden = true; }, 120);
+  return { open: openPhone, close: closePhone, get isOpen() { return open; } };
 })();
 
 </script>

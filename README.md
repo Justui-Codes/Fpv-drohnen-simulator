@@ -33,3 +33,8 @@ vier Farben. Gewicht, Schub/Gewicht, Strom und Schwebezeit werden aus den Bautei
 - GoPro (`src/11-gopro.js`): erst montieren (+115 g), dann einrichten (Auflösung, FPS, Linse, Stabilisierung, Neigung, SD-Karte), dann REC.
   Eigene Kamera ohne OSD, mit Motorton; Akku und Speicher der GoPro werden verbraucht; Clips lassen sich ansehen und speichern/teilen.
 - LEDs: Modus (Dauer, Blinken, Pulsieren, Regenbogen, Polizei), Farbe, Helligkeit; werfen echtes Licht.
+
+## Handy-App für die LEDs
+Im Flug sitzt ein kleines Handy am linken Bildschirmrand (Taste L). Tippen öffnet die „DroneLight“-App mit 31 Lichtmodi
+(Blinken, Pulsieren, Regenbogen, Polizei, Feuer, Lauflicht, Navigationslichter, Verläufe …), 48 Farben, Farbton-Regler,
+Helligkeit und Tempo. Jeder Arm leuchtet einzeln; die LEDs werfen echtes Licht. Das Spiel pausiert, die Kamera zeigt den Copter.
