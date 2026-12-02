@@ -3914,7 +3914,7 @@ const Pad = (() => {
     if (!active) return null;
     let thr;
     const tm = cfg().thrMode === 'auto' ? (isGamepadType(g.id) ? 'rate' : 'direct') : cfg().thrMode;
-    if (tm === 'rate' && hold) { st.thr = clamp(st.thr + a.thr * 1.1 * dt, -1, 1); thr = st.thr; } else { thr = a.thr; if (hold) st.thr = thr; }
+    if (tm === 'rate' && hold) { /* hoch: moderat, runter: schnell, ganz unten = sofort Gas aus */ st.thr = a.thr < -0.92 ? -1 : clamp(st.thr + a.thr * (a.thr < 0 ? 5 : 1.4) * dt, -1, 1); thr = st.thr; } else { thr = a.thr; if (hold) st.thr = thr; }
     return { roll: a.roll, pitch: a.pitch, yaw: a.yaw, thr };
   }
   function deactivate() { if (cfg().mode !== 'on') active = false; }
