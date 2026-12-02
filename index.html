@@ -712,7 +712,7 @@ class Drone {
     this.u = new Float32Array(4); this.thrust = new Float32Array(4);
     this.iRate = new V3(); this.iAlt = 0; this.heading = new V3(0, 0, -1);
     this.soc = 1; this.volt = 16.6; this.amps = 0; this.vfac = 1; this.mah = 0;
-    this.crashed = false; this.agl = 0; this.speed = 0; this.impact = 0; this.contact = false; this.grounded = false;
+    this.crashMul = 1; this.crashed = false; this.agl = 0; this.speed = 0; this.impact = 0; this.contact = false; this.grounded = false;
     this.thrFrac = 0; this.sat = false; this.near = []; this.onCrash = null; this.lastImpact = 0;
     this.setProfile(PROFILES.nazgul);
   }
@@ -883,7 +883,7 @@ class Drone {
     if (wl2 > 1e-9) { _dq.setFromAxisAngle(T.axis.copy(w).multiplyScalar(1 / wl2), wl2 * dt); q.multiply(_dq).normalize(); }
     vel.addScaledVector(acc, dt); pos.addScaledVector(vel, dt);
     qi.copy(q).invert();
-    this.speed = vel.length();
+    this.speed = vel.length(); this.crashMul = inp.crashMul || 1;
     this.collide(world);
   }
 
@@ -908,7 +908,8 @@ class Drone {
       }
     }
     this.contact = any; this.grounded = ground; this.impact = maxImp; if (maxImp > 0.3) this.lastImpact = maxImp;
-    if (!this.crashed && maxImp > P.crashV) { this.crashed = true; if (this.onCrash) this.onCrash(maxImp); }
+    this.survived = maxImp > P.crashV && maxImp <= P.crashV * this.crashMul ? maxImp : 0;
+    if (!this.crashed && maxImp > P.crashV * this.crashMul) { this.crashed = true; if (this.onCrash) this.onCrash(maxImp); }
   }
   kEff(rc, dir) {
     const t = _t.t1.copy(rc).cross(dir).applyQuaternion(this.qi).multiply(this.invI).applyQuaternion(this.q).cross(rc);
@@ -2193,7 +2194,7 @@ function applyEnvironment(map) {
 'use strict';
 /* ===== Spiel-Logik ===== */
 const settings = Object.assign({
-  ver: 2, propfx: true, fixed: true, drone: 'nazgul', fmode: 'acro', fov: 108, tilt: 30, analog: true, ah: true, autoarm: false, angle: 55, rpC: 200, rpM: 800, rpE: 0.3, yC: 180, yM: 600, yE: 0.2, quality: 1, sound: true, battery: true, wind: 1, layout: 2, gm: 'free'
+  ver: 2, tough: 3.5, propfx: true, fixed: true, drone: 'nazgul', fmode: 'acro', fov: 108, tilt: 30, analog: true, ah: true, autoarm: false, angle: 55, rpC: 200, rpM: 800, rpE: 0.3, yC: 180, yM: 600, yE: 0.2, quality: 1, sound: true, battery: true, wind: 1, layout: 2, gm: 'free'
 }, (() => { try { return JSON.parse(localStorage.getItem('fpv.settings') || '{}'); } catch (e) { return {}; } })());
 settings.led = Object.assign({ mode: 'solid', color: '#ff2020', color2: '#2a5bff', bright: 1, speed: 1, style: 'both' }, settings.led);
 settings.gp = Object.assign({ mounted: false, setup: false, res: 720, fps: 30, fov: 'wide', stab: 'smooth', tilt: 15, sd: 64, used: 0, batt: 100 }, settings.gp);
@@ -2402,13 +2403,14 @@ function updateWind() {
 }
 function stepSim(dt) {
   const i0 = Input.read(dt);
-  const inp = { roll: i0.roll, pitch: i0.pitch, yaw: i0.yaw, thr: i0.thr, mode: settings.fmode, battery: settings.battery, disarm: !armed || Online.locked, angleMax: settings.angle,
+  const inp = { roll: i0.roll, pitch: i0.pitch, yaw: i0.yaw, thr: i0.thr, mode: settings.fmode, battery: settings.battery, disarm: !armed || Online.locked, angleMax: settings.angle, crashMul: settings.tough,
     rt: { rpC: settings.rpC, rpM: settings.rpM, rpE: settings.rpE, yC: settings.yC, yM: settings.yM, yE: settings.yE } };
   lastInp = inp; updateWind(); Online.tick(dt);
   acc += dt; let n = 0;
   while (acc >= SIM_H && n < 40) {
     prevPos.copy(drone.pos); drone.step(SIM_H, inp, world, wind); simTime += SIM_H; acc -= SIM_H; n++;
     if (race.on && !drone.crashed) checkGate(prevPos, drone.pos);
+    if (drone.survived && thudCd <= 0 && !drone.crashed) { UI.toast('Aufprall überstanden: ' + Math.round(drone.survived * 3.6) + ' km/h!', 'warn'); shake = 0.07; UI.vibrate(40); thudCd = 0.6; }
     if (drone.impact > 1.3 && thudCd <= 0 && !drone.crashed) { Sound.thud(drone.impact); thudCd = 0.18; shake = Math.max(shake, Math.min(0.05, drone.impact * 0.006)); }
   }
   if (n >= 40) acc = 0;
@@ -2858,6 +2860,8 @@ const UI = (() => {
     f = field('Grafik', r2); seg(f, [[0, 'Niedrig'], [1, 'Mittel'], [2, 'Hoch']], settings.quality, v => { settings.quality = +v; saveSettings(); applyQuality(); });
     const q = document.createElement('small'); q.textContent = 'Bei niedriger Bildrate passt sich die Auflösung automatisch an.'; f.appendChild(q);
     f = field('Wind', r2); seg(f, [[0, 'Aus'], [1, 'Leicht'], [2, 'Stark']], settings.wind, v => { settings.wind = +v; saveSettings(); });
+    f = field('Crash-Härte (Aufprallfestigkeit)', r2); seg(f, [[1, 'Normal'], [2, 'Robust'], [3.5, 'Panzer'], [999, 'Unzerstörbar']], settings.tough, v => { settings.tough = +v; saveSettings(); });
+    const th = document.createElement('small'); th.textContent = 'Wie hart du aufprallen darfst, bevor der Copter abstürzt. Normal: etwa 20 km/h, Robust: etwa 40 km/h, Panzer: etwa 70 km/h, Unzerstörbar: nie. Der Copter prallt trotzdem physikalisch ab.'; f.appendChild(th);
     f = field('Akku-Simulation', r2); seg(f, [[1, 'An'], [0, 'Aus']], settings.battery ? 1 : 0, v => { settings.battery = +v === 1; saveSettings(); });
     const bs = document.createElement('small'); bs.textContent = 'Mit Spannungseinbruch: Bei leerem Akku verlierst du Schub.'; f.appendChild(bs);
     f = field('Ton', r2); seg(f, [[1, 'An'], [0, 'Aus']], settings.sound ? 1 : 0, v => { settings.sound = +v === 1; saveSettings(); Sound.setOn(settings.sound); });
