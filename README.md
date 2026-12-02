@@ -1,0 +1,24 @@
+# FPV Drohnen-Simulator
+
+Web-App (reines HTML/JS + three.js r128), gemacht für iPad mit Touch-Steuerung.
+
+- `index.html` – fertige Einzeldatei (three.js von cdnjs). Auf jeden statischen Webspace legen, in Safari öffnen,
+  „Zum Home-Bildschirm" für Vollbild.
+- `src/` – Quellcode (Physik, Karten, Eingabe, UI). `python3 build.py` baut `index.html` neu.
+- `vendor/three.min.js` – nur für lokale Tests (`index.local.html`).
+
+## Steuerung
+Touch: links Gas + Gieren, rechts Nicken + Rollen (Mode 1/2 umschaltbar). Tastatur: W/S Gas, A/D Gieren, Pfeile Nicken/Rollen,
+R Reset, C Kamera, M Flugmodus, P Pause. Gamepad wird erkannt.
+
+## Physik
+Starrkörper mit 4 Motoren (Verzögerung, Schub ∝ ω²), Akku mit Spannungseinbruch, quadratischer Luftwiderstand je Achse,
+Wind, Rate-PID im Betaflight-Stil (Acro), Angle- und Stabil-Modus, Kollisionen mit Drehimpuls und Reibung.
+Profil „Nazgul XL5 ECO V1.1 6S": 245 mm Radstand, 2207 1800KV, ca. 652 g, Kamera-Uptilt 30° (einstellbar).
+
+## Online mit Freunden
+Peer-to-Peer über WebRTC (PeerJS, `src/10-online.js`). Einer erstellt einen Raum (4-stelliger Code), Freunde treten bei.
+Der Host wählt Karte, Modus (Rennen/Freiflug) und Runden; alle starten gemeinsam mit Countdown. Geister-Drohnen mit Namen,
+Rangliste im Rennen. Es wird nur der öffentliche PeerJS-Vermittlungsserver für den Verbindungsaufbau genutzt.
+Funktioniert nur auf einer echten Webseite (z. B. GitHub Pages), nicht im Claude-Artifact (Netzwerk gesperrt).
+Manche Mobilfunk-/Firmennetze blockieren P2P (kein TURN-Server eingerichtet).

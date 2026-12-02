@@ -137,6 +137,20 @@ input[type=range]:focus-visible, button:focus-visible { outline: 2px solid var(-
 @media (max-height: 560px) { .brand h1 { font-size: 22px; } .brand p { display: none; } .ibtn { min-height: 46px; } .hud-b { gap: 14px; } }
 @media (prefers-reduced-motion: reduce) { .spin { animation-duration: 2s; } .toast { transition: none; } }
 
+/* ---------- Online ---------- */
+.txt { width: 100%; min-height: 46px; padding: 10px 14px; border-radius: 12px; border: 1px solid var(--line); background: rgba(255, 255, 255, .06); color: var(--ink); font: 600 17px var(--font); -webkit-user-select: text; user-select: text; }
+.txt:focus-visible { outline: 2px solid var(--go); outline-offset: 2px; }
+.code-in { font: 800 26px var(--mono); letter-spacing: .3em; text-align: center; text-transform: uppercase; }
+.code { font: 800 54px var(--mono); letter-spacing: .22em; color: var(--accent); text-align: center; padding: 4px 0; }
+.plist { display: flex; flex-direction: column; gap: 6px; } .prow { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: 10px; background: rgba(255, 255, 255, .05); } .prow span { margin-left: auto; color: var(--muted); font-size: 13px; }
+.dot { width: 12px; height: 12px; border-radius: 50%; flex: none; display: inline-block; }
+select.txt { appearance: none; -webkit-appearance: none; }
+.lb { position: absolute; left: calc(16px + var(--safe-l)); top: calc(150px + var(--safe-t)); display: flex; flex-direction: column; gap: 3px; font: 700 13px var(--mono); color: #fff; text-shadow: 0 0 3px #000, 1px 1px 2px #000; min-width: 150px; }
+.lrow { display: flex; align-items: center; gap: 7px; padding: 3px 8px; border-radius: 8px; background: rgba(8, 12, 18, .5); } .lrow.me { background: rgba(255, 138, 31, .28); } .lrow span { margin-left: auto; padding-left: 10px; font-variant-numeric: tabular-nums; opacity: .9; }
+#tags { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.tag { position: absolute; left: 0; top: 0; display: none; padding: 3px 9px; border-radius: 9px; border: 2px solid #fff; background: rgba(8, 12, 18, .72); font: 700 13px var(--mono); color: #fff; white-space: nowrap; text-align: center; will-change: transform; }
+.tag span { display: block; font-size: 11px; opacity: .75; font-weight: 600; }
+
 /* ---------- Betaflight-artiges OSD ---------- */
 .osd { position: absolute; display: flex; flex-direction: column; gap: 2px; font: 700 17px/1.15 var(--mono); letter-spacing: .02em; color: #fff; text-shadow: 0 0 3px #000, 1px 1px 2px #000, -1px -1px 2px #000; text-transform: uppercase; }
 .osd b { font-weight: 800; font-variant-numeric: tabular-nums; } .osd i { font-style: normal; font-size: 11px; font-weight: 600; opacity: .85; margin-left: 4px; }
@@ -203,6 +217,7 @@ input[type=range]:focus-visible, button:focus-visible { outline: 2px solid var(-
     <div id="ah-wrap"><canvas id="ah" width="440" height="260"></canvas></div>
     <canvas id="sk" width="330" height="106"></canvas>
     <div class="osd-bc"><b id="o-arm" class="off">DISARMED</b><span id="o-name">NAZGUL XL5 ECO</span></div>
+    <div id="lb" class="lb" hidden></div>
     <div id="warn" class="warn" hidden></div>
     <div id="toast" class="toast"></div>
     <div id="tips" class="tips" hidden></div>
@@ -225,6 +240,7 @@ input[type=range]:focus-visible, button:focus-visible { outline: 2px solid var(-
       </div>
       <div class="menu-actions">
         <div class="seg" id="seg-gm" role="group" aria-label="Spielmodus"><button type="button" data-v="free">Freiflug</button><button type="button" data-v="race">Rennen</button></div>
+        <button class="btn" id="m-online" type="button">Online mit Freunden</button>
         <button class="btn" id="m-settings" type="button">Drohne &amp; Einstellungen</button>
         <button class="btn" id="m-fs" type="button" aria-label="Vollbild">Vollbild</button>
       </div>
@@ -237,6 +253,33 @@ input[type=range]:focus-visible, button:focus-visible { outline: 2px solid var(-
   <section id="settings" class="screen" hidden>
     <header class="menu-head"><h2>Drohne &amp; Einstellungen</h2><button class="btn primary" id="s-close" type="button">Fertig</button></header>
     <div class="scroll set-body" id="set-body"></div>
+  </section>
+
+  <section id="online" class="screen" hidden>
+    <header class="menu-head"><h2>Online mit Freunden</h2><button class="btn" id="on-back" type="button">Zurück</button></header>
+    <div class="scroll set-body">
+      <div id="on-start" class="rows">
+        <div class="field"><label for="on-name"><span>Dein Name</span></label><input id="on-name" class="txt" type="text" maxlength="12" autocomplete="off" autocapitalize="words" spellcheck="false"><small>Max. 12 Zeichen. Andere sehen ihn über deiner Drohne.</small></div>
+        <div class="field"><div class="lbl"><span>Raum erstellen</span></div><small>Du bekommst einen 4-stelligen Code für deine Freunde und wählst Karte und Runden.</small><button class="btn primary big" id="on-create" type="button">Raum erstellen</button></div>
+        <div class="field"><label for="on-code-in"><span>Raum beitreten</span></label><input id="on-code-in" class="txt code-in" type="text" maxlength="4" placeholder="CODE" autocomplete="off" autocapitalize="characters" spellcheck="false"><button class="btn big" id="on-join" type="button">Beitreten</button></div>
+      </div>
+      <div id="on-lobby" hidden>
+        <div class="rows">
+          <div class="field"><div class="lbl"><span>Raumcode</span></div><div class="code" id="on-code">----</div><button class="btn" id="on-share" type="button">Code oder Link teilen</button><small>Freunde geben den Code unter „Raum beitreten“ ein oder öffnen den Link.</small></div>
+          <div class="field"><div class="lbl"><span>Piloten</span></div><div id="on-players" class="plist"></div></div>
+        </div>
+        <div class="rows" id="on-host-ctl" style="margin-top:14px">
+          <div class="field"><label for="on-map"><span>Karte</span></label><select id="on-map" class="txt"></select></div>
+          <div class="field"><label for="on-mode"><span>Modus</span></label><select id="on-mode" class="txt"><option value="race">Rennen (Gates, Rangliste)</option><option value="free">Freiflug zusammen</option></select></div>
+          <div class="field"><label for="on-laps"><span>Runden</span></label><select id="on-laps" class="txt"><option value="1">1</option><option value="3">3</option><option value="5">5</option></select></div>
+          <div class="field"><button class="btn primary big" id="on-go" type="button">Rennen starten</button></div>
+        </div>
+        <p id="on-wait" class="menu-foot" hidden></p>
+        <p style="margin-top:14px"><button class="btn" id="on-leave" type="button">Raum verlassen</button></p>
+      </div>
+      <p id="on-status" class="menu-foot"></p>
+      <p class="menu-foot">Die Verbindung läuft direkt zwischen den Geräten (WebRTC). Über den öffentlichen PeerJS-Server werden nur Raumcodes und Verbindungsdaten vermittelt. Es gibt keinen Voice-Chat und keine Kollision zwischen Drohnen.</p>
+    </div>
   </section>
 
   <section id="pause" class="screen center" hidden>
@@ -255,6 +298,7 @@ input[type=range]:focus-visible, button:focus-visible { outline: 2px solid var(-
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script>
 'use strict';
 /* ===== Hilfsfunktionen ===== */
@@ -1657,7 +1701,7 @@ let camMode = 0, simTime = 0, flightT = 0, acc = 0, shake = 0, crashT = 0, crash
 const SIM_H = 1 / 480;
 const wind = new V3(), prevPos = new V3(), tmpV = new V3(), tmpV2 = new V3(), AX = new V3(1, 0, 0), AY = new V3(0, 1, 0);
 const camTilt = new Q4(), chasePos = new V3(), chaseHead = new V3(0, 0, -1), obsPos = new V3();
-let lastInp = null, armed = false, crashSpeed = 0, obsInit = false, windDir = 0.7, basePR = 1, dynScale = 1, lastFov = -1;
+let modeOverride = null, lastInp = null, armed = false, crashSpeed = 0, obsInit = false, windDir = 0.7, basePR = 1, dynScale = 1, lastFov = -1;
 const race = { on: false, next: 0, started: false, lapStart: 0, lap: 0, best: null, last: null, lastGate: -1 };
 
 /* ---------- Grafik / Größe ---------- */
@@ -1693,7 +1737,8 @@ function applyDrone() {
 function unloadMap() {
   if (!map) return; scene.remove(map.group); disposeObject(map.group); map = null; world = null; gates = [];
 }
-function startMap(id) {
+function startMap(id, opts) {
+  opts = opts || {}; modeOverride = opts.race === undefined ? null : (opts.race ? 'race' : 'free'); const wantOnline = !!opts.online;
   Sound.init(); Sound.setOn(settings.sound);
   UI.show(null); $('loading').hidden = false; $('hud').hidden = true; state = 'loading';
   setTimeout(() => {
@@ -1707,7 +1752,7 @@ function startMap(id) {
       windDir = (map.id.length * 1.7) % 6.28;
       resetRace(); respawn(true); obsInit = false; camMode = camMode || 0; onCamChange();
       state = 'play'; $('hud').hidden = false; Input.configure({ layout: settings.layout, hold: settings.fmode !== 'stabil', fixed: settings.fixed });
-      UI.hudStatic(); UI.showTips();
+      UI.hudStatic(); if (wantOnline) Online.afterLoad(); else UI.showTips();
       console.log('Karte', id, 'gebaut in', (performance.now() - t0).toFixed(0), 'ms;', world.items.length, 'Kollisionskörper');
     } catch (err) {
       console.error(err); state = 'menu'; UI.show('menu'); UI.error(String(err && err.stack || err));
@@ -1716,12 +1761,13 @@ function startMap(id) {
   }, 60);
 }
 function toMenu() {
+  Online.leave(true); modeOverride = null;
   state = 'menu'; $('hud').hidden = true; $('crash').hidden = true; Sound.update(drone, 0, false); UI.show('menu'); UI.refreshBest();
 }
 
 /* ---------- Rennen ---------- */
 function resetRace() {
-  race.on = settings.gm === 'race' && gates.length > 0; race.next = 0; race.started = false; race.lap = 0; race.lastGate = -1;
+  race.on = (modeOverride || settings.gm) === 'race' && gates.length > 0; race.next = 0; race.started = false; race.lap = 0; race.lastGate = -1;
   race.best = loadBest(map.id); race.last = null;
   gates.forEach(g => g.setState('idle'));
   if (race.on) gates[0].setState('next');
@@ -1730,7 +1776,7 @@ function passGate() {
   const N = gates.length, g = gates[race.next];
   Sound.beep(880, 0.12, 0.22);
   if (race.next === 0) {
-    if (!race.started) { race.started = true; race.lapStart = simTime; UI.toast('Los! Runde 1'); }
+    if (!race.started) { race.started = true; race.t0 = simTime; race.lapStart = simTime; UI.toast('Los! Runde 1'); }
     else {
       const lt = simTime - race.lapStart; race.lap++; race.last = lt;
       const best = race.best == null || lt < race.best;
@@ -1739,9 +1785,11 @@ function passGate() {
       race.lapStart = simTime; Sound.beep(1320, 0.28, 0.25);
     }
   }
+  if (race.next === 0 && race.lap > 0) Online.onLap();
   race.lastGate = race.next;
   if (race.next === N - 1) gates.forEach(x => x.setState('idle')); else g.setState('done');
   race.next = (race.next + 1) % N; gates[race.next].setState('next');
+  Online.onProgress();
 }
 function checkGate(a, b) {
   const g = gates[race.next];
@@ -1762,6 +1810,7 @@ function respawn(initial) {
   drone.reset(pos, yaw, air);
   Input.setThr(air && settings.fmode !== 'stabil' ? 0 : (settings.fmode === 'stabil' ? 0 : -1));
   if (air) drone.vel.set(0, 0, 0);
+  if (!air && Online.active) { const off = (Online.myIdx - 3) * 1.4; pos.x += Math.cos(yaw) * off; pos.z += -Math.sin(yaw) * off; pos.y = world.groundHeight(pos.x, pos.z) + 0.09; drone.pos.copy(pos); }
   armed = air || settings.autoarm; UI.armLabel();
   acc = 0; crashT = 0; crashShown = false; oobT = 0; flightT = 0; shake = 0; lowBatWarned = 0;
   $('crash').hidden = true; $('noise').hidden = true; UI.warn('');
@@ -1825,9 +1874,9 @@ function updateWind() {
 }
 function stepSim(dt) {
   const i0 = Input.read(dt);
-  const inp = { roll: i0.roll, pitch: i0.pitch, yaw: i0.yaw, thr: i0.thr, mode: settings.fmode, battery: settings.battery, disarm: !armed, angleMax: settings.angle,
+  const inp = { roll: i0.roll, pitch: i0.pitch, yaw: i0.yaw, thr: i0.thr, mode: settings.fmode, battery: settings.battery, disarm: !armed || Online.locked, angleMax: settings.angle,
     rt: { rpC: settings.rpC, rpM: settings.rpM, rpE: settings.rpE, yC: settings.yC, yM: settings.yM, yE: settings.yE } };
-  lastInp = inp; updateWind();
+  lastInp = inp; updateWind(); Online.tick(dt);
   acc += dt; let n = 0;
   while (acc >= SIM_H && n < 40) {
     prevPos.copy(drone.pos); drone.step(SIM_H, inp, world, wind); simTime += SIM_H; acc -= SIM_H; n++;
@@ -1882,6 +1931,7 @@ function renderFrame(dt) {
     const pr = model.userData.props;
     for (let i = 0; i < 4; i++) { const u = d.u[i]; pr[i].pg.rotation.y += pr[i].dir * (u * 90 + 4) * dt; pr[i].disc.material.opacity = 0.06 + 0.3 * u; }
   }
+  Online.render(dt);
   updateCamera(dt);
   sky.position.copy(camera.position);
   if (sun.visible) {
@@ -2030,7 +2080,7 @@ function drawThumb(c, kind) {
 
 const UI = (() => {
   let returnTo = 'menu', toastT = 0, tipsT = 0, tipsShown = 0, vibrateOk = !!navigator.vibrate;
-  const show = name => { for (const id of ['menu', 'settings', 'pause']) $(id).hidden = id !== name; };
+  const show = name => { for (const id of ['menu', 'settings', 'pause', 'online']) $(id).hidden = id !== name; };
   function toast(msg, cls) {
     const t = $('toast'); t.textContent = msg; t.className = 'toast show ' + (cls || '');
     clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 2200);
@@ -2064,6 +2114,7 @@ const UI = (() => {
     $('o-lq').textContent = lq; $('o-lqrow').classList.toggle('low', lq < 60); $('o-lqrow').classList.toggle('crit', lq < 30);
     grainCv.style.opacity = String(0.09 + (1 - lq / 100) * 0.6);
     $('o-name').textContent = P.name.toUpperCase() + ' · ' + modeName[settings.fmode];
+    Online.hudUpdate();
     if (race.on) {
       const N = gates.length;
       $('r-gate').textContent = (race.started ? (race.next === 0 ? N : race.next) : 0) + '/' + N;
@@ -2217,6 +2268,259 @@ try {
   requestAnimationFrame(frame);
 } catch (e) { console.error(e); UI.error(String(e && e.stack || e)); }
 window.__sim = { get state() { return state; }, drone, settings, Input, MAPS, startMap, respawn, get map() { return map; }, get world() { return world; }, get race() { return race; }, camera, scene, renderer, stepSim, SIM_H, renderFrame, pause: UI.pause, resume: UI.resume, get simTime() { return simTime; }, passGate, setCam: v => { camMode = v; onCamChange(); } };
+
+'use strict';
+/* ===== Online-Modus mit Freunden =====
+   WebRTC über PeerJS (Peer-to-Peer). Sternförmig: Der Host (Raumersteller) leitet Nachrichten an alle weiter.
+   Jeder simuliert seine eigene Drohne lokal und sendet ~15x pro Sekunde Position/Lage. Andere erscheinen als
+   Geister-Drohnen (ohne Kollision). Karte, Modus und Rundenzahl bestimmt der Host. Rennfortschritt wird geteilt. */
+const Online = (() => {
+  const PAL = ['#ff8a1f', '#35ffa8', '#4da3ff', '#ff4d8d', '#ffd23f', '#b57bff', '#ff6b3d', '#7be0ff'];
+  const CH = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789', PREFIX = 'fpvsim-', MAXP = 8;
+  const qs = new URLSearchParams(location.search);
+  let peer = null, hostConn = null, isHost = false, active = false, inGame = false, myIdx = 0, code = '';
+  let players = [], cfg = { map: 'meadow', mode: 'race', laps: 3 }, sendT = 0, cd = 0, cdShown = -1, locked = false, finished = false, joinTimer = 0;
+  const conns = new Map(), remotes = new Map(), prog = new Map();
+  const tagBox = document.createElement('div'); tagBox.id = 'tags';
+
+  const sanitize = s => String(s || '').replace(/[^\p{L}\p{N} _.\-]/gu, '').trim().slice(0, 12) || 'Pilot';
+  const myName = () => sanitize(settings.name);
+  const status = (msg, bad) => { const e = $('on-status'); e.textContent = msg || ''; e.style.color = bad ? 'var(--bad)' : 'var(--muted)'; };
+  const hex = i => parseInt(PAL[i % PAL.length].slice(1), 16);
+
+  function makePeer(id) {
+    if (typeof Peer === 'undefined') { status('Die Online-Bibliothek konnte nicht geladen werden. Im Claude-Artifact ist das Netzwerk gesperrt; öffne die Seite auf GitHub Pages.', true); return null; }
+    const o = { debug: 0 };
+    if (qs.get('ph')) { o.host = qs.get('ph'); o.port = +qs.get('pp') || 9000; o.path = '/peerjs'; o.secure = false; }
+    try { return id ? new Peer(id, o) : new Peer(o); } catch (e) { status('Verbindung nicht möglich: ' + e.message, true); return null; }
+  }
+  function netError(err) {
+    const t = err && err.type;
+    if (t === 'peer-unavailable') status('Raum nicht gefunden. Code prüfen. Der Host muss den Raum offen haben.', true);
+    else if (t === 'network' || t === 'socket-error' || t === 'socket-closed' || t === 'server-error') status('Keine Verbindung zum Vermittlungsserver. Prüfe das Internet. Im Claude-Artifact ist das Netzwerk gesperrt, nutze die GitHub-Pages-Seite.', true);
+    else status('Verbindungsfehler' + (t ? ' (' + t + ')' : '') + '. Manche Mobilfunk- oder Firmennetze blockieren Peer-to-Peer. Probiere dasselbe WLAN.', true);
+  }
+
+  /* ---------- Senden ---------- */
+  function sendTo(c, m) { try { if (c && c.open) c.send(m); } catch (e) { } }
+  function emit(m, except) { /* Host: an alle; Client: an den Host (der verteilt) */
+    if (isHost) conns.forEach(c => { if (c !== except) sendTo(c, m); }); else sendTo(hostConn, m);
+  }
+  const plist = () => players.map(p => ({ i: p.i, name: p.name, drone: p.drone }));
+  function broadcastPlayers() { emit({ t: 'players', players: plist() }); renderLobby(); }
+
+  /* ---------- Raum erstellen / beitreten ---------- */
+  function createRoom(tries) {
+    leave(true); status('Raum wird erstellt …');
+    code = ''; for (let i = 0; i < 4; i++) code += CH[(Math.random() * CH.length) | 0];
+    peer = makePeer(PREFIX + code); if (!peer) return;
+    peer.on('open', () => {
+      isHost = true; active = true; myIdx = 0; players = [{ i: 0, name: myName(), drone: settings.drone }];
+      peer.on('connection', c => onHostConn(c)); showLobby(); status('');
+    });
+    peer.on('error', e => { if (e.type === 'unavailable-id' && (tries || 0) < 5) { createRoom((tries || 0) + 1); } else netError(e); });
+  }
+  function onHostConn(c) {
+    c.on('data', m => onHostData(c, m));
+    c.on('close', () => dropConn(c)); c.on('error', () => dropConn(c));
+  }
+  function dropConn(c) {
+    if (c.pi == null) return; const i = c.pi; conns.delete(i);
+    players = players.filter(p => p.i !== i); removeRemote(i); prog.delete(i);
+    emit({ t: 'bye', i }); broadcastPlayers();
+  }
+  function joinRoom(c0) {
+    const cd0 = String(c0 || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+    if (cd0.length !== 4) { status('Bitte den 4-stelligen Code eingeben.', true); return; }
+    leave(true); status('Verbinde …'); code = cd0;
+    peer = makePeer(); if (!peer) return;
+    peer.on('error', netError);
+    peer.on('open', () => {
+      hostConn = peer.connect(PREFIX + code, { reliable: true });
+      clearTimeout(joinTimer); joinTimer = setTimeout(() => { if (!active) { status('Zeitüberschreitung. Prüfe den Code und das Netzwerk. Manche Netze blockieren Peer-to-Peer.', true); } }, 14000);
+      hostConn.on('open', () => sendTo(hostConn, { t: 'hello', name: myName(), drone: settings.drone }));
+      hostConn.on('data', onClientData);
+      hostConn.on('close', () => { if (active) { status('Der Host hat den Raum verlassen.', true); toLobbyScreen(); leave(true); } });
+      hostConn.on('error', netError);
+    });
+  }
+
+  /* ---------- Nachrichten ---------- */
+  function onHostData(c, m) {
+    if (!m || typeof m !== 'object') return;
+    if (m.t === 'hello') {
+      if (players.length >= MAXP) { sendTo(c, { t: 'full' }); setTimeout(() => c.close(), 200); return; }
+      let i = 0; while (players.some(p => p.i === i)) i++;
+      c.pi = i; conns.set(i, c); players.push({ i, name: sanitize(m.name), drone: PROFILES[m.drone] ? m.drone : 'nazgul' });
+      sendTo(c, { t: 'welcome', you: i, cfg, players: plist(), inGame }); broadcastPlayers();
+      if (inGame) sendTo(c, { t: 'start', cfg, late: true });
+      return;
+    }
+    if (c.pi == null) return;
+    m.i = c.pi; emit(m, c); handle(m);        /* weiterleiten und selbst verarbeiten */
+  }
+  function onClientData(m) {
+    if (!m || typeof m !== 'object') return;
+    switch (m.t) {
+      case 'welcome': clearTimeout(joinTimer); active = true; isHost = false; myIdx = m.you; players = m.players; cfg = m.cfg; showLobby(); status(''); break;
+      case 'full': status('Der Raum ist voll (max. 8 Piloten).', true); leave(true); break;
+      case 'players': players = m.players; renderLobby(); pruneRemotes(); break;
+      case 'cfg': cfg = m.cfg; renderLobby(); break;
+      case 'start': cfg = m.cfg; startRace(); break;
+      default: handle(m);
+    }
+  }
+  function handle(m) {
+    if (m.i === myIdx) return;
+    if (m.t === 's') { const r = getRemote(m.i); if (!r) return; r.tp.set(m.p[0], m.p[1], m.p[2]); r.tq.set(m.q[0], m.q[1], m.q[2], m.q[3]); r.u = m.u; r.armed = m.a; r.crashed = m.c; r.seen = performance.now(); if (!r.init) { r.pos.copy(r.tp); r.quat.copy(r.tq); r.init = true; } }
+    else if (m.t === 'prog') { prog.set(m.i, { lap: m.lap, g: m.g, best: m.best, fin: m.fin, ts: Date.now() }); }
+    else if (m.t === 'bye') { removeRemote(m.i); prog.delete(m.i); }
+  }
+
+  /* ---------- Lobby-Oberfläche ---------- */
+  function toLobbyScreen() { inGame = false; if (typeof state !== 'undefined' && state === 'play') toMenu(); UI.show('online'); }
+  function showLobby() {
+    $('on-start').hidden = true; $('on-lobby').hidden = false; $('on-code').textContent = code; renderLobby();
+    UI.show('online');
+  }
+  function renderLobby() {
+    if ($('on-lobby').hidden) return;
+    const box = $('on-players'); box.innerHTML = '';
+    players.forEach(p => {
+      const row = document.createElement('div'); row.className = 'prow';
+      const d = document.createElement('i'); d.className = 'dot'; d.style.background = PAL[p.i % PAL.length];
+      const n = document.createElement('b'); n.textContent = p.name + (p.i === myIdx ? ' (du)' : '') + (p.i === 0 ? ' · Host' : '');
+      const s = document.createElement('span'); s.textContent = (PROFILES[p.drone] || PROFILES.nazgul).name;
+      row.append(d, n, s); box.appendChild(row);
+    });
+    $('on-host-ctl').hidden = !isHost; $('on-wait').hidden = isHost;
+    $('on-wait').textContent = 'Warte, bis der Host das Rennen startet. Karte: ' + (MAPS.find(m => m.id === cfg.map) || MAPS[0]).name + ' · ' + cfg.laps + ' Runden';
+    if (isHost) {
+      const m = $('on-map'); if (!m.children.length) MAPS.forEach(mp => { const o = document.createElement('option'); o.value = mp.id; o.textContent = mp.name; m.appendChild(o); });
+      m.value = cfg.map; $('on-mode').value = cfg.mode; $('on-laps').value = String(cfg.laps);
+      $('on-go').disabled = players.length < 1; $('on-go').textContent = players.length > 1 ? 'Rennen starten (' + players.length + ' Piloten)' : 'Allein starten (warte auf Freunde)';
+    }
+  }
+  function hostCfgChanged() { cfg = { map: $('on-map').value, mode: $('on-mode').value, laps: +$('on-laps').value }; emit({ t: 'cfg', cfg }); }
+  function hostStart() { hostCfgChanged(); inGame = true; emit({ t: 'start', cfg }); startRace(); }
+  function startRace() {
+    inGame = true; finished = false; prog.clear();
+    startMap(cfg.map, { race: cfg.mode === 'race', online: true });
+  }
+
+  /* ---------- Fremde Drohnen ---------- */
+  function getRemote(i) {
+    let r = remotes.get(i); if (r) return r;
+    const p = players.find(x => x.i === i); if (!p || i === myIdx) return null;
+    const P = Object.assign({}, PROFILES[p.drone] || PROFILES.nazgul, { color: hex(i) });
+    const model = buildDroneModel(P); model.scale.setScalar(2.6); model.visible = false;
+    if (scene) scene.add(model);
+    const tag = document.createElement('div'); tag.className = 'tag'; tag.style.borderColor = PAL[i % PAL.length];
+    const nm = document.createElement('b'); nm.textContent = p.name; const ds = document.createElement('span'); tag.append(nm, ds); tagBox.appendChild(tag);
+    r = { i, model, tag, ds, pos: new V3(), tp: new V3(), quat: new Q4(), tq: new Q4(), u: 0.3, armed: 0, crashed: 0, seen: 0, init: false, name: p.name };
+    remotes.set(i, r); return r;
+  }
+  function removeRemote(i) { const r = remotes.get(i); if (!r) return; if (scene) scene.remove(r.model); r.tag.remove(); remotes.delete(i); }
+  function pruneRemotes() { remotes.forEach((r, i) => { if (!players.some(p => p.i === i)) removeRemote(i); else { const p = players.find(x => x.i === i); r.name = p.name; r.tag.firstChild.textContent = p.name; } }); }
+  function clearRemotes() { [...remotes.keys()].forEach(removeRemote); }
+
+  /* ---------- Spiel-Hooks ---------- */
+  function afterLoad() {
+    $('hud').appendChild(tagBox); pruneRemotes();
+    players.forEach(p => { if (p.i !== myIdx) getRemote(p.i); });
+    locked = true; cd = 3.99; cdShown = -1; sendT = 0; armed = false; UI.armLabel();
+    $('lb').hidden = false;
+    sendProg();
+  }
+  function tick(dt) {
+    if (!active) return;
+    if (locked) {
+      cd -= dt; const n = Math.ceil(cd);
+      if (cd <= 0) { locked = false; UI.toast('GO!', 'go'); Sound.beep(1320, 0.4, 0.3); armed = true; UI.armLabel(); }
+      else if (n !== cdShown) { cdShown = n; UI.toast(String(n), 'warn'); Sound.beep(660, 0.15, 0.25); }
+    }
+    sendT += dt;
+    if (sendT >= 1 / 15) {
+      sendT = 0; const d = drone, q = d.q, u = (d.u[0] + d.u[1] + d.u[2] + d.u[3]) / 4, r2 = v => Math.round(v * 100) / 100, r3 = v => Math.round(v * 1000) / 1000;
+      emit({ t: 's', i: myIdx, p: [r2(d.pos.x), r2(d.pos.y), r2(d.pos.z)], q: [r3(q.x), r3(q.y), r3(q.z), r3(q.w)], u: r2(u), a: armed ? 1 : 0, c: d.crashed ? 1 : 0 });
+    }
+  }
+  function render(dt) {
+    if (!active || !inGame) return;
+    const now = performance.now(), k = 1 - Math.exp(-dt * 14), w = window.innerWidth, h = window.innerHeight;
+    remotes.forEach(r => {
+      const fresh = now - r.seen < 4000 && r.init; r.model.visible = fresh; r.tag.style.display = 'none'; if (!fresh) return;
+      r.pos.lerp(r.tp, k); r.quat.slerp(r.tq, k); r.model.position.copy(r.pos); r.model.quaternion.copy(r.quat);
+      const pr = r.model.userData.props; for (let i = 0; i < 4; i++) { pr[i].pg.rotation.y += pr[i].dir * ((r.armed ? r.u : 0) * 90 + 3) * dt; pr[i].disc.material.opacity = 0.06 + 0.3 * (r.armed ? r.u : 0); }
+      const v = r.pos.clone().project(camera); if (v.z > 1 || Math.abs(v.x) > 1.05 || Math.abs(v.y) > 1.05) return;
+      const dist = r.pos.distanceTo(camera.position); r.tag.style.display = 'block'; r.ds.textContent = Math.round(dist) + ' m' + (r.crashed ? ' · abgestürzt' : '');
+      r.tag.style.transform = 'translate(' + ((v.x * 0.5 + 0.5) * w) + 'px,' + ((-v.y * 0.5 + 0.5) * h - 34) + 'px) translate(-50%,-100%)';
+    });
+  }
+  function sendProg() {
+    if (!active) return; const N = gates.length;
+    const m = { t: 'prog', i: myIdx, lap: race.lap, g: race.started ? (race.next === 0 ? N : race.next) : 0, best: race.last, fin: finished ? Math.round(finTime * 100) / 100 : null };
+    prog.set(myIdx, { lap: m.lap, g: m.g, best: m.best, fin: m.fin, ts: Date.now() }); emit(m);
+  }
+  let finTime = 0;
+  function onProgress() { if (!active || !inGame) return; sendProg(); }
+  function onLap() {
+    if (!active || !inGame || finished || cfg.mode !== 'race') return;
+    if (race.lap >= cfg.laps) { finished = true; finTime = simTime - race.t0; sendProg(); const rank = ranking().findIndex(r => r.i === myIdx) + 1; UI.toast('Ziel! Platz ' + rank + ' · ' + fmtTime(finTime), 'go'); Sound.beep(1568, 0.5, 0.3); }
+    else sendProg();
+  }
+  function ranking() {
+    const N = gates.length || 1;
+    return players.map(p => { const g = prog.get(p.i) || { lap: 0, g: 0, ts: 0 }; return { i: p.i, name: p.name, lap: g.lap, g: g.g, fin: g.fin, ts: g.ts, score: (g.fin != null ? 1e6 : 0) + g.lap * N + g.g }; })
+      .sort((a, b) => (b.fin != null) - (a.fin != null) || (a.fin != null && b.fin != null ? a.fin - b.fin : (b.score - a.score) || (a.ts - b.ts)));
+  }
+  function hudUpdate() {
+    if (!active || !inGame) { $('lb').hidden = true; return; }
+    $('lb').hidden = false; const box = $('lb'); box.innerHTML = '';
+    ranking().forEach((r, n) => {
+      const row = document.createElement('div'); row.className = 'lrow' + (r.i === myIdx ? ' me' : '');
+      const dot = document.createElement('i'); dot.className = 'dot'; dot.style.background = PAL[r.i % PAL.length];
+      const nm = document.createElement('b'); nm.textContent = (n + 1) + '. ' + r.name;
+      const st = document.createElement('span');
+      st.textContent = cfg.mode !== 'race' ? '' : (r.fin != null ? fmtTime(r.fin) : 'R' + Math.min(r.lap + 1, cfg.laps) + ' G' + r.g);
+      row.append(dot, nm, st); box.appendChild(row);
+    });
+  }
+  function leave(quiet) {
+    clearTimeout(joinTimer);
+    try { conns.forEach(c => c.close()); } catch (e) { }
+    try { if (hostConn) hostConn.close(); } catch (e) { }
+    try { if (peer) peer.destroy(); } catch (e) { }
+    peer = null; hostConn = null; conns.clear(); clearRemotes(); prog.clear(); players = [];
+    const was = active; active = false; inGame = false; isHost = false; locked = false; finished = false;
+    $('lb').hidden = true; tagBox.innerHTML = '';
+    $('on-start').hidden = false; $('on-lobby').hidden = true;
+    if (!quiet && was) status('');
+  }
+
+  /* ---------- Verdrahtung ---------- */
+  function init() {
+    $('on-name').value = settings.name = sanitize(settings.name || ('Pilot' + ((Math.random() * 900 + 100) | 0)));
+    $('on-name').addEventListener('input', e => { settings.name = sanitize(e.target.value); saveSettings(); });
+    $('m-online').addEventListener('click', () => { UI.show('online'); });
+    $('on-back').addEventListener('click', () => { leave(); UI.show('menu'); });
+    $('on-create').addEventListener('click', () => createRoom());
+    $('on-join').addEventListener('click', () => joinRoom($('on-code-in').value));
+    $('on-code-in').addEventListener('input', e => { e.target.value = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 4); });
+    $('on-leave').addEventListener('click', () => { leave(); UI.show('online'); });
+    $('on-go').addEventListener('click', hostStart);
+    ['on-map', 'on-mode', 'on-laps'].forEach(id => $(id).addEventListener('change', () => { hostCfgChanged(); renderLobby(); }));
+    $('on-share').addEventListener('click', async () => {
+      const url = location.origin + location.pathname + '?room=' + code;
+      try { if (navigator.share) { await navigator.share({ title: 'FPV Drohnen-Simulator', text: 'Flieg mit mir! Raumcode: ' + code, url }); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
+      try { await navigator.clipboard.writeText(url); status('Link kopiert: ' + url); } catch (e) { status('Teile den Code ' + code + ' oder diesen Link: ' + url); }
+    });
+    const room = qs.get('room'); if (room) { $('on-code-in').value = room.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 4); UI.show('online'); }
+  }
+  init();
+  return { afterLoad, tick, render, hudUpdate, onProgress, onLap, leave, get active() { return active; }, get locked() { return locked; }, get myIdx() { return myIdx; }, get count() { return players.length; }, get cfg() { return cfg; }, get inGame() { return inGame; }, createRoom, joinRoom, hostStart, players: () => players, prog };
+})();
+window.__online = Online;
 
 </script>
 </body>
