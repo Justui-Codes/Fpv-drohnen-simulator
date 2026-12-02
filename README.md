@@ -38,3 +38,11 @@ vier Farben. Gewicht, Schub/Gewicht, Strom und Schwebezeit werden aus den Bautei
 Im Flug sitzt ein kleines Handy am linken Bildschirmrand (Taste L). Tippen öffnet die „DroneLight“-App mit 31 Lichtmodi
 (Blinken, Pulsieren, Regenbogen, Polizei, Feuer, Lauflicht, Navigationslichter, Verläufe …), 48 Farben, Farbton-Regler,
 Helligkeit und Tempo. Jeder Arm leuchtet einzeln; die LEDs werfen echtes Licht. Das Spiel pausiert, die Kamera zeigt den Copter.
+
+## Funksignal, Analogbild, Startpunkt, Codeaustausch
+- Signal (LQ): fällt mit der Entfernung zum Startpunkt und mit fehlender Sichtverbindung (Gebäude, Hügel, Regale), berechnet per Strahltest.
+- Analogbild: je schwächer das Signal, desto mehr Rauschbänder, Farbfehler, Schnee, Rollbalken, Wackeln, Unschärfe, Entsättigung und Aussetzer.
+- Startpunkt: Landeplatte „H“ mit Leuchtsäule und Anzeige „START xx m“ am Bildschirmrand.
+- Propeller im FPV-Bild: 3D-Rotorscheiben mit Shader (nicht in der GoPro-Aufnahme).
+- RGB-Ringe um die Propeller (Pavo-Stil) + Streifen; sehr detailliertes Modell, starre Teile pro Material zusammengefasst.
+- Online ohne Server: Einladungs-/Antwortcode per Messenger (WebRTC von Hand), Host + mehrere Freunde.
