@@ -22,3 +22,7 @@ Der Host wählt Karte, Modus (Rennen/Freiflug) und Runden; alle starten gemeinsa
 Rangliste im Rennen. Es wird nur der öffentliche PeerJS-Vermittlungsserver für den Verbindungsaufbau genutzt.
 Funktioniert nur auf einer echten Webseite (z. B. GitHub Pages), nicht im Claude-Artifact (Netzwerk gesperrt).
 Manche Mobilfunk-/Firmennetze blockieren P2P (kein TURN-Server eingerichtet).
+
+## Werkstatt (eigener Copter)
+Unter Einstellungen → Drohne → „Eigener Copter“: Radstand, Schub pro Motor, Zellenzahl, Kapazität, GoPro, Schutzring, LEDs und
+vier Farben. Gewicht, Schub/Gewicht, Strom und Schwebezeit werden aus den Bauteilen berechnet (kalibriert an der Nazgul XL5 ECO).

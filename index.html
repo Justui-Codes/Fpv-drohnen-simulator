@@ -174,6 +174,20 @@ select.txt { appearance: none; -webkit-appearance: none; }
 .ibtn.disarmed { border-color: rgba(255, 77, 94, .75); color: #ffd6da; }
 @media (max-height: 560px) { .osd { font-size: 14px; } .o-row.big { font-size: 20px; } }
 
+/* ---------- Werkstatt ---------- */
+.workshop { display: grid; grid-template-columns: minmax(280px, 1fr) minmax(280px, 1.2fr); gap: 16px; align-items: start; }
+@media (max-width: 760px) { .workshop { grid-template-columns: 1fr; } }
+.ws-left { position: sticky; top: 0; display: flex; flex-direction: column; gap: 10px; }
+.pv { width: 100%; height: auto; aspect-ratio: 560 / 360; border-radius: 18px; border: 1px solid var(--line); background: radial-gradient(ellipse at 50% 40%, #243246, #0c121b); }
+.wstats { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.wstats > div { display: flex; flex-direction: column; padding: 10px 12px; border-radius: 12px; background: var(--panel-solid); border: 1px solid var(--line); }
+.wstats span { font-size: 12px; color: var(--muted); } .wstats b { font: 800 18px var(--mono); } .wstats .bad b { color: var(--bad); } .wstats .warn b { color: var(--warn); }
+.wstats .wnote { grid-column: 1 / 3; color: var(--bad); font-size: 13px; background: rgba(255, 77, 94, .08); border-color: rgba(255, 77, 94, .4); }
+.chiprow { display: flex; flex-wrap: wrap; gap: 8px; }
+.chipbtn { min-height: 42px; padding: 8px 14px; border-radius: 999px; border: 1px solid var(--line); background: rgba(255, 255, 255, .07); font-weight: 600; cursor: pointer; }
+.chipbtn.on { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); font-weight: 800; }
+.colorin { width: 100%; height: 48px; padding: 3px; border-radius: 12px; border: 1px solid var(--line); background: rgba(255, 255, 255, .06); cursor: pointer; }
+
 </style>
 </head>
 <body>
@@ -548,6 +562,29 @@ const PROFILES = {
     cam: { tilt: 35, fov: 104 }, rt: { rpC: 220, rpM: 960, rpE: 0.4, yC: 200, yM: 700, yE: 0.2 }, stats: [0.95, 0.95, 1.0]
   }
 };
+
+/* Eigener Copter: Profil wird aus Bauteilen berechnet (Kalibrierung: Nazgul XL5 ECO = 652 g, 9 A Schweben, 1900 g Schub/Motor) */
+const DEFAULT_CUSTOM = { name: 'Mein Copter', wb: 245, thrust: 1900, cells: 6, cap: 1400, gopro: false, ducts: false, ledOn: true, frameCol: '#242933', accent: '#ff6a1a', propCol: '#1b1d22', led: '#ff2020' };
+function makeCustomProfile(c) {
+  const arm = c.wb / 2000, pr = 0.53 * arm, Tk = c.thrust / 1000;
+  const motorM = 0.012 + c.thrust * 1.2e-5, batM = c.cells * c.cap * 2.3e-5;
+  const mass = 0.05 + 1.35 * arm + 0.10 + 4 * motorM + batM + (c.ducts ? 0.04 + 0.2 * arm : 0) + (c.gopro ? 0.115 : 0);
+  const twr = 4 * Tk / mass;
+  const hoverAmps = 9 * Math.pow(mass / 0.652, 1.5) * (0.065 / pr) * (22.2 / (c.cells * 3.7));
+  const peakAmps = Math.max(clamp(23.7 * Tk, 8, 90), hoverAmps / 4 * 1.6);
+  const s2 = Math.pow(arm / 0.1225, 2) * (c.ducts ? 1.35 : 1), cap = c.cap / 1000;
+  const name = String(c.name || 'Mein Copter').slice(0, 16);
+  return {
+    id: 'custom', name, tag: 'Dein Design', desc: 'Selbst gebaut: Design und Kraft frei wählbar.',
+    mass, arm, pr, twr, tau: 0.014 + 0.0000085 * c.thrust, maxRate: 800, expo: 0.5, maxAngle: 55,
+    drag: [0.015 * s2, 0.032 * s2, 0.0105 * s2], rotor: 0.05 * arm / 0.1225, cells: c.cells, cap, hoverAmps, peakAmps, rint: 0.005 * c.cells * 1400 / c.cap,
+    crashV: 5.2, climb: Math.min(6, 2.5 + twr * 0.25), sink: 3.4, color: c.accent, frameCol: c.frameCol, propCol: c.propCol, ledCol: c.led, ledOn: c.ledOn, gopro: c.gopro, ducts: c.ducts,
+    cam: { tilt: 30, fov: 108 }, rt: { rpC: 200, rpM: 800, rpE: 0.3, yC: 180, yM: 600, yE: 0.2 },
+    stats: [clamp(twr / 14, 0.08, 1), clamp(1.1 - (arm - 0.07) / 0.17 * 0.65 + clamp(twr / 20, 0, 1) * 0.25, 0.1, 1), clamp(twr / 14 * (c.ducts ? 0.8 : 1), 0.08, 1)],
+    info: { mass, twr, hoverMin: cap * 0.8 / hoverAmps * 60, peakTotal: 4 * Tk * 23.7 > 0 ? peakAmps * 4 : 0, wb: c.wb }
+  };
+}
+PROFILES.custom = makeCustomProfile(DEFAULT_CUSTOM);
 
 const _t = {
   tau: new V3(), up: new V3(), fwd: new V3(), sp: new V3(), R: new V3(), h: new V3(), ud: new V3(), e: new V3(),
@@ -1808,7 +1845,7 @@ const sky = makeSky(); scene.add(sky);
 function buildDroneModel(P) {
   const g = new THREE.Group(), s = P.arm / 0.108, a = P.arm / Math.SQRT2;
   const M = (c, r, m, e) => new THREE.MeshStandardMaterial({ color: c, roughness: r, metalness: m, emissive: e || 0x000000 });
-  const carbon = M(0x242933, 0.5, 0.4), dark = M(0x111317, 0.7, 0.2), accent = M(P.color, 0.45, 0.3, 0x000000);
+  const carbon = M(P.frameCol || 0x242933, 0.5, 0.4), dark = M(0x111317, 0.7, 0.2), accent = M(P.color, 0.45, 0.3, 0x000000);
   const add = (geo, mat, x, y, z, ry) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); if (ry) m.rotation.y = ry; m.castShadow = true; g.add(m); return m; };
   add(new THREE.BoxGeometry(0.05 * s, 0.028, 0.115 * s), carbon, 0, 0, 0.0);
   add(new THREE.BoxGeometry(0.058 * s, 0.004, 0.105 * s), dark, 0, 0.0165, 0.005);
@@ -1817,19 +1854,21 @@ function buildDroneModel(P) {
   const lens = add(new THREE.CylinderGeometry(0.011, 0.011, 0.012, 12), dark, 0, 0.008, -0.088 * s); lens.rotation.x = Math.PI / 2;
   add(new THREE.BoxGeometry(2 * P.arm, 0.006, 0.014), carbon, 0, 0.002, 0, Math.PI / 4);
   add(new THREE.BoxGeometry(2 * P.arm, 0.006, 0.014), carbon, 0, 0.002, 0, -Math.PI / 4);
-  const led = M(0xff2020, 0.5, 0, 0xff2020), led2 = M(0xffffff, 0.5, 0, 0xcfe8ff);
-  add(new THREE.SphereGeometry(0.006, 8, 6), led, 0, 0.012, 0.07 * s);
+  const lc = P.ledCol || 0xff2020, led = M(lc, 0.5, 0, lc), led2 = M(0xffffff, 0.5, 0, 0xcfe8ff), ledOn = P.ledOn !== false;
+  if (P.gopro) { add(new THREE.BoxGeometry(0.06, 0.04, 0.035), dark, 0, 0.062, -0.012 * s); const gl = add(new THREE.CylinderGeometry(0.012, 0.012, 0.01, 12), M(0x335577, 0.3, 0.6), 0, 0.062, -0.034 * s); gl.rotation.x = Math.PI / 2; }
+  if (ledOn) add(new THREE.SphereGeometry(0.006, 8, 6), led, 0, 0.012, 0.07 * s);
   add(new THREE.SphereGeometry(0.005, 8, 6), led2, 0, 0.03, -0.045 * s);
   g.userData.props = [];
   const mp = [[a, -a, 1], [-a, -a, -1], [-a, a, 1], [a, a, -1]];
-  const bladeM = M(0x1b1d22, 0.6, 0.1);
+  const bladeM = M(P.propCol || 0x1b1d22, 0.6, 0.1);
   for (const [x, z, dir] of mp) {
     add(new THREE.CylinderGeometry(0.015, 0.016, 0.024, 12), accent, x, 0.012, z);
+    if (ledOn) add(new THREE.SphereGeometry(0.005, 8, 6), led, x, 0.0, z);
     const pg = new THREE.Group(); pg.position.set(x, 0.03, z);
     for (let k = 0; k < 2; k++) { const b = new THREE.Mesh(new THREE.BoxGeometry(2 * P.pr, 0.002, 0.011), bladeM); b.rotation.y = k * Math.PI / 2; pg.add(b); }
     const disc = new THREE.Mesh(new THREE.CircleGeometry(P.pr, 20), new THREE.MeshBasicMaterial({ color: 0xcfd8e4, transparent: true, opacity: 0.1, side: THREE.DoubleSide, depthWrite: false }));
     disc.rotation.x = -Math.PI / 2; disc.position.y = 0.001; pg.add(disc);
-    if (P.id === 'whoop') { const ring = new THREE.Mesh(new THREE.TorusGeometry(P.pr + 0.006, 0.005, 6, 20), carbon); ring.rotation.x = Math.PI / 2; pg.add(ring); }
+    if (P.id === 'whoop' || P.ducts) { const ring = new THREE.Mesh(new THREE.TorusGeometry(P.pr + 0.006, 0.005, 6, 20), carbon); ring.rotation.x = Math.PI / 2; pg.add(ring); }
     g.add(pg); g.userData.props.push({ pg, dir, disc });
   }
   g.scale.setScalar(1.0);
@@ -1857,6 +1896,7 @@ function applyEnvironment(map) {
 const settings = Object.assign({
   ver: 2, fixed: true, drone: 'nazgul', fmode: 'acro', fov: 108, tilt: 30, analog: true, ah: true, autoarm: false, angle: 55, rpC: 200, rpM: 800, rpE: 0.3, yC: 180, yM: 600, yE: 0.2, quality: 1, sound: true, battery: true, wind: 1, layout: 2, gm: 'free'
 }, (() => { try { return JSON.parse(localStorage.getItem('fpv.settings') || '{}'); } catch (e) { return {}; } })());
+settings.custom = Object.assign({}, DEFAULT_CUSTOM, settings.custom); PROFILES.custom = makeCustomProfile(settings.custom);
 if (!PROFILES[settings.drone]) settings.drone = 'nazgul';
 if (!(settings.ver >= 2)) { settings.ver = 2; settings.fmode = 'acro'; settings.fixed = true; }
 function saveSettings() { try { localStorage.setItem('fpv.settings', JSON.stringify(settings)); } catch (e) { } }
@@ -2358,6 +2398,7 @@ const UI = (() => {
       c.addEventListener('click', () => { settings.drone = id; settings.tilt = P.cam.tilt; settings.fov = P.cam.fov; settings.angle = P.maxAngle; Object.assign(settings, P.rt); saveSettings(); if (map) { applyDrone(); respawn(true); } buildSettings(); });
       dr.appendChild(c);
     }
+    if (settings.drone === 'custom') customEditor(b);
     /* Flug & Steuerung */
     g = document.createElement('div'); g.className = 'grp'; g.innerHTML = '<h3>Flug &amp; Steuerung</h3>'; const rows = document.createElement('div'); rows.className = 'rows'; g.appendChild(rows); b.appendChild(g);
     let f = field('Flugmodus', rows);
@@ -2394,6 +2435,53 @@ const UI = (() => {
     f = field('Ton', r2); seg(f, [[1, 'An'], [0, 'Aus']], settings.sound ? 1 : 0, v => { settings.sound = +v === 1; saveSettings(); Sound.setOn(settings.sound); });
     b.scrollTop = keep;
   }
+  /* ---------- Werkstatt: eigener Copter ---------- */
+  let customDirty = false; const PV = { r: null, sc: null, cam: null, model: null, raf: 0, cv: null };
+  function pvStop() { cancelAnimationFrame(PV.raf); PV.raf = 0; if (PV.r) { try { PV.r.dispose(); PV.r.forceContextLoss(); } catch (e) { } PV.r = null; } PV.model = null; }
+  function pvInit(cv) {
+    pvStop(); PV.cv = cv;
+    try {
+      PV.r = new THREE.WebGLRenderer({ canvas: cv, antialias: true, alpha: true }); PV.r.setSize(cv.width, cv.height, false);
+      PV.sc = new THREE.Scene(); PV.sc.add(new THREE.HemisphereLight(0xffffff, 0x445566, 1.0)); const dl = new THREE.DirectionalLight(0xffffff, 1.1); dl.position.set(1, 2, 1.5); PV.sc.add(dl);
+      PV.cam = new THREE.PerspectiveCamera(32, cv.width / cv.height, 0.05, 6); PV.cam.position.set(0.3, 0.24, 0.4); PV.cam.lookAt(0, 0.015, 0);
+      pvModel(); const loop = () => { if (!PV.r || $('settings').hidden || !document.body.contains(cv)) { pvStop(); return; } PV.model.rotation.y += 0.012; PV.model.userData.props.forEach(p => { p.pg.rotation.y += p.dir * 0.5; }); PV.r.render(PV.sc, PV.cam); PV.raf = requestAnimationFrame(loop); }; PV.raf = requestAnimationFrame(loop);
+    } catch (e) { cv.style.display = 'none'; }
+  }
+  function pvModel() { if (!PV.r) return; if (PV.model) { PV.sc.remove(PV.model); disposeObject(PV.model); } PV.model = buildDroneModel(PROFILES.custom); PV.sc.add(PV.model); }
+  function customEditor(b) {
+    const c = settings.custom, g = document.createElement('div'); g.className = 'grp'; g.innerHTML = '<h3>Werkstatt: Eigener Copter</h3>';
+    const wrap = document.createElement('div'); wrap.className = 'workshop'; g.appendChild(wrap); b.appendChild(g);
+    const left = document.createElement('div'); left.className = 'ws-left'; wrap.appendChild(left);
+    const cv = document.createElement('canvas'); cv.className = 'pv'; cv.width = 560; cv.height = 360; left.appendChild(cv);
+    const stat = document.createElement('div'); stat.className = 'wstats'; left.appendChild(stat);
+    const right = document.createElement('div'); right.className = 'rows'; wrap.appendChild(right);
+    const refresh = () => {
+      PROFILES.custom = makeCustomProfile(c); saveSettings(); customDirty = true; const I = PROFILES.custom.info; stat.innerHTML = '';
+      const add = (k, v, cls) => { const d = document.createElement('div'); if (cls) d.className = cls; const a = document.createElement('span'); a.textContent = k; const bb = document.createElement('b'); bb.textContent = v; d.append(a, bb); stat.appendChild(d); };
+      add('Gewicht', Math.round(I.mass * 1000) + ' g'); add('Schub / Gewicht', I.twr.toFixed(1) + ' : 1', I.twr < 3 ? 'bad' : (I.twr > 15 ? 'warn' : ''));
+      add('Schwebezeit', I.hoverMin.toFixed(1) + ' min'); add('Max. Strom', Math.round(I.peakTotal) + ' A');
+      if (I.twr < 3) { const w = document.createElement('div'); w.className = 'wnote'; w.textContent = 'Zu schwach: Die Drohne hebt kaum ab. Mehr Schub oder weniger Gewicht wählen.'; stat.appendChild(w); }
+      if (PV.r) pvModel();
+    };
+    const cf = (title, hint) => { const f = field(title, right); if (hint) { const s = document.createElement('small'); s.textContent = hint; f.appendChild(s); } return f; };
+    let f = cf('Name'); const ni = document.createElement('input'); ni.type = 'text'; ni.className = 'txt'; ni.id = 'cu-name'; ni.maxLength = 16; ni.value = c.name; ni.setAttribute('aria-label', 'Name'); ni.addEventListener('input', () => { c.name = ni.value.replace(/[^\p{L}\p{N} _.\-]/gu, '').slice(0, 16) || 'Mein Copter'; refresh(); }); f.appendChild(ni);
+    const cs = (title, key, min, max, step, fmt, hint) => { const f2 = cf(title, hint), v = f2.querySelector('.val'), inp = document.createElement('input'); inp.type = 'range'; inp.min = min; inp.max = max; inp.step = step; inp.value = c[key]; inp.id = 'cu-' + key; inp.setAttribute('aria-label', title); const u = () => { v.textContent = fmt(+inp.value); }; inp.addEventListener('input', () => { c[key] = +inp.value; u(); refresh(); }); f2.insertBefore(inp, f2.querySelector('small')); u(); };
+    cs('Radstand (Rahmengröße)', 'wb', 120, 330, 5, v => v + ' mm', '5 Zoll sind etwa 220 bis 250 mm. Größere Rahmen sind träger, tragen aber mehr.');
+    cs('Kraft: Schub pro Motor', 'thrust', 400, 2600, 50, v => v + ' g', 'Maximaler Schub bei vollem Akku. Mehr Kraft heißt mehr Gewicht und mehr Strom.');
+    f = cf('Akku: Zellenzahl'); seg(f, [[3, '3S'], [4, '4S'], [5, '5S'], [6, '6S']], c.cells, v => { c.cells = +v; refresh(); });
+    cs('Akku: Kapazität', 'cap', 450, 2200, 50, v => v + ' mAh', 'Mehr Kapazität gibt längere Flugzeit, wiegt aber mehr.');
+    f = cf('Zubehör'); const tg = (label, key) => { const bt = document.createElement('button'); bt.type = 'button'; bt.className = 'chipbtn' + (c[key] ? ' on' : ''); bt.textContent = label; bt.addEventListener('click', () => { c[key] = !c[key]; bt.classList.toggle('on', c[key]); refresh(); }); f.appendChild(bt); };
+    const tr = document.createElement('div'); tr.className = 'chiprow'; f.appendChild(tr); const f0 = f; f = tr; tg('GoPro (+115 g)', 'gopro'); tg('Schutzring', 'ducts'); tg('LEDs', 'ledOn'); f = f0;
+    const colorField = (title, key) => { const f2 = cf(title), i = document.createElement('input'); i.type = 'color'; i.className = 'colorin'; i.id = 'cu-' + key; i.value = c[key]; i.setAttribute('aria-label', title); i.addEventListener('input', () => { c[key] = i.value; refresh(); }); f2.appendChild(i); };
+    colorField('Farbe: Rahmen', 'frameCol'); colorField('Farbe: Akzente (Motoren, Akku)', 'accent'); colorField('Farbe: Propeller', 'propCol'); colorField('Farbe: LEDs', 'led');
+    f = cf('Design-Schnellwahl'); const row = document.createElement('div'); row.className = 'chiprow'; f.appendChild(row);
+    const looks = [['Stealth', '#15171b', '#e8e8ea', '#2a2d33', '#ffffff'], ['Feuer', '#2a1410', '#ff5a1a', '#ffb347', '#ff3b00'], ['Neon', '#101820', '#35ffa8', '#1b6b52', '#35ffa8'], ['Arctic', '#dfe6ee', '#2f7bd6', '#9ab', '#2f9bff'], ['Sunset', '#2b1738', '#ff4d8d', '#ffd23f', '#ff4d8d']];
+    const apply = l => { c.frameCol = l[1]; c.accent = l[2]; c.propCol = l[3]; c.led = l[4]; ['frameCol', 'accent', 'propCol', 'led'].forEach(k => { const i = $('cu-' + k); if (i) i.value = c[k]; }); refresh(); };
+    looks.forEach(l => { const bt = document.createElement('button'); bt.type = 'button'; bt.className = 'chipbtn'; bt.textContent = l[0]; bt.addEventListener('click', () => apply(l)); row.appendChild(bt); });
+    const rb = document.createElement('button'); rb.type = 'button'; rb.className = 'chipbtn'; rb.textContent = 'Zufall'; const rc = () => '#' + ((Math.random() * 0xffffff) | 0).toString(16).padStart(6, '0'); rb.addEventListener('click', () => apply(['', rc(), rc(), rc(), rc()])); row.appendChild(rb);
+    const sb = document.createElement('button'); sb.type = 'button'; sb.className = 'chipbtn'; sb.textContent = 'Zurücksetzen'; sb.addEventListener('click', () => { Object.assign(c, DEFAULT_CUSTOM); saveSettings(); buildSettings(); }); row.appendChild(sb);
+    refresh(); pvInit(cv);
+  }
   function setFlightMode(v) {
     settings.fmode = v; saveSettings();
     Input.configure({ hold: v !== 'stabil' }); if (v === 'stabil') Input.setThr(0); else Input.setThr(Math.max(Input.thr, 0));
@@ -2401,7 +2489,7 @@ const UI = (() => {
   }
   function pause() { if (state !== 'play') return; state = 'pause'; Sound.suspend(); show('pause'); }
   function resume() { if (state !== 'pause') return; state = 'play'; Sound.resume(); last = performance.now(); show(null); }
-  function openSettings(from) { returnTo = from; buildSettings(); show('settings'); applyAnalog(); }
+  function openSettings(from) { pvStop(); returnTo = from; buildSettings(); show('settings'); applyAnalog(); }
   function init() {
     $('seg-gm').querySelectorAll('button').forEach(b => {
       b.classList.toggle('on', b.dataset.v === settings.gm);
@@ -2409,7 +2497,7 @@ const UI = (() => {
     });
     $('m-settings').addEventListener('click', () => openSettings('menu'));
     $('m-fs').addEventListener('click', () => { const e = document.documentElement; try { (e.requestFullscreen || e.webkitRequestFullscreen).call(e); } catch (err) { } });
-    $('s-close').addEventListener('click', () => { if (returnTo === 'pause') show('pause'); else show('menu'); });
+    $('s-close').addEventListener('click', () => { pvStop(); if (customDirty && map && settings.drone === 'custom') { customDirty = false; applyDrone(); respawn(true); } if (returnTo === 'pause') show('pause'); else show('menu'); });
     $('b-pause').addEventListener('click', pause); $('p-resume').addEventListener('click', resume);
     $('p-restart').addEventListener('click', () => { resetRace(); respawn(true); resume(); });
     $('p-settings').addEventListener('click', () => openSettings('pause'));
@@ -2473,6 +2561,9 @@ const Online = (() => {
     status('Online-Modul wird geladen …');
     loadPeer().then(() => { status(''); fn(); }).catch(e => status('Das Online-Modul konnte nicht geladen werden (' + (e && e.message || 'Fehler') + '). Im Claude-Artifact ist das Netzwerk gesperrt: öffne die GitHub-Pages-Seite. Außerdem muss WebRTC im Browser erlaubt sein.', true));
   }
+  const hexRe = /^#[0-9a-fA-F]{6}$/;
+  function lookOf() { if (settings.drone !== 'custom') return null; const c = settings.custom; return { frameCol: c.frameCol, accent: c.accent, propCol: c.propCol, led: c.led, ledOn: !!c.ledOn, gopro: !!c.gopro, ducts: !!c.ducts, arm: c.wb / 2000 }; }
+  function cleanLook(l) { if (!l || typeof l !== 'object') return null; const o = {}; ['frameCol', 'accent', 'propCol', 'led'].forEach(k => { if (hexRe.test(l[k])) o[k] = l[k]; }); o.ledOn = !!l.ledOn; o.gopro = !!l.gopro; o.ducts = !!l.ducts; o.arm = clamp(+l.arm || 0.1225, 0.06, 0.17); return o; }
   const sanitize = s => String(s || '').replace(/[^\p{L}\p{N} _.\-]/gu, '').trim().slice(0, 12) || 'Pilot';
   const myName = () => sanitize(settings.name);
   const status = (msg, bad) => { const e = $('on-status'); e.textContent = msg || ''; e.style.color = bad ? 'var(--bad)' : 'var(--muted)'; };
@@ -2496,7 +2587,7 @@ const Online = (() => {
   function emit(m, except) { /* Host: an alle; Client: an den Host (der verteilt) */
     if (isHost) conns.forEach(c => { if (c !== except) sendTo(c, m); }); else sendTo(hostConn, m);
   }
-  const plist = () => players.map(p => ({ i: p.i, name: p.name, drone: p.drone }));
+  const plist = () => players.map(p => ({ i: p.i, name: p.name, drone: p.drone, look: p.look || null }));
   function broadcastPlayers() { emit({ t: 'players', players: plist() }); renderLobby(); }
 
   /* ---------- Raum erstellen / beitreten ---------- */
@@ -2506,7 +2597,7 @@ const Online = (() => {
     code = ''; for (let i = 0; i < 4; i++) code += CH[(Math.random() * CH.length) | 0];
     peer = makePeer(PREFIX + code); if (!peer) return;
     peer.on('open', () => {
-      isHost = true; active = true; myIdx = 0; players = [{ i: 0, name: myName(), drone: settings.drone }];
+      isHost = true; active = true; myIdx = 0; players = [{ i: 0, name: myName(), drone: settings.drone, look: lookOf() }];
       peer.on('connection', c => onHostConn(c)); showLobby(); status('');
     });
     peer.on('error', e => { if (e.type === 'unavailable-id' && (tries || 0) < 5) { createRoom((tries || 0) + 1); } else netError(e); });
@@ -2531,7 +2622,7 @@ const Online = (() => {
     peer.on('open', () => {
       hostConn = peer.connect(PREFIX + code, { reliable: true });
       clearTimeout(joinTimer); joinTimer = setTimeout(() => { if (!active) { status('Zeitüberschreitung. Prüfe den Code und das Netzwerk. Manche Netze blockieren Peer-to-Peer.', true); } }, 14000);
-      hostConn.on('open', () => sendTo(hostConn, { t: 'hello', name: myName(), drone: settings.drone }));
+      hostConn.on('open', () => sendTo(hostConn, { t: 'hello', name: myName(), drone: settings.drone, look: lookOf() }));
       hostConn.on('data', onClientData);
       hostConn.on('close', () => { if (active) { status('Der Host hat den Raum verlassen.', true); toLobbyScreen(); leave(true); } });
       hostConn.on('error', netError);
@@ -2545,7 +2636,7 @@ const Online = (() => {
     if (m.t === 'hello') {
       if (players.length >= MAXP) { sendTo(c, { t: 'full' }); setTimeout(() => c.close(), 200); return; }
       let i = 0; while (players.some(p => p.i === i)) i++;
-      c.pi = i; conns.set(i, c); players.push({ i, name: sanitize(m.name), drone: PROFILES[m.drone] ? m.drone : 'nazgul' });
+      c.pi = i; conns.set(i, c); players.push({ i, name: sanitize(m.name), drone: PROFILES[m.drone] ? m.drone : 'nazgul', look: cleanLook(m.look) });
       sendTo(c, { t: 'welcome', you: i, cfg, players: plist(), inGame }); broadcastPlayers();
       if (inGame) sendTo(c, { t: 'start', cfg, late: true });
       return;
@@ -2556,9 +2647,9 @@ const Online = (() => {
   function onClientData(m) {
     if (!m || typeof m !== 'object') return;
     switch (m.t) {
-      case 'welcome': clearTimeout(joinTimer); active = true; isHost = false; myIdx = m.you; players = m.players; cfg = m.cfg; showLobby(); status(''); break;
+      case 'welcome': clearTimeout(joinTimer); active = true; isHost = false; myIdx = m.you; players = m.players.map(p => Object.assign({}, p, { look: cleanLook(p.look) })); cfg = m.cfg; showLobby(); status(''); break;
       case 'full': status('Der Raum ist voll (max. 8 Piloten).', true); leave(true); break;
-      case 'players': players = m.players; renderLobby(); pruneRemotes(); break;
+      case 'players': players = m.players.map(p => Object.assign({}, p, { look: cleanLook(p.look) })); renderLobby(); pruneRemotes(); break;
       case 'cfg': cfg = m.cfg; renderLobby(); break;
       case 'start': cfg = m.cfg; startRace(); break;
       default: handle(m);
@@ -2584,7 +2675,7 @@ const Online = (() => {
       const row = document.createElement('div'); row.className = 'prow';
       const d = document.createElement('i'); d.className = 'dot'; d.style.background = PAL[p.i % PAL.length];
       const n = document.createElement('b'); n.textContent = p.name + (p.i === myIdx ? ' (du)' : '') + (p.i === 0 ? ' · Host' : '');
-      const s = document.createElement('span'); s.textContent = (PROFILES[p.drone] || PROFILES.nazgul).name;
+      const s = document.createElement('span'); s.textContent = p.drone === 'custom' ? 'Eigener Copter' : (PROFILES[p.drone] || PROFILES.nazgul).name;
       row.append(d, n, s); box.appendChild(row);
     });
     $('on-host-ctl').hidden = !isHost; $('on-wait').hidden = isHost;
@@ -2606,7 +2697,8 @@ const Online = (() => {
   function getRemote(i) {
     let r = remotes.get(i); if (r) return r;
     const p = players.find(x => x.i === i); if (!p || i === myIdx) return null;
-    const P = Object.assign({}, PROFILES[p.drone] || PROFILES.nazgul, { color: hex(i) });
+    const base = (p.drone === 'custom' ? PROFILES.nazgul : PROFILES[p.drone]) || PROFILES.nazgul, lk = p.look;
+    const P = lk ? Object.assign({}, base, { frameCol: lk.frameCol, propCol: lk.propCol, ledCol: lk.led, ledOn: lk.ledOn, gopro: lk.gopro, ducts: lk.ducts, arm: lk.arm, pr: 0.53 * lk.arm, color: lk.accent || hex(i) }) : Object.assign({}, base, { color: hex(i) });
     const model = buildDroneModel(P); model.scale.setScalar(2.6); model.visible = false;
     if (scene) scene.add(model);
     const tag = document.createElement('div'); tag.className = 'tag'; tag.style.borderColor = PAL[i % PAL.length];
