@@ -252,6 +252,7 @@ select.txt { appearance: none; -webkit-appearance: none; }
 .padrow span { flex: 1 1 140px; font-weight: 600; } .padrow b { font: 700 12px var(--mono); color: var(--muted); min-width: 110px; }
 .chipbtn.on { background: var(--accent); color: var(--accent-ink); }
 .padtest { width: 100%; max-width: 420px; border-radius: 10px; background: #0007; border: 1px solid var(--line); }
+body.padmode .zone, body.padmode .ring { display: none; }
 
 </style>
 </head>
@@ -2192,7 +2193,7 @@ function applyEnvironment(map) {
 const settings = Object.assign({
   ver: 2, tough: 3.5, propfx: true, fixed: true, drone: 'nazgul', fmode: 'acro', fov: 108, tilt: 30, analog: true, ah: true, autoarm: false, angle: 55, rpC: 200, rpM: 800, rpE: 0.3, yC: 180, yM: 600, yE: 0.2, quality: 1, sound: true, battery: true, wind: 1, layout: 2, gm: 'free'
 }, (() => { try { return JSON.parse(localStorage.getItem('fpv.settings') || '{}'); } catch (e) { return {}; } })());
-settings.pad = Object.assign({ mode: 'auto', thrMode: 'auto', dz: 0.06, rumble: true, custom: false }, settings.pad);
+settings.pad = Object.assign({ mode: 'auto', thrMode: 'auto', dz: 0.06, rumble: true, custom: false, hideTouch: true }, settings.pad);
 settings.pad.map = Object.assign({ roll: { a: 2, inv: false }, pitch: { a: 3, inv: true }, yaw: { a: 0, inv: false }, thr: { a: 1, inv: true } }, settings.pad.map);
 settings.pad.btn = Object.assign({ arm: 0, reset: 3, cam: 2, mode: 1, phone: null, rec: null, charge: null, pause: 9 }, settings.pad.btn);
 settings.led = Object.assign({ mode: 'solid', color: '#ff2020', color2: '#2a5bff', bright: 1, speed: 1, style: 'both' }, settings.led);
@@ -2638,6 +2639,7 @@ let last = performance.now(), fpsAcc = 0, fpsN = 0, hudAcc = 0;
 window.__noDyn = false;
 function frame(now) {
   requestAnimationFrame(frame); Pad.poll();
+  { const pm = Pad.active && settings.pad.hideTouch && state === 'play'; if (pm !== frame.pm) { frame.pm = pm; document.body.classList.toggle('padmode', pm); } }
   let dt = (now - last) / 1000; last = now; if (!(dt > 0)) dt = 0.016; dt = Math.min(dt, 0.05);
   if (state === 'play') {
     stepSim(dt); renderFrame(dt); updateGrain(dt); drawAH(); drawSticks(); drawPropFx(dt);
@@ -2939,6 +2941,8 @@ const UI = (() => {
     f = mk('Gas-Verhalten'); seg(f, [['auto', 'Automatisch'], ['direct', 'Direkt (Sender)'], ['rate', 'Halten (Gamepad)']], P.thrMode, v => { P.thrMode = v; saveSettings(); });
     sm = document.createElement('small'); sm.textContent = 'Direkt: Gas-Stick = Gas wie beim echten Sender. Halten: Der Stick ändert das Gas und es bleibt stehen (für federnde Gamepad-Sticks).'; f.appendChild(sm);
     f = mk('Totzone'); { const l = f.querySelector('.val'), r = document.createElement('input'); r.type = 'range'; r.min = 0; r.max = 0.3; r.step = 0.01; r.value = P.dz; r.setAttribute('aria-label', 'Totzone'); const u = () => { l.textContent = Math.round(P.dz * 100) + ' %'; }; r.addEventListener('input', () => { P.dz = +r.value; u(); saveSettings(); }); f.appendChild(r); u(); }
+    f = mk('Touch-Sticks bei Controller'); seg(f, [[1, 'Ausblenden'], [0, 'Anzeigen']], P.hideTouch ? 1 : 0, v => { P.hideTouch = +v === 1; saveSettings(); });
+    sm = document.createElement('small'); sm.textContent = 'Solange ein Controller aktiv ist, verschwinden die Bildschirm-Sticks; oben bleibt die Stickanzeige, die deinen echten Sticks folgt. Zurück zu Touch: Modus „Aus“ stellen oder den Controller trennen.'; f.appendChild(sm);
     f = mk('Vibration bei Aufprall'); seg(f, [[1, 'An'], [0, 'Aus']], P.rumble ? 1 : 0, v => { P.rumble = +v === 1; saveSettings(); if (P.rumble) Pad.rumble(1, 1, 200); });
     /* Achsen */
     f = mk('Achsen zuordnen'); const ax = document.createElement('div'); ax.className = 'padlist'; f.appendChild(ax);
