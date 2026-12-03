@@ -396,6 +396,79 @@ body.neon .knob { background: rgba(0, 240, 255, .75); }
 body.neon .ringcap { color: var(--accent); }
 body.neon .scroll::-webkit-scrollbar-thumb { background: rgba(0, 240, 255, .4); border-radius: 0; }
 
+/* ======================= STUDIO THEME (default, body.studio): light, flat, editorial ======================= */
+body.studio { --bg: #eceae4; --panel: #fbfaf7; --panel-solid: #fbfaf7; --ink: #15161a; --muted: #6b6d75; --line: #15161a;
+  --accent: #ff4f1f; --accent2: #ff4f1f; --accent-ink: #ffffff; --go: #0a8f5b; --warn: #b87500; --bad: #d4202f;
+  --font: "Avenir Next", "Helvetica Neue", "Segoe UI", Helvetica, Arial, sans-serif; --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace; color-scheme: light; }
+body.studio, body.studio #app { background: var(--bg); color: var(--ink); }
+body.studio .screen { background: var(--bg); background-image: radial-gradient(rgba(21, 22, 26, .13) 1px, transparent 1.2px); background-size: 22px 22px; color: var(--ink); }
+body.studio .screen.center { background: rgba(236, 234, 228, .92); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+body.studio .menu-head { background: transparent; border-bottom: 2px solid var(--ink); -webkit-backdrop-filter: none; backdrop-filter: none; }
+body.studio .brand h1 { background: none; -webkit-text-fill-color: var(--ink); color: var(--ink); font-weight: 900; letter-spacing: -.035em; text-shadow: none; font-size: 30px; }
+body.studio .brand p, body.studio .menu-head h2 + p { color: var(--muted); letter-spacing: 0; text-transform: none; }
+body.studio .brand svg { filter: none; } body.studio .brand svg g { stroke: var(--accent); }
+body.studio .menu-head h2 { font-weight: 900; letter-spacing: -.03em; text-shadow: none; }
+body.studio .btn { border-radius: 10px; background: #fff; border: 2px solid var(--ink); color: var(--ink); box-shadow: 3px 3px 0 var(--ink); font-weight: 800; letter-spacing: 0; text-transform: none; clip-path: none; transition: transform .08s, box-shadow .08s; }
+body.studio .btn:hover { background: #fff; border-color: var(--ink); box-shadow: 3px 3px 0 var(--ink); }
+body.studio .btn:active { transform: translate(3px, 3px); box-shadow: 0 0 0 var(--ink); background: #f3f1ea; }
+body.studio .btn.primary { background: var(--accent); color: #fff; border-color: var(--ink); box-shadow: 3px 3px 0 var(--ink); }
+body.studio .btn.primary:hover { filter: none; }
+body.studio .seg { border-radius: 10px; background: #fff; border: 2px solid var(--ink); box-shadow: none; padding: 2px; }
+body.studio .seg button { border-radius: 7px; color: var(--ink); font-weight: 700; }
+body.studio .seg button.on { background: var(--ink); color: #fff; box-shadow: none; }
+body.studio .cards { gap: 22px; }
+body.studio .card { border-radius: 14px; background: #fff; border: 2px solid var(--ink); box-shadow: 5px 5px 0 var(--ink); clip-path: none; color: var(--ink); transition: transform .1s, box-shadow .1s; }
+body.studio .card:hover { transform: translate(-2px, -2px); box-shadow: 7px 7px 0 var(--accent); border-color: var(--ink); background: #fff; }
+body.studio .card:active { transform: translate(5px, 5px); box-shadow: 0 0 0 var(--ink); border-color: var(--ink); }
+body.studio .card canvas { border-bottom: 2px solid var(--ink); filter: none; }
+body.studio .card h3 { font-weight: 900; letter-spacing: -.02em; text-transform: none; }
+body.studio .card p, body.studio .card .row { color: var(--muted); }
+body.studio .online-banner { border-radius: 14px; background: #fff; border: 2px solid var(--ink); box-shadow: 5px 5px 0 var(--ink); clip-path: none; color: var(--ink); }
+body.studio .online-banner:hover { box-shadow: 7px 7px 0 var(--ink); }
+body.studio .online-banner:active { transform: translate(5px, 5px); box-shadow: 0 0 0 var(--ink); }
+body.studio .online-banner.story { background: #ffd9a8; border-color: var(--ink); }
+body.studio .online-banner.quick { background: var(--accent); color: #fff; border-color: var(--ink); }
+body.studio .online-banner.quick .ob-s { color: #ffe3d9; } body.studio .online-banner.quick .ob-go { background: #fff; color: var(--ink); }
+body.studio .ob-t { font-weight: 900; letter-spacing: -.02em; text-transform: none; } body.studio .ob-s { color: var(--muted); }
+body.studio .ob-go { border-radius: 8px; background: var(--ink); color: #fff; border: 0; text-transform: none; letter-spacing: 0; }
+body.studio .online-banner.story .ob-go { background: var(--ink); color: #fff; }
+body.studio .panel { border-radius: 18px; background: #fff; border: 2px solid var(--ink); box-shadow: 6px 6px 0 var(--ink); clip-path: none; color: var(--ink); }
+body.studio .grp h3 { color: var(--ink); border-left: 0; padding-left: 0; letter-spacing: .14em; font-weight: 900; }
+body.studio .grp h3::after { content: ""; display: block; height: 2px; background: var(--ink); margin-top: 6px; }
+body.studio .field { border-radius: 12px; background: #fff; border: 2px solid var(--ink); box-shadow: none; clip-path: none; }
+body.studio .field label, body.studio .field .lbl { text-transform: none; letter-spacing: 0; font-weight: 800; }
+body.studio .field .val { color: var(--accent); } body.studio .field small, body.studio .menu-foot { color: var(--muted); }
+body.studio .dcard { border-radius: 14px; background: #fff; border: 2px solid var(--ink); clip-path: none; color: var(--ink); }
+body.studio .dcard.on { background: #ffe6dc; border-color: var(--accent); box-shadow: 4px 4px 0 var(--accent); }
+body.studio .dcard h4 small { color: var(--accent); } body.studio .dcard p { color: var(--muted); }
+body.studio .bar { background: rgba(21, 22, 26, .12); border-radius: 4px; } body.studio .bar i { background: var(--ink); }
+body.studio input[type=range]::-webkit-slider-runnable-track { background: rgba(21, 22, 26, .22); height: 6px; border-radius: 3px; }
+body.studio input[type=range]::-webkit-slider-thumb { background: var(--accent); border: 3px solid var(--ink); box-shadow: none; width: 28px; height: 28px; border-radius: 50%; margin-top: -11px; }
+body.studio .txt, body.studio input.txt, body.studio textarea.txt, body.studio select { border-radius: 10px; background: #fff; border: 2px solid var(--ink); color: var(--ink); }
+body.studio .txt:focus, body.studio select:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(255, 79, 31, .25); }
+body.studio .lbrow { border-radius: 12px; background: #fff; border: 2px solid var(--ink); }
+body.studio .lbrow.me { background: #ffe6dc; border-color: var(--accent); box-shadow: 3px 3px 0 var(--accent); }
+body.studio .lbtime { color: var(--ink); } body.studio .lbdrone { color: var(--muted); }
+body.studio .lbrow:nth-child(1) .lbpos { color: #c98a00; } body.studio .lbrow:nth-child(2) .lbpos { color: #7d8189; } body.studio .lbrow:nth-child(3) .lbpos { color: #b0652a; }
+body.studio .chipbtn { border-radius: 8px; border: 2px solid var(--ink); background: #fff; color: var(--ink); }
+body.studio .spin { border-color: rgba(21, 22, 26, .15); border-top-color: var(--accent); }
+body.studio .scroll::-webkit-scrollbar-thumb { background: var(--ink); }
+body.studio #loading, body.studio .loading { color: var(--ink); }
+/* in-flight HUD: flat light chips so numbers stay readable over any sky */
+body.studio .pill, body.studio .racebox, body.studio .hud-b, body.studio .tips { border-radius: 10px; background: rgba(251, 250, 247, .92); color: var(--ink); border: 2px solid var(--ink); box-shadow: 3px 3px 0 rgba(21, 22, 26, .85); -webkit-backdrop-filter: none; backdrop-filter: none; text-shadow: none; }
+body.studio .pill i, body.studio .osd-l, body.studio .rb-l, body.studio .rb-time span { color: var(--muted); }
+body.studio .rb-time b { color: var(--go); }
+body.studio .toast { border-radius: 10px; background: #fbfaf7; color: var(--ink); border: 2px solid var(--ink); box-shadow: 4px 4px 0 var(--ink); text-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+body.studio .toast.go { color: var(--go); border-color: var(--go); box-shadow: 4px 4px 0 var(--go); } body.studio .toast.warn { color: var(--warn); } body.studio .toast.bad { color: var(--bad); }
+body.studio .chip { border-radius: 999px; background: var(--accent); color: #fff; border: 2px solid var(--ink); box-shadow: 3px 3px 0 var(--ink); }
+body.studio .ibtn { border-radius: 12px; background: rgba(251, 250, 247, .94); color: var(--ink); border: 2px solid var(--ink); box-shadow: 3px 3px 0 rgba(21, 22, 26, .85); -webkit-backdrop-filter: none; backdrop-filter: none; }
+body.studio .ibtn:active { background: #ffe6dc; transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--ink); }
+body.studio .ring { border-radius: 30%; border: 3px solid rgba(251, 250, 247, .85); background: rgba(21, 22, 26, .22); }
+body.studio .ring::before, body.studio .ring::after { background: rgba(251, 250, 247, .5); }
+body.studio .ring.on { border-color: var(--accent); background: rgba(255, 79, 31, .22); }
+body.studio .knob { background: #fbfaf7; border: 3px solid var(--ink); box-shadow: none; } body.studio .ring.on .knob { background: var(--accent); }
+body.studio .ringcap { color: #fff; text-shadow: 0 1px 4px #000; }
+
 </style>
 </head>
 <body>
@@ -2438,7 +2511,7 @@ function applyEnvironment(map) {
 'use strict';
 /* ===== Spiel-Logik ===== */
 const settings = Object.assign({
-  ver: 2, tough: 3.5, propfx: true, fixed: true, drone: 'nazgul', fmode: 'acro', fov: 108, tilt: 30, analog: false, theme: 'neon', ah: true, autoarm: true, angle: 55, rpC: 200, rpM: 800, rpE: 0.3, yC: 180, yM: 600, yE: 0.2, quality: 1, sound: true, battery: true, wind: 1, layout: 2, gm: 'free'
+  ver: 2, tough: 3.5, propfx: true, fixed: true, drone: 'nazgul', fmode: 'acro', fov: 108, tilt: 30, analog: false, theme: 'studio', ah: true, autoarm: true, angle: 55, rpC: 200, rpM: 800, rpE: 0.3, yC: 180, yM: 600, yE: 0.2, quality: 1, sound: true, battery: true, wind: 1, layout: 2, gm: 'free'
 }, (() => { try { return JSON.parse(localStorage.getItem('fpv.settings') || '{}'); } catch (e) { return {}; } })());
 settings.mods = Object.assign({ grav: 1, thr: 1, time: 1, infbat: false, big: false, trail: false }, settings.mods);
 settings.bots = Object.assign({ count: 0, skill: 1 }, settings.bots);
@@ -2450,7 +2523,7 @@ settings.gp = Object.assign({ mounted: false, setup: false, res: 720, fps: 30, f
 settings.custom = Object.assign({}, DEFAULT_CUSTOM, settings.custom); settings.custom.gopro = settings.gp.mounted; PROFILES.custom = makeCustomProfile(settings.custom);
 if (!PROFILES[settings.drone]) settings.drone = 'nazgul';
 if (!(settings.ver >= 2)) { settings.ver = 2; settings.fmode = 'acro'; settings.fixed = true; }
-function applyTheme() { try { document.body.classList.toggle('neon', settings.theme !== 'premium'); } catch (e) { } }
+function applyTheme() { try { const t = settings.theme === 'neon' || settings.theme === 'premium' ? settings.theme : 'studio'; document.body.classList.toggle('neon', t === 'neon'); document.body.classList.toggle('studio', t === 'studio'); } catch (e) { } }
 function saveSettings() { Store.set('fpv.settings', JSON.stringify(settings)); }
 function loadBest(id) { try { const v = parseFloat(localStorage.getItem('fpv.best.' + id)); return isFinite(v) ? v : null; } catch (e) { return null; } }
 function saveBest(id, t) { Store.set('fpv.best.' + id, String(t)); }
@@ -2618,17 +2691,27 @@ function forceCrash() { if (!drone.crashed) { drone.crashed = true; armed = fals
 /* ---------- Kamera ---------- */
 function onCamChange() {
   chaseHead.copy(drone.heading); chasePos.copy(drone.pos).addScaledVector(drone.heading, -3.6); chasePos.y += 1.3; obsInit = false;
-  UI.camLabel(['FPV', 'Chase', 'Observer'][camMode]);
+  UI.camLabel(camMode === 3 ? 'BOT ' + Bots.nameOf(Bots.spec).toUpperCase() : ['FPV', 'Chase', 'Observer'][camMode]);
 }
-function cycleCam() { camMode = (camMode + 1) % 3; onCamChange(); }
+const canWatchBots = () => !armed || drone.crashed || drone.pos.y - world.groundHeight(drone.pos.x, drone.pos.z) < 1.5;
+function cycleCam() {
+  const nb = Bots.count;
+  if (camMode === 2 && nb > 0) { if (canWatchBots()) { camMode = 3; Bots.spec = 0; UI.toast('Bot view: watch from the bots\' cockpit. Tap the camera button for the next bot.'); } else { UI.toast('Land or disarm to watch the bots.', 'warn'); camMode = 0; } }
+  else if (camMode === 3) { if (Bots.spec + 1 < nb) Bots.spec++; else camMode = 0; }
+  else camMode = (camMode + 1) % 3;
+  onCamChange();
+}
 function updateCamera(dt) {
   const d = drone; let fov;
+  if (camMode === 3 && (!Bots.count || !canWatchBots())) { camMode = 0; onCamChange(); }
   if (camMode === 0) {
     fov = fpvVFov();
     camTilt.setFromAxisAngle(AX, settings.tilt * DEG);
     camera.position.copy(d.pos).add(tmpV.set(0, 0.025, -0.075).applyQuaternion(d.q));
     camera.quaternion.copy(d.q).multiply(camTilt);
     if (shake > 0.0004) { camera.rotateX((Math.random() - 0.5) * shake); camera.rotateY((Math.random() - 0.5) * shake); camera.rotateZ((Math.random() - 0.5) * shake * 1.5); shake *= Math.exp(-dt * 7); }
+  } else if (camMode === 3 && Bots.cam(camera)) {
+    fov = fpvVFov();
   } else if (camMode === 1) {
     fov = 68;
     chaseHead.lerp(d.heading, 1 - Math.exp(-dt * 3.2)); chaseHead.y = 0; if (chaseHead.lengthSq() < 1e-4) chaseHead.copy(d.heading); chaseHead.normalize();
@@ -2990,7 +3073,7 @@ const UI = (() => {
   function vibrate(ms) { if (vibrateOk) try { navigator.vibrate(ms); } catch (e) { } }
   function error(msg) { const e = $('err'); e.hidden = false; e.textContent = 'Error: ' + msg; }
   const modeName = { stabil: 'STABLE', angle: 'ANGLE', horizon: 'HORIZON', acro: 'ACRO' }, MODES = ['stabil', 'angle', 'horizon', 'acro'];
-  function hudStatic() { $('b-mode').textContent = modeName[settings.fmode]; $('h-race').hidden = !race.on; camLabel(['FPV', 'Chase', 'Observer'][camMode]); }
+  function hudStatic() { $('b-mode').textContent = modeName[settings.fmode]; $('h-race').hidden = !race.on; camLabel(camMode === 3 ? 'BOT ' + Bots.nameOf(Bots.spec).toUpperCase() : ['FPV', 'Chase', 'Observer'][camMode]); }
   function camLabel(t) { $('cam-l').textContent = t; }
   function armLabel() {
     const a = $('o-arm'); a.textContent = armed ? 'ARMED' : 'DISARMED'; a.className = armed ? 'on' : 'off';
@@ -3092,7 +3175,7 @@ const UI = (() => {
     const b = $('set-body'), keep = $('set-body').parentElement ? b.scrollTop : 0; b.innerHTML = '';
     /* Design */
     let g0 = document.createElement('div'); g0.className = 'grp'; g0.innerHTML = '<h3>Look</h3>'; const r0 = document.createElement('div'); r0.className = 'rows'; g0.appendChild(r0); b.appendChild(g0);
-    { const f0 = field('Design', r0); seg(f0, [['neon', 'Neon'], ['premium', 'Premium']], settings.theme === 'premium' ? 'premium' : 'neon', v => { settings.theme = v; saveSettings(); applyTheme(); }); const h0 = document.createElement('small'); h0.textContent = 'Neon: sharp cyber look. Premium: soft dark glass with gold.'; f0.appendChild(h0); }
+    { const f0 = field('Design', r0); seg(f0, [['studio', 'Studio (light)'], ['neon', 'Neon'], ['premium', 'Premium']], settings.theme === 'neon' || settings.theme === 'premium' ? settings.theme : 'studio', v => { settings.theme = v; saveSettings(); applyTheme(); }); const h0 = document.createElement('small'); h0.textContent = 'Studio: clean light look. Neon: sharp cyber look. Premium: soft dark glass with gold.'; f0.appendChild(h0); }
     /* Drohnen */
     let g = document.createElement('div'); g.className = 'grp'; g.innerHTML = '<h3>Drone</h3>'; const dr = document.createElement('div'); dr.className = 'drones'; g.appendChild(dr); b.appendChild(g);
     for (const id of Object.keys(PROFILES)) {
@@ -4342,7 +4425,7 @@ const PhoneApps = (() => {
 const BOT_NAMES = ['Falke', 'Blitz', 'Viper', 'Nova', 'Echo'], BOT_COLS = ['#ff4040', '#35d6ff', '#7dff5c', '#ffd23a', '#c26bff'];
 const SKILLS = [['Beginner', 0.55], ['Advanced', 0.78], ['Pro', 1.0]];
 const Bots = (() => {
-  let list = [], path = null, tagBox = null, lbEl = null, lbT = 0, go = false, trail = null, trailN = 0;
+  let spec = 0, list = [], path = null, tagBox = null, lbEl = null, lbT = 0, go = false, trail = null, trailN = 0;
   const _q = new THREE.Quaternion(), _e = new THREE.Euler(0, 0, 0, 'YXZ'), _v = new V3();
   const cfg = () => settings.bots;
   function ensureUI() {
@@ -4367,7 +4450,31 @@ const Bots = (() => {
     for (let i = 0; i < n; i++) { const a = pts[i], b = pts[(i + 1) % n]; const dx = b[0] - a[0], dy = b[1] - a[1], dz = b[2] - a[2], l = Math.hypot(dx, dy, dz) || 1e-6; cum.push(cum[i] + l); tan.push([dx / l, dy / l, dz / l]); }
     for (let i = 0; i < n; i++) { const a = tan[i], b = tan[(i + 1) % n], ang = Math.acos(clamp(a[0] * b[0] + a[1] * b[1] + a[2] * b[2], -1, 1)), ds = cum[i + 1] - cum[i]; cap.push(Math.sqrt(30 / Math.max(ang / Math.max(ds, 0.1), 1e-4))); }
     const lim = cap.map((_, i) => { let m = 1e9; for (let j = 0; j < 14; j++) m = Math.min(m, cap[(i + j) % n]); return m; });
-    return { pts, cum, tan, lim, n, L: cum[n], gi: gi || [0] };
+    return { pts, cum, tan, lim, n, L: cum[n], gi: gi || [0], lift: liftOver(pts, tan) };
+  }
+  /* Bots must not fly through walls: raise the racing line over anything solid (smoothly), checked on a bot-sized sphere */
+  function liftOver(pts, tan) {
+    const n = pts.length, R = 1.2, lift = new Float32Array(n), blocked = (x, y, z) => !!world.hitTest(new V3(x, y, z), R);
+    const need = (i, cur) => {
+      const a = pts[i], c = pts[(i + 1) % n], tg = tan[i], rx = tg[2], rz = -tg[0], rl = Math.hypot(rx, rz) || 1;
+      for (let dy = cur; dy <= 120; dy += 1.5) {
+        let ok = true;
+        for (const u of [0, 0.25, 0.5, 0.75]) { for (const o of [-3, 0, 3]) { if (blocked(a[0] + (c[0] - a[0]) * u + rx / rl * o, a[1] + (c[1] - a[1]) * u + dy, a[2] + (c[2] - a[2]) * u + rz / rl * o)) { ok = false; break; } } if (!ok) break; }
+        if (ok) return dy;
+      }
+      return cur; /* no free space above (e.g. a roof): keep the original line */
+    };
+    try {
+      for (let pass = 0; pass < 6; pass++) {
+        let any = false; for (let i = 0; i < n; i++) { const v = need(i, lift[i]); if (v > lift[i]) { lift[i] = v; any = true; } }
+        if (!any) break;
+        const D = 10, B = 6, t1 = new Float32Array(n), t2 = new Float32Array(n);
+        for (let i = 0; i < n; i++) { let m = 0; for (let k = -D; k <= D; k++) m = Math.max(m, lift[(i + k + n) % n]); t1[i] = m; }
+        for (let i = 0; i < n; i++) { let sum = 0; for (let k = -B; k <= B; k++) sum += t1[(i + k + n) % n]; t2[i] = sum / (2 * B + 1); }
+        for (let i = 0; i < n; i++) lift[i] = Math.max(lift[i], t2[i]);
+      }
+    } catch (e) { }
+    return lift;
   }
   const sample = s => { const L = path.L; s = ((s % L) + L) % L; let lo = 0, hi = path.n; while (hi - lo > 1) { const m = (lo + hi) >> 1; if (path.cum[m] <= s) lo = m; else hi = m; } return lo; };
   function clear() {
@@ -4418,7 +4525,7 @@ const Bots = (() => {
       else {
         const L = path.L, s = ((b.s % L) + L) % L, i = sample(b.s), a = path.pts[i], c = path.pts[(i + 1) % path.n], u = (s - path.cum[i]) / Math.max(path.cum[i + 1] - path.cum[i], 1e-6);
         const tg = path.tan[i], rx = tg[2], rz = -tg[0], rl = Math.hypot(rx, rz) || 1, off = b.off * Math.sin(Math.PI * clamp((i % 22 + u) / 22, 0, 1));
-        pos.set(a[0] + (c[0] - a[0]) * u + rx / rl * off, a[1] + (c[1] - a[1]) * u, a[2] + (c[2] - a[2]) * u + rz / rl * off);
+        pos.set(a[0] + (c[0] - a[0]) * u + rx / rl * off, a[1] + (c[1] - a[1]) * u + path.lift[i] * (1 - u) + path.lift[(i + 1) % path.n] * u, a[2] + (c[2] - a[2]) * u + rz / rl * off);
         const gy = world.groundHeight(pos.x, pos.z) + 0.9; if (pos.y < gy) pos.y = gy; yawT = Math.atan2(-tg[0], -tg[2]);
       }
       if (!running && b.s < 0) pos.set(b.sx, b.sy + (go ? 0.0 : 0), b.sz);
@@ -4426,6 +4533,7 @@ const Bots = (() => {
       let dy = yawT - b.yaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); const yr = dy / Math.max(dt, 1e-3); b.yaw += dy * Math.min(1, dt * 8);
       b.roll += (clamp(yr * 0.22, -1.0, 1.0) - b.roll) * Math.min(1, dt * 6); b.pitch += (-clamp(b.v / 34, 0, 1) * 0.75 - b.pitch) * Math.min(1, dt * 5);
       _e.set(b.pitch, b.yaw, b.roll, 'YXZ'); b.model.quaternion.setFromEuler(_e); b.model.position.copy(b.cur);
+      b.model.visible = !(camMode === 3 && spec === b.i);
       ledApply(b.model, t, { mode: 'solid', color: b.col, bright: 1 });
       const u2 = running ? 0.5 + b.v / 70 : (go ? 0.12 : 0), pr = b.model.userData.props; for (let k = 0; k < 4; k++) { pr[k].pg.rotation.y += pr[k].dir * (u2 * 90 + 3) * dt; propState(pr[k], u2); }
       b.prog = botProg(b);
@@ -4463,7 +4571,13 @@ const Bots = (() => {
     P.needsUpdate = C.needsUpdate = true; trail.geometry.setDrawRange(0, trailN);
   }
   function trailClear() { trailN = 0; }
-  return { spawn, clear, restart, update, render, trailUpdate, trailClear, get count() { return list.length; } };
+  /* Bot view: put the camera in a bot's cockpit (FPV from the bot) */
+  function cam(c) {
+    const b = list[spec]; if (!b) return false;
+    c.position.copy(b.cur).add(_v.set(0, 0.06, -0.4).applyQuaternion(b.model.quaternion));
+    c.quaternion.copy(b.model.quaternion).multiply(_q.setFromAxisAngle(new V3(1, 0, 0), (settings.tilt + 15) * DEG)); return true;
+  }
+  return { cam, get path() { return path; }, get spec() { return spec; }, set spec(v) { spec = v; }, nameOf: i => (list[i] ? list[i].name : ''), spawn, clear, restart, update, render, trailUpdate, trailClear, get count() { return list.length; } };
 })();
 
 'use strict';

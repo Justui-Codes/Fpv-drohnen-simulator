@@ -41,3 +41,6 @@ Menu → Leaderboard: top 10 lap times per map (Race mode, mods off, one entry p
 
 ## Invite links / private lobbies
 Hosting a room shows the CrazyGames invite button (`showInviteButton({room})`). A friend who opens the invite link joins that room automatically; a party leader opening "play together" gets a new room created automatically (`isInstantMultiplayer`). Rooms are reachable only by their 4-letter code or the link, so you can tick **"The game supports private lobbies"**. Lobby size: 1–8 pilots.
+
+## Notes (latest)
+Default design is the light "Studio" theme (Settings → Look: Studio / Neon / Premium). Bots fly over solid obstacles instead of through them, and the camera button cycles through a "Bot view" (cockpit camera of each bot) when bots are on and you are landed or disarmed.
