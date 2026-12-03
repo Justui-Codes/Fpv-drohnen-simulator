@@ -38,3 +38,6 @@ Select **"Yes, using the Data Module from the CrazyGames SDK"**. Settings, story
 
 ## Leaderboard
 Menu → Leaderboard: top 10 lap times per map (Race mode, mods off, one entry per pilot name). It is stored per player account/device through the Data Module, not a global server ranking.
+
+## Invite links / private lobbies
+Hosting a room shows the CrazyGames invite button (`showInviteButton({room})`). A friend who opens the invite link joins that room automatically; a party leader opening "play together" gets a new room created automatically (`isInstantMultiplayer`). Rooms are reachable only by their 4-letter code or the link, so you can tick **"The game supports private lobbies"**. Lobby size: 1–8 pilots.

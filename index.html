@@ -275,6 +275,62 @@ body.padmode .zone, body.padmode .ring { display: none; }
 .lbpos { font-weight: 800; } .lbname { font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .lbdrone { color: var(--muted); font-size: 13px; } .lbtime { text-align: right; font-variant-numeric: tabular-nums; font-weight: 800; }
 @media (max-width: 560px) { .lbdrone { display: none; } .lbrow { grid-template-columns: 44px 1fr 92px; } }
 
+/* ======================= PREMIUM THEME (overrides) ======================= */
+:root {
+  --bg: #07090f; --panel: rgba(18, 22, 36, .72); --panel-solid: #121828; --ink: #f4f6fb; --muted: #9aa6bd; --line: rgba(255, 255, 255, .1);
+  --accent: #ffb020; --accent2: #ff7a18; --accent-ink: #1a1000; --go: #3dffb0; --glow: 0 0 0 1px rgba(255, 176, 32, .35), 0 10px 40px -10px rgba(255, 140, 20, .45);
+  --font: "SF Pro Display", -apple-system, BlinkMacSystemFont, "Segoe UI Variable", "Segoe UI", system-ui, Roboto, sans-serif;
+}
+.screen { background:
+  radial-gradient(1000px 520px at 88% -10%, rgba(255, 150, 30, .22), transparent 62%),
+  radial-gradient(900px 560px at -10% 110%, rgba(90, 120, 255, .16), transparent 60%),
+  radial-gradient(700px 400px at 50% 50%, rgba(61, 255, 176, .04), transparent 70%),
+  linear-gradient(180deg, #0a0e18 0%, #06080e 100%); }
+.screen.center { background: rgba(5, 7, 12, .8); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
+.panel { background: linear-gradient(160deg, rgba(30, 36, 58, .92), rgba(14, 18, 30, .96)); border: 1px solid rgba(255, 255, 255, .12); border-radius: 26px; box-shadow: 0 30px 80px -20px rgba(0, 0, 0, .8), inset 0 1px 0 rgba(255, 255, 255, .08); }
+.menu-head { border-bottom: 1px solid rgba(255, 255, 255, .06); background: linear-gradient(180deg, rgba(255, 255, 255, .035), transparent); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+.brand h1 { font-weight: 800; letter-spacing: -.02em; background: linear-gradient(95deg, #fff 30%, #ffc766 100%); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+.brand p { letter-spacing: .02em; }
+.brand svg { filter: drop-shadow(0 0 14px rgba(255, 176, 32, .55)); }
+.menu-head h2 { font-weight: 800; letter-spacing: -.01em; }
+.btn { border-radius: 16px; background: linear-gradient(180deg, rgba(255, 255, 255, .1), rgba(255, 255, 255, .04)); border: 1px solid rgba(255, 255, 255, .14); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .08); transition: transform .12s, box-shadow .2s, border-color .2s, background .2s; letter-spacing: .01em; }
+.btn:hover { border-color: rgba(255, 176, 32, .55); box-shadow: 0 8px 30px -12px rgba(255, 150, 30, .55); }
+.btn:active { transform: scale(.97); }
+.btn.primary { background: linear-gradient(135deg, var(--accent), var(--accent2)); border-color: transparent; color: var(--accent-ink); box-shadow: var(--glow), inset 0 1px 0 rgba(255, 255, 255, .45); }
+.btn.primary:hover { filter: brightness(1.08); }
+.seg { background: rgba(255, 255, 255, .05); border-color: rgba(255, 255, 255, .1); border-radius: 16px; box-shadow: inset 0 1px 6px rgba(0, 0, 0, .4); }
+.seg button.on { background: linear-gradient(135deg, var(--accent), var(--accent2)); color: var(--accent-ink); box-shadow: 0 4px 16px -4px rgba(255, 140, 20, .7); }
+.cards { gap: 20px; }
+.card { border-radius: 24px; background: linear-gradient(170deg, rgba(30, 36, 58, .9), rgba(15, 19, 32, .95)); border: 1px solid rgba(255, 255, 255, .09); box-shadow: 0 18px 50px -24px rgba(0, 0, 0, .9), inset 0 1px 0 rgba(255, 255, 255, .06); transition: transform .2s cubic-bezier(.2, .8, .2, 1), box-shadow .25s, border-color .25s; }
+.card:hover { transform: translateY(-4px); border-color: rgba(255, 176, 32, .5); box-shadow: 0 26px 60px -22px rgba(255, 140, 20, .45), inset 0 1px 0 rgba(255, 255, 255, .1); }
+.card:active { transform: scale(.985); }
+.card canvas { border-bottom: 1px solid rgba(255, 255, 255, .06); }
+.card h3 { font-weight: 800; letter-spacing: -.01em; }
+.card .row { letter-spacing: .04em; }
+.online-banner { border-radius: 24px; border: 1px solid rgba(61, 255, 176, .4); background: linear-gradient(105deg, rgba(61, 255, 176, .16), rgba(80, 110, 255, .1)); box-shadow: 0 16px 50px -26px rgba(61, 255, 176, .5), inset 0 1px 0 rgba(255, 255, 255, .08); transition: transform .15s, box-shadow .25s; }
+.online-banner:hover { box-shadow: 0 20px 60px -22px rgba(61, 255, 176, .6), inset 0 1px 0 rgba(255, 255, 255, .1); }
+.online-banner.story { border-color: rgba(255, 176, 32, .5); background: linear-gradient(105deg, rgba(255, 176, 32, .22), rgba(255, 90, 40, .1)); box-shadow: 0 16px 50px -26px rgba(255, 140, 20, .55), inset 0 1px 0 rgba(255, 255, 255, .08); }
+.online-banner.quick { background: linear-gradient(120deg, #ffc23d, #ff7a18 70%, #ff5a2a); box-shadow: 0 20px 60px -20px rgba(255, 120, 20, .75), inset 0 1px 0 rgba(255, 255, 255, .5); }
+.ob-t { letter-spacing: -.01em; }
+.ob-go { border-radius: 999px; font-weight: 800; letter-spacing: .04em; }
+.pill, .racebox, .hud-b, .toast, .tips { -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); background: rgba(10, 14, 24, .6); border-color: rgba(255, 255, 255, .12); box-shadow: 0 8px 30px -14px rgba(0, 0, 0, .8); }
+.toast.go { box-shadow: 0 0 30px -6px rgba(61, 255, 176, .5); }
+.ibtn { -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); border-color: rgba(255, 255, 255, .14); }
+.chip { border-color: rgba(255, 176, 32, .7); box-shadow: 0 0 20px -6px rgba(255, 176, 32, .5); }
+.ring.on { border-color: rgba(255, 176, 32, .9); background: rgba(255, 176, 32, .12); }
+.ring.on .knob { background: linear-gradient(135deg, var(--accent), var(--accent2)); box-shadow: 0 0 20px rgba(255, 150, 30, .7); }
+.lbrow { border-radius: 16px; background: linear-gradient(100deg, rgba(255, 255, 255, .07), rgba(255, 255, 255, .03)); }
+.lbrow.me { border-color: var(--accent); box-shadow: 0 0 24px -8px rgba(255, 176, 32, .6); }
+.txt, input.txt, textarea.txt, select { border-radius: 14px; border: 1px solid rgba(255, 255, 255, .14); background: rgba(255, 255, 255, .05); }
+.txt:focus, select:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(255, 176, 32, .25); }
+.menu-foot { color: var(--muted); }
+.scroll { scrollbar-width: thin; scrollbar-color: rgba(255, 255, 255, .2) transparent; }
+.scroll::-webkit-scrollbar { width: 8px; } .scroll::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, .18); border-radius: 8px; }
+@keyframes premIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+.screen:not([hidden]) .menu-body > *, .screen:not([hidden]) .set-body > * { animation: premIn .45s cubic-bezier(.2, .8, .2, 1) both; }
+.cards > .card:nth-child(2) { animation-delay: .05s; } .cards > .card:nth-child(3) { animation-delay: .1s; } .cards > .card:nth-child(4) { animation-delay: .15s; }
+@media (prefers-reduced-motion: reduce) { .screen:not([hidden]) .menu-body > *, .screen:not([hidden]) .set-body > * { animation: none; } .card:hover { transform: none; } }
+
 </style>
 </head>
 <body>
@@ -407,7 +463,7 @@ body.padmode .zone, body.padmode .ring { display: none; }
     </div>
   </section>
 
-  <section id="lb" class="screen" hidden>
+  <section id="board" class="screen" hidden>
     <header class="menu-head"><div><h2>Leaderboard</h2><p style="margin:2px 0 0;color:var(--muted)">Fastest lap times in Race mode (saved on your account / device)</p></div><button class="btn" id="lb-back" type="button">Back</button></header>
     <div class="scroll set-body">
       <div class="field"><label for="lb-name"><span>Your pilot name</span></label><input id="lb-name" class="txt" type="text" maxlength="12" autocomplete="off" spellcheck="false"></div>
@@ -2859,7 +2915,7 @@ function drawThumb(c, kind) {
 
 const UI = (() => {
   let returnTo = 'menu', toastT = 0, tipsT = 0, tipsShown = 0, vibrateOk = !!navigator.vibrate;
-  const show = name => { for (const id of ['menu', 'settings', 'pause', 'online', 'story', 'brief', 'storyres', 'lb']) $(id).hidden = id !== name; };
+  const show = name => { for (const id of ['menu', 'settings', 'pause', 'online', 'story', 'brief', 'storyres', 'board']) $(id).hidden = id !== name; };
   function toast(msg, cls) {
     const t = $('toast'); t.textContent = msg; t.className = 'toast show ' + (cls || '');
     clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 2200);
@@ -3204,7 +3260,7 @@ const UI = (() => {
       b.addEventListener('click', () => { settings.gm = b.dataset.v; saveSettings(); $('seg-gm').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); });
     });
     $('m-settings').addEventListener('click', () => openSettings('menu'));
-    $('m-lb').addEventListener('click', () => { lbMap = lbMap || MAPS[0].id; lbRender(); show('lb'); });
+    $('m-lb').addEventListener('click', () => { lbMap = lbMap || MAPS[0].id; lbRender(); show('board'); });
     $('lb-back').addEventListener('click', () => show('menu'));
     $('lb-name').addEventListener('input', e => { settings.name = Board.clean(e.target.value); saveSettings(); lbRender(true); });
     $('m-quick').addEventListener('click', () => { startMap('meadow', { race: false }); });
@@ -3446,7 +3502,7 @@ const Online = (() => {
   /* ---------- Lobby-Oberfläche ---------- */
   function toLobbyScreen() { inGame = false; if (typeof state !== 'undefined' && state === 'play') toMenu(); UI.show('online'); }
   function showLobby() {
-    $('on-start').hidden = true; $('on-start2').hidden = true; $('on-lobby').hidden = false; $('on-code').textContent = code; $('on-invite').hidden = !(manual && isHost); $('on-share').hidden = manual; renderLobby();
+    $('on-start').hidden = true; $('on-start2').hidden = true; $('on-lobby').hidden = false; $('on-code').textContent = code; $('on-invite').hidden = !(manual && isHost); $('on-share').hidden = manual; renderLobby(); if (isHost && !manual) CG.showInvite(code); if (isHost) CG.showInvite(code);
     UI.show('online');
   }
   function renderLobby() {
@@ -3555,7 +3611,7 @@ const Online = (() => {
     });
   }
   function leave(quiet) {
-    clearTimeout(joinTimer);
+    clearTimeout(joinTimer); CG.hideInvite();
     try { conns.forEach(c => c.close()); } catch (e) { }
     try { if (hostConn) hostConn.close(); } catch (e) { }
     try { if (peer) peer.destroy(); } catch (e) { }
@@ -4355,7 +4411,19 @@ const CG = (() => {
     /* Einladungslink: ?room=CODE wird vom SDK als Parameter geliefert */
     try { const r = sdk.game.getInviteParam && sdk.game.getInviteParam('room'); if (r) { $('on-code-in').value = String(r).toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 4); } } catch (e) { }
   }
-  function loaded() { if (ready) safe(() => sdk.game.loadingStop()); if (ready) { let first = true; try { first = !localStorage.getItem('fpv.coach') && !localStorage.getItem('fpv.settings'); } catch (e) { } if (first) setTimeout(() => { if (state === 'menu') $('m-quick').click(); }, 400); } }
+  const instant = () => { try { return !!(ready && sdk.game.isInstantMultiplayer); } catch (e) { return false; } };
+  const roomParam = () => { try { const r = ready && sdk.game.getInviteParam && sdk.game.getInviteParam('room'); return r ? String(r).toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 4) : ''; } catch (e) { return ''; } };
+  /* CrazyGames invite button: shown while hosting a room, gives friends a link that joins the room directly */
+  function showInvite(code) { if (ready && code && sdk.game.showInviteButton) safe(() => sdk.game.showInviteButton({ room: code })); }
+  function hideInvite() { if (ready && sdk.game.hideInviteButton) safe(() => sdk.game.hideInviteButton()); }
+  function loaded() {
+    if (ready) safe(() => sdk.game.loadingStop());
+    if (!ready) return;
+    /* Opened through an invite link / "play together": join the room, or open a new one for the party leader */
+    if (instant()) { const r = roomParam(); setTimeout(() => { if (state !== 'menu') return; UI.show('online'); if (r.length === 4) { $('on-code-in').value = r; Online.joinRoom(r); } else Online.createRoom(); }, 400); return; }
+    let first = true; try { first = !localStorage.getItem('fpv.coach') && !localStorage.getItem('fpv.settings'); } catch (e) { }
+    if (first) setTimeout(() => { if (state === 'menu') $('m-quick').click(); }, 400);
+  }
   function invite(code) { if (!ready || !code || !sdk.game.inviteLink) return null; try { return sdk.game.inviteLink({ room: code }); } catch (e) { return null; } }
   function happy() { if (ready) safe(() => sdk.game.happytime()); }
   function ad(done) {
@@ -4372,7 +4440,7 @@ const CG = (() => {
     if (state === 'menu' && lastState === 'play' && playT > 90) { playT = 0; ad(); }
     lastState = state;
   }
-  return { init, loaded, tick, invite, happy, ad, get active() { return ready; } };
+  return { init, loaded, tick, invite, showInvite, hideInvite, get instant() { return instant(); }, happy, ad, get active() { return ready; } };
 })();
 CG.init().then(CG.loaded);
 
