@@ -330,6 +330,71 @@ body.padmode .zone, body.padmode .ring { display: none; }
 .cards > .card:nth-child(2) { animation-delay: .05s; } .cards > .card:nth-child(3) { animation-delay: .1s; } .cards > .card:nth-child(4) { animation-delay: .15s; }
 @media (prefers-reduced-motion: reduce) { .screen:not([hidden]) .menu-body > *, .screen:not([hidden]) .set-body > * { animation: none; } .card:hover { transform: none; } }
 
+/* ======================= NEON THEME (default, body.neon) ======================= */
+body.neon { --bg: #04050a; --panel: rgba(8, 10, 20, .86); --panel-solid: #0a0d1a; --ink: #e8faff; --muted: #7f95ad; --line: rgba(0, 240, 255, .22);
+  --accent: #00f0ff; --accent2: #ff2bd6; --accent-ink: #00141a; --go: #b6ff3b; --warn: #ffe24a; --bad: #ff3b6b;
+  --font: "Bahnschrift", "DIN Alternate", "Arial Narrow", "Roboto Condensed", ui-sans-serif, system-ui, sans-serif; --cut: 14px;
+  --cutp: polygon(0 0, calc(100% - var(--cut)) 0, 100% var(--cut), 100% 100%, var(--cut) 100%, 0 calc(100% - var(--cut))); }
+body.neon .screen { background:
+  linear-gradient(rgba(0, 240, 255, .05) 1px, transparent 1px) 0 0 / 44px 44px,
+  linear-gradient(90deg, rgba(0, 240, 255, .05) 1px, transparent 1px) 0 0 / 44px 44px,
+  radial-gradient(900px 500px at 100% 0, rgba(255, 43, 214, .22), transparent 60%),
+  radial-gradient(900px 500px at 0 100%, rgba(0, 240, 255, .18), transparent 60%), #04050a; }
+body.neon .screen.center { background: rgba(2, 3, 8, .88); -webkit-backdrop-filter: none; backdrop-filter: none; }
+body.neon .menu-head { background: linear-gradient(90deg, rgba(0, 240, 255, .1), transparent 60%); border-bottom: 1px solid var(--accent); -webkit-backdrop-filter: none; backdrop-filter: none; }
+body.neon .brand h1 { background: none; -webkit-text-fill-color: var(--ink); color: var(--ink); text-transform: uppercase; letter-spacing: .08em; font-weight: 800; text-shadow: 0 0 18px rgba(0, 240, 255, .7), 2px 0 rgba(255, 43, 214, .7); }
+body.neon .brand p, body.neon .menu-head h2 + p { text-transform: uppercase; letter-spacing: .16em; font-size: 12px; color: var(--accent); }
+body.neon .brand svg { filter: drop-shadow(0 0 10px rgba(0, 240, 255, .9)); } body.neon .brand svg g { stroke: var(--accent); }
+body.neon .menu-head h2 { text-transform: uppercase; letter-spacing: .1em; text-shadow: 0 0 14px rgba(0, 240, 255, .6); }
+body.neon .btn { border-radius: 0; clip-path: var(--cutp); --cut: 10px; background: rgba(0, 240, 255, .08); border: 1px solid var(--accent); color: var(--accent); text-transform: uppercase; letter-spacing: .12em; font-weight: 700; box-shadow: inset 0 0 14px rgba(0, 240, 255, .15); }
+body.neon .btn:hover { background: rgba(0, 240, 255, .2); box-shadow: inset 0 0 22px rgba(0, 240, 255, .35); }
+body.neon .btn:active { transform: none; background: rgba(0, 240, 255, .35); }
+body.neon .btn.primary { background: linear-gradient(90deg, var(--accent), #6ef7ff); color: var(--accent-ink); border-color: transparent; box-shadow: none; }
+body.neon .seg { border-radius: 0; background: rgba(0, 0, 0, .5); border: 1px solid var(--line); box-shadow: none; padding: 2px; }
+body.neon .seg button { border-radius: 0; text-transform: uppercase; letter-spacing: .1em; font-size: 13px; }
+body.neon .seg button.on { background: var(--accent); color: var(--accent-ink); box-shadow: 0 0 16px rgba(0, 240, 255, .6); }
+body.neon .cards { gap: 18px; }
+body.neon .card { border-radius: 0; clip-path: var(--cutp); --cut: 18px; background: linear-gradient(160deg, rgba(0, 240, 255, .1), rgba(10, 13, 26, .96) 40%); border: 1px solid var(--line); box-shadow: none; }
+body.neon .card:hover { transform: translateY(-3px); border-color: var(--accent); background: linear-gradient(160deg, rgba(0, 240, 255, .22), rgba(10, 13, 26, .96) 45%); box-shadow: none; }
+body.neon .card canvas { border-bottom: 2px solid var(--accent); filter: saturate(1.15) contrast(1.05); }
+body.neon .card h3 { text-transform: uppercase; letter-spacing: .08em; font-size: 19px; }
+body.neon .online-banner { border-radius: 0; clip-path: var(--cutp); --cut: 20px; border: 1px solid var(--go); background: linear-gradient(100deg, rgba(182, 255, 59, .16), rgba(10, 13, 26, .9) 70%); box-shadow: none; }
+body.neon .online-banner.story { border-color: var(--accent2); background: linear-gradient(100deg, rgba(255, 43, 214, .22), rgba(10, 13, 26, .9) 70%); }
+body.neon .online-banner.quick { border-color: var(--accent); background: linear-gradient(100deg, #00f0ff, #1a8cff 60%, #7a3cff); color: #001018; box-shadow: none; }
+body.neon .online-banner.quick .ob-s { color: #02202a; } body.neon .online-banner.quick .ob-go { background: #001018; color: var(--accent); }
+body.neon .ob-t { text-transform: uppercase; letter-spacing: .08em; }
+body.neon .ob-go { border-radius: 0; background: var(--go); color: #0a1400; text-transform: uppercase; letter-spacing: .1em; }
+body.neon .online-banner.story .ob-go { background: var(--accent2); color: #fff; }
+body.neon .panel { border-radius: 0; clip-path: var(--cutp); --cut: 22px; background: linear-gradient(160deg, rgba(0, 240, 255, .12), rgba(8, 10, 20, .97) 45%); border: 1px solid var(--accent); box-shadow: none; }
+body.neon .grp h3 { color: var(--accent); letter-spacing: .22em; padding-left: 12px; border-left: 3px solid var(--accent2); }
+body.neon .field { border-radius: 0; clip-path: var(--cutp); --cut: 12px; background: linear-gradient(160deg, rgba(0, 240, 255, .06), rgba(10, 13, 26, .9)); border: 1px solid var(--line); }
+body.neon .field label, body.neon .field .lbl { text-transform: uppercase; letter-spacing: .08em; font-size: 14px; }
+body.neon .field .val { color: var(--go); }
+body.neon .dcard { border-radius: 0; clip-path: var(--cutp); --cut: 16px; background: rgba(10, 13, 26, .9); border: 1px solid var(--line); }
+body.neon .dcard.on { border-color: var(--accent); background: linear-gradient(160deg, rgba(0, 240, 255, .22), rgba(10, 13, 26, .95)); }
+body.neon .dcard h4 { text-transform: uppercase; letter-spacing: .06em; }
+body.neon .bar { border-radius: 0; } body.neon .bar i { background: linear-gradient(90deg, var(--accent), var(--accent2)); }
+body.neon input[type=range]::-webkit-slider-runnable-track { background: rgba(0, 240, 255, .25); border-radius: 0; height: 4px; }
+body.neon input[type=range]::-webkit-slider-thumb { border-radius: 3px; width: 18px; height: 30px; margin-top: -13px; background: var(--accent); border: 2px solid #001018; box-shadow: 0 0 12px rgba(0, 240, 255, .8); }
+body.neon .txt, body.neon input.txt, body.neon textarea.txt, body.neon select { border-radius: 0; background: rgba(0, 0, 0, .55); border: 1px solid var(--line); color: var(--ink); }
+body.neon .txt:focus, body.neon select:focus { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(0, 240, 255, .3); }
+body.neon .lbrow { border-radius: 0; clip-path: var(--cutp); --cut: 10px; background: rgba(0, 240, 255, .06); border: 1px solid var(--line); }
+body.neon .lbrow.me { border-color: var(--go); background: rgba(182, 255, 59, .1); box-shadow: none; }
+body.neon .lbtime { color: var(--go); }
+body.neon .chipbtn { border-radius: 0; text-transform: uppercase; letter-spacing: .08em; }
+/* in-flight HUD */
+body.neon .pill, body.neon .racebox, body.neon .hud-b, body.neon .toast, body.neon .tips { border-radius: 0; background: rgba(2, 6, 14, .62); border: 1px solid rgba(0, 240, 255, .35); -webkit-backdrop-filter: none; backdrop-filter: none; box-shadow: inset 0 0 14px rgba(0, 240, 255, .1); }
+body.neon .toast { text-transform: uppercase; letter-spacing: .1em; } body.neon .toast.go { color: var(--go); border-color: var(--go); box-shadow: 0 0 22px -4px rgba(182, 255, 59, .55); }
+body.neon .chip { border-radius: 0; border-color: var(--accent2); color: var(--accent2); background: rgba(2, 6, 14, .6); box-shadow: 0 0 16px -4px rgba(255, 43, 214, .6); }
+body.neon .ibtn { border-radius: 0; background: rgba(2, 6, 14, .6); border: 1px solid rgba(0, 240, 255, .4); color: var(--accent); }
+body.neon .ibtn:active { background: rgba(0, 240, 255, .3); }
+body.neon .ring { border-radius: 8px; border-color: rgba(0, 240, 255, .4); background: rgba(0, 240, 255, .05); }
+body.neon .ring.on { border-color: var(--accent2); background: rgba(255, 43, 214, .1); }
+body.neon .ring.on .knob { background: radial-gradient(circle, #fff, var(--accent2)); box-shadow: 0 0 22px rgba(255, 43, 214, .85); }
+body.neon .knob { background: rgba(0, 240, 255, .75); }
+body.neon .ringcap { color: var(--accent); }
+body.neon .scroll::-webkit-scrollbar-thumb { background: rgba(0, 240, 255, .4); border-radius: 0; }
+
 </style>
 </head>
 <body>
@@ -414,7 +479,7 @@ body.padmode .zone, body.padmode .ring { display: none; }
       </div>
     </header>
     <div class="scroll menu-body">
-      <button class="online-banner quick" id="m-quick" type="button"><span class="ob-t">▶ Quick start: fly now</span><span class="ob-s">Summer Meadow · beginner-friendly Stable mode · learn the controls in 30 seconds</span><span class="ob-go">Fly</span></button>
+      <button class="online-banner quick" id="m-quick" type="button"><span class="ob-t">▶ Quick start: fly now</span><span class="ob-s">Summer Meadow · learn the controls in 30 seconds</span><span class="ob-go">Fly</span></button>
       <button class="online-banner story" id="m-story" type="button"><span class="ob-t">Story mode: SkyCourier</span><span class="ob-s">Pick up and deliver packages, take photos, earn stars on missions</span><span class="ob-go">Go</span></button>
       <button class="online-banner" id="m-online2" type="button"><span class="ob-t">Play online with friends</span><span class="ob-s">Create a room or join with a code · Race up to 7 friends</span><span class="ob-go">Play</span></button>
       <div class="cards" id="cards"></div>
@@ -2373,7 +2438,7 @@ function applyEnvironment(map) {
 'use strict';
 /* ===== Spiel-Logik ===== */
 const settings = Object.assign({
-  ver: 2, tough: 3.5, propfx: true, fixed: true, drone: 'nazgul', fmode: 'acro', fov: 108, tilt: 30, analog: false, ah: true, autoarm: true, angle: 55, rpC: 200, rpM: 800, rpE: 0.3, yC: 180, yM: 600, yE: 0.2, quality: 1, sound: true, battery: true, wind: 1, layout: 2, gm: 'free'
+  ver: 2, tough: 3.5, propfx: true, fixed: true, drone: 'nazgul', fmode: 'acro', fov: 108, tilt: 30, analog: false, theme: 'neon', ah: true, autoarm: true, angle: 55, rpC: 200, rpM: 800, rpE: 0.3, yC: 180, yM: 600, yE: 0.2, quality: 1, sound: true, battery: true, wind: 1, layout: 2, gm: 'free'
 }, (() => { try { return JSON.parse(localStorage.getItem('fpv.settings') || '{}'); } catch (e) { return {}; } })());
 settings.mods = Object.assign({ grav: 1, thr: 1, time: 1, infbat: false, big: false, trail: false }, settings.mods);
 settings.bots = Object.assign({ count: 0, skill: 1 }, settings.bots);
@@ -2385,6 +2450,7 @@ settings.gp = Object.assign({ mounted: false, setup: false, res: 720, fps: 30, f
 settings.custom = Object.assign({}, DEFAULT_CUSTOM, settings.custom); settings.custom.gopro = settings.gp.mounted; PROFILES.custom = makeCustomProfile(settings.custom);
 if (!PROFILES[settings.drone]) settings.drone = 'nazgul';
 if (!(settings.ver >= 2)) { settings.ver = 2; settings.fmode = 'acro'; settings.fixed = true; }
+function applyTheme() { try { document.body.classList.toggle('neon', settings.theme !== 'premium'); } catch (e) { } }
 function saveSettings() { Store.set('fpv.settings', JSON.stringify(settings)); }
 function loadBest(id) { try { const v = parseFloat(localStorage.getItem('fpv.best.' + id)); return isFinite(v) ? v : null; } catch (e) { return null; } }
 function saveBest(id, t) { Store.set('fpv.best.' + id, String(t)); }
@@ -3024,6 +3090,9 @@ const UI = (() => {
   }
   function buildSettings() {
     const b = $('set-body'), keep = $('set-body').parentElement ? b.scrollTop : 0; b.innerHTML = '';
+    /* Design */
+    let g0 = document.createElement('div'); g0.className = 'grp'; g0.innerHTML = '<h3>Look</h3>'; const r0 = document.createElement('div'); r0.className = 'rows'; g0.appendChild(r0); b.appendChild(g0);
+    { const f0 = field('Design', r0); seg(f0, [['neon', 'Neon'], ['premium', 'Premium']], settings.theme === 'premium' ? 'premium' : 'neon', v => { settings.theme = v; saveSettings(); applyTheme(); }); const h0 = document.createElement('small'); h0.textContent = 'Neon: sharp cyber look. Premium: soft dark glass with gold.'; f0.appendChild(h0); }
     /* Drohnen */
     let g = document.createElement('div'); g.className = 'grp'; g.innerHTML = '<h3>Drone</h3>'; const dr = document.createElement('div'); dr.className = 'drones'; g.appendChild(dr); b.appendChild(g);
     for (const id of Object.keys(PROFILES)) {
@@ -4470,6 +4539,8 @@ const Coach = (() => {
   }
   return { begin, tick, end, get on() { return step >= 0; } };
 })();
+
+applyTheme();
 
 </script>
 </body>
