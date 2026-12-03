@@ -468,6 +468,73 @@ body.studio .ring.on { border-color: var(--accent); background: rgba(255, 79, 31
 body.studio .knob { background: #fbfaf7; border: 3px solid var(--ink); box-shadow: none; } body.studio .ring.on .knob { background: var(--accent); }
 body.studio .ringcap { color: #fff; text-shadow: 0 1px 4px #000; }
 
+/* ======================= ATELIER THEME (default, body.atelier): deep green, brass, serif ======================= */
+body.atelier { --bg: #08110e; --panel: rgba(16, 31, 26, .9); --panel-solid: #0f1f1a; --ink: #f2ecdd; --muted: #9fb2a8; --line: rgba(201, 164, 92, .3);
+  --accent: #c9a45c; --accent2: #e6cb8f; --accent-ink: #16110a; --go: #7fdcab; --warn: #e8c35f; --bad: #ef6f6f;
+  --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif; --font: "Avenir Next", "Helvetica Neue", "Segoe UI", system-ui, sans-serif; }
+body.atelier .screen { background:
+  radial-gradient(1100px 600px at 50% -20%, rgba(201, 164, 92, .14), transparent 65%),
+  radial-gradient(900px 600px at 0 110%, rgba(40, 110, 84, .28), transparent 62%),
+  linear-gradient(180deg, #0b1713 0%, #07100d 100%); color: var(--ink); }
+body.atelier .screen.center { background: rgba(5, 12, 10, .88); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+body.atelier .menu-head { background: transparent; border-bottom: 1px solid var(--line); -webkit-backdrop-filter: none; backdrop-filter: none; }
+body.atelier .brand h1, body.atelier .menu-head h2, body.atelier .card h3, body.atelier .ob-t, body.atelier .panel h2, body.atelier .dcard h4 { font-family: var(--serif); font-weight: 600; letter-spacing: .005em; }
+body.atelier .brand h1 { background: none; -webkit-text-fill-color: var(--ink); color: var(--ink); font-size: 31px; text-shadow: none; }
+body.atelier .brand p, body.atelier .menu-head h2 + p { color: var(--accent); letter-spacing: .2em; text-transform: uppercase; font-size: 11px; }
+body.atelier .brand svg { filter: none; } body.atelier .brand svg g { stroke: var(--accent); }
+body.atelier .btn { border-radius: 4px; background: transparent; border: 1px solid var(--accent); color: var(--accent2); box-shadow: none; clip-path: none; text-transform: uppercase; letter-spacing: .14em; font-size: 12.5px; font-weight: 600; transition: background .2s, color .2s; }
+body.atelier .btn:hover { background: rgba(201, 164, 92, .14); box-shadow: none; border-color: var(--accent2); }
+body.atelier .btn:active { background: rgba(201, 164, 92, .28); transform: none; }
+body.atelier .btn.primary { background: linear-gradient(180deg, #e2c27a, #b8924a); color: var(--accent-ink); border-color: #e2c27a; box-shadow: none; font-weight: 700; }
+body.atelier .seg { border-radius: 4px; background: transparent; border: 1px solid var(--line); box-shadow: none; padding: 2px; }
+body.atelier .seg button { border-radius: 2px; color: var(--muted); text-transform: uppercase; letter-spacing: .1em; font-size: 12px; font-weight: 600; }
+body.atelier .seg button.on { background: var(--accent); color: var(--accent-ink); box-shadow: none; }
+body.atelier .cards { gap: 22px; }
+body.atelier .card { border-radius: 6px; background: linear-gradient(180deg, #11231d, #0c1a15); border: 1px solid var(--line); box-shadow: 0 18px 40px -26px #000; clip-path: none; transition: transform .25s, border-color .25s, box-shadow .25s; }
+body.atelier .card:hover { transform: translateY(-3px); border-color: var(--accent); box-shadow: 0 24px 50px -24px rgba(201, 164, 92, .35); background: linear-gradient(180deg, #13281f, #0c1a15); }
+body.atelier .card canvas { border-bottom: 1px solid var(--line); filter: saturate(.92) contrast(1.03); }
+body.atelier .card h3 { font-size: 21px; text-transform: none; }
+body.atelier .card p, body.atelier .card .row { color: var(--muted); }
+body.atelier .online-banner { border-radius: 6px; background: linear-gradient(100deg, #12261f, #0c1a15); border: 1px solid var(--line); box-shadow: none; clip-path: none; color: var(--ink); }
+body.atelier .online-banner:hover { border-color: var(--accent); }
+body.atelier .online-banner.story { background: linear-gradient(100deg, #1a2a1f, #0c1a15); border-color: rgba(201, 164, 92, .5); }
+body.atelier .online-banner.quick { background: linear-gradient(100deg, #e2c27a, #b8924a); color: #16110a; border-color: #e2c27a; box-shadow: none; }
+body.atelier .online-banner.quick .ob-s { color: #3d2e12; } body.atelier .online-banner.quick .ob-go { background: #16110a; color: var(--accent2); }
+body.atelier .ob-t { font-size: 23px; text-transform: none; } body.atelier .ob-s { color: var(--muted); }
+body.atelier .ob-go { border-radius: 3px; background: transparent; border: 1px solid var(--accent); color: var(--accent2); text-transform: uppercase; letter-spacing: .16em; font-size: 11.5px; font-weight: 600; }
+body.atelier .online-banner.story .ob-go { background: transparent; color: var(--accent2); }
+body.atelier .panel { border-radius: 8px; background: linear-gradient(180deg, #12251e, #0b1914); border: 1px solid var(--accent); box-shadow: 0 30px 80px -30px #000; clip-path: none; }
+body.atelier .grp h3 { color: var(--accent); letter-spacing: .26em; font-weight: 600; font-size: 12px; border-left: 0; padding-left: 0; }
+body.atelier .grp h3::after { content: ""; display: block; height: 1px; margin-top: 8px; background: linear-gradient(90deg, var(--accent), transparent 70%); }
+body.atelier .field { border-radius: 6px; background: linear-gradient(180deg, #11231d, #0d1b16); border: 1px solid var(--line); clip-path: none; box-shadow: none; }
+body.atelier .field label, body.atelier .field .lbl { text-transform: none; letter-spacing: .01em; font-weight: 600; }
+body.atelier .field .val { color: var(--accent2); } body.atelier .field small, body.atelier .menu-foot { color: var(--muted); }
+body.atelier .dcard { border-radius: 6px; background: linear-gradient(180deg, #11231d, #0d1b16); border: 1px solid var(--line); clip-path: none; }
+body.atelier .dcard.on { border-color: var(--accent); background: linear-gradient(180deg, #1a2e22, #0f1f18); box-shadow: 0 0 0 1px var(--accent) inset; }
+body.atelier .dcard h4 small { color: var(--accent); letter-spacing: .16em; }
+body.atelier .bar { background: rgba(255, 255, 255, .08); border-radius: 0; height: 4px; } body.atelier .bar i { background: linear-gradient(90deg, #b8924a, #e6cb8f); }
+body.atelier input[type=range]::-webkit-slider-runnable-track { height: 2px; background: rgba(201, 164, 92, .4); border-radius: 0; }
+body.atelier input[type=range]::-webkit-slider-thumb { width: 22px; height: 22px; margin-top: -10px; background: linear-gradient(180deg, #e6cb8f, #b8924a); border: 2px solid #0b1713; box-shadow: 0 0 0 1px var(--accent); }
+body.atelier .txt, body.atelier input.txt, body.atelier textarea.txt, body.atelier select { border-radius: 4px; background: rgba(0, 0, 0, .3); border: 1px solid var(--line); color: var(--ink); }
+body.atelier .txt:focus, body.atelier select:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(201, 164, 92, .2); }
+body.atelier .lbrow { border-radius: 4px; background: linear-gradient(90deg, rgba(201, 164, 92, .08), transparent); border: 1px solid var(--line); }
+body.atelier .lbrow.me { border-color: var(--accent); background: linear-gradient(90deg, rgba(201, 164, 92, .22), rgba(201, 164, 92, .04)); box-shadow: none; }
+body.atelier .lbpos, body.atelier .lbtime { font-family: var(--serif); } body.atelier .lbtime { color: var(--accent2); }
+body.atelier .chipbtn { border-radius: 3px; border: 1px solid var(--accent); background: transparent; color: var(--accent2); text-transform: uppercase; letter-spacing: .1em; }
+body.atelier .spin { border-color: rgba(201, 164, 92, .2); border-top-color: var(--accent); }
+body.atelier .scroll::-webkit-scrollbar-thumb { background: rgba(201, 164, 92, .4); border-radius: 0; }
+/* in-flight HUD */
+body.atelier .pill, body.atelier .racebox, body.atelier .hud-b, body.atelier .tips { border-radius: 4px; background: rgba(8, 20, 16, .66); border: 1px solid rgba(201, 164, 92, .4); color: var(--ink); box-shadow: none; -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+body.atelier .toast { border-radius: 4px; background: rgba(8, 20, 16, .88); border: 1px solid var(--accent); font-family: var(--serif); letter-spacing: .02em; box-shadow: none; -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+body.atelier .toast.go { color: var(--go); border-color: var(--go); }
+body.atelier .chip { border-radius: 3px; border: 1px solid var(--accent); color: var(--accent2); background: rgba(8, 20, 16, .66); box-shadow: none; text-transform: uppercase; letter-spacing: .18em; }
+body.atelier .ibtn { border-radius: 4px; background: rgba(8, 20, 16, .66); border: 1px solid rgba(201, 164, 92, .45); color: var(--accent2); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+body.atelier .ibtn:active { background: rgba(201, 164, 92, .3); }
+body.atelier .ring { border-color: rgba(230, 203, 143, .5); background: rgba(8, 20, 16, .22); }
+body.atelier .ring.on { border-color: var(--accent2); background: rgba(201, 164, 92, .14); }
+body.atelier .knob { background: rgba(242, 236, 221, .85); } body.atelier .ring.on .knob { background: linear-gradient(180deg, #e6cb8f, #b8924a); box-shadow: 0 0 14px rgba(201, 164, 92, .6); }
+body.atelier .ringcap { color: var(--accent2); }
+
 </style>
 </head>
 <body>
@@ -2511,7 +2578,7 @@ function applyEnvironment(map) {
 'use strict';
 /* ===== Spiel-Logik ===== */
 const settings = Object.assign({
-  ver: 2, tough: 3.5, propfx: true, fixed: true, drone: 'nazgul', fmode: 'acro', fov: 108, tilt: 30, analog: false, theme: 'studio', ah: true, autoarm: true, angle: 55, rpC: 200, rpM: 800, rpE: 0.3, yC: 180, yM: 600, yE: 0.2, quality: 1, sound: true, battery: true, wind: 1, layout: 2, gm: 'free'
+  ver: 2, tough: 3.5, propfx: true, fixed: true, drone: 'nazgul', fmode: 'acro', fov: 108, tilt: 30, analog: false, theme: 'atelier', ah: true, autoarm: true, angle: 55, rpC: 200, rpM: 800, rpE: 0.3, yC: 180, yM: 600, yE: 0.2, quality: 1, sound: true, battery: true, wind: 1, layout: 2, gm: 'free'
 }, (() => { try { return JSON.parse(localStorage.getItem('fpv.settings') || '{}'); } catch (e) { return {}; } })());
 settings.mods = Object.assign({ grav: 1, thr: 1, time: 1, infbat: false, big: false, trail: false }, settings.mods);
 settings.bots = Object.assign({ count: 0, skill: 1 }, settings.bots);
@@ -2523,7 +2590,7 @@ settings.gp = Object.assign({ mounted: false, setup: false, res: 720, fps: 30, f
 settings.custom = Object.assign({}, DEFAULT_CUSTOM, settings.custom); settings.custom.gopro = settings.gp.mounted; PROFILES.custom = makeCustomProfile(settings.custom);
 if (!PROFILES[settings.drone]) settings.drone = 'nazgul';
 if (!(settings.ver >= 2)) { settings.ver = 2; settings.fmode = 'acro'; settings.fixed = true; }
-function applyTheme() { try { const t = settings.theme === 'neon' || settings.theme === 'premium' ? settings.theme : 'studio'; document.body.classList.toggle('neon', t === 'neon'); document.body.classList.toggle('studio', t === 'studio'); } catch (e) { } }
+function applyTheme() { try { const T = ['atelier', 'studio', 'neon', 'premium'], t = T.indexOf(settings.theme) >= 0 ? settings.theme : 'atelier'; T.forEach(n => document.body.classList.toggle(n, t === n)); } catch (e) { } }
 function saveSettings() { Store.set('fpv.settings', JSON.stringify(settings)); }
 function loadBest(id) { try { const v = parseFloat(localStorage.getItem('fpv.best.' + id)); return isFinite(v) ? v : null; } catch (e) { return null; } }
 function saveBest(id, t) { Store.set('fpv.best.' + id, String(t)); }
@@ -3175,7 +3242,7 @@ const UI = (() => {
     const b = $('set-body'), keep = $('set-body').parentElement ? b.scrollTop : 0; b.innerHTML = '';
     /* Design */
     let g0 = document.createElement('div'); g0.className = 'grp'; g0.innerHTML = '<h3>Look</h3>'; const r0 = document.createElement('div'); r0.className = 'rows'; g0.appendChild(r0); b.appendChild(g0);
-    { const f0 = field('Design', r0); seg(f0, [['studio', 'Studio (light)'], ['neon', 'Neon'], ['premium', 'Premium']], settings.theme === 'neon' || settings.theme === 'premium' ? settings.theme : 'studio', v => { settings.theme = v; saveSettings(); applyTheme(); }); const h0 = document.createElement('small'); h0.textContent = 'Studio: clean light look. Neon: sharp cyber look. Premium: soft dark glass with gold.'; f0.appendChild(h0); }
+    { const f0 = field('Design', r0); seg(f0, [['atelier', 'Atelier'], ['studio', 'Studio (light)'], ['premium', 'Premium (gold)'], ['neon', 'Neon']], ['studio', 'neon', 'premium'].indexOf(settings.theme) >= 0 ? settings.theme : 'atelier', v => { settings.theme = v; saveSettings(); applyTheme(); }); const h0 = document.createElement('small'); h0.textContent = 'Atelier: deep green with brass and serif type. Studio: clean light look. Premium: dark glass with gold. Neon: sharp cyber look.'; f0.appendChild(h0); }
     /* Drohnen */
     let g = document.createElement('div'); g.className = 'grp'; g.innerHTML = '<h3>Drone</h3>'; const dr = document.createElement('div'); dr.className = 'drones'; g.appendChild(dr); b.appendChild(g);
     for (const id of Object.keys(PROFILES)) {
