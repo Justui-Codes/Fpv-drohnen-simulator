@@ -62,3 +62,8 @@ Gas direkt (Sender) oder haltend (Gamepad), Totzone, Achsen per „Erkennen“ z
 Das Handy hat einen Startbildschirm mit acht Apps: DroneLight (LEDs), Karte (GPS, Startpunkt, Gates, Zoom), Flugdaten (Akku, Strom, Tempo, Signal),
 Wetter (Windrichtung und -stärke, einstellbar), Rennen (Runden, Bestzeiten aller Karten), Galerie (GoPro-Clips), Kamera (Winkel, FOV, Analogbild)
 und Einstellungen (Sound, Propeller-Effekt, Auto-ARM, Absturzfestigkeit, Akku laden). Der untere Balken geht zurück zum Startbildschirm.
+
+## Bots und Mods (`src/16-bots.js`)
+Einstellungen → „Mods & Bots“: bis zu 5 Bots (Falke, Blitz, Viper, Nova, Echo; Anfänger, Fortgeschritten oder Profi) fliegen den Kurs durch alle Tore,
+bremsen vor Kurven, starten, sobald du ARM drückst, und erscheinen mit Namensschild und Rangliste im Rennen (nicht online und nicht im Story-Modus).
+Mods: Schwerkraft 10–250 % (Mond/Jupiter), Motorschub 50–300 % (Turbo), Zeit 20–150 % (Zeitlupe), unendlich Akku, riesige Tore, Lichtspur.

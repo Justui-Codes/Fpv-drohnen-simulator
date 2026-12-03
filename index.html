@@ -150,7 +150,7 @@ input[type=range]:focus-visible, button:focus-visible { outline: 2px solid var(-
 select.txt { appearance: none; -webkit-appearance: none; }
 .lb { position: absolute; left: calc(16px + var(--safe-l)); top: calc(150px + var(--safe-t)); display: flex; flex-direction: column; gap: 3px; font: 700 13px var(--mono); color: #fff; text-shadow: 0 0 3px #000, 1px 1px 2px #000; min-width: 150px; }
 .lrow { display: flex; align-items: center; gap: 7px; padding: 3px 8px; border-radius: 8px; background: rgba(8, 12, 18, .5); } .lrow.me { background: rgba(255, 138, 31, .28); } .lrow span { margin-left: auto; padding-left: 10px; font-variant-numeric: tabular-nums; opacity: .9; }
-#tags { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+#tags, #bottags { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
 .tag { position: absolute; left: 0; top: 0; display: none; padding: 3px 9px; border-radius: 9px; border: 2px solid #fff; background: rgba(8, 12, 18, .72); font: 700 13px var(--mono); color: #fff; white-space: nowrap; text-align: center; will-change: transform; }
 .tag span { display: block; font-size: 11px; opacity: .75; font-weight: 600; }
 
@@ -446,6 +446,7 @@ body.padmode .zone, body.padmode .ring { display: none; }
 /* ===== Hilfsfunktionen ===== */
 const V3 = THREE.Vector3, Q4 = THREE.Quaternion;
 const DEG = Math.PI / 180, G = 9.81;
+let GRAV = 9.81;
 const clamp = (x, a, b) => (x < a ? a : x > b ? b : x);
 const lerp = (a, b, t) => a + (b - a) * t;
 const smoothstep = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
@@ -827,7 +828,7 @@ class Drone {
         const aCmd = clamp(4.5 * (vt - vel.y) + this.iAlt, -12, 16);
         this.iAlt = clamp(this.iAlt + 5.0 * (vt - vel.y) * dt, -4, 4);
         const cosT = clamp(upB.y, 0.45, 1);
-        Ttot = clamp(P.mass * (G + aCmd) / cosT, 0, 4 * this.Tmax);
+        Ttot = clamp(P.mass * (GRAV + aCmd) / cosT, 0, 4 * this.Tmax);
         if (!armed) Ttot = 0;
       } else {
         const s01 = (inp.thr + 1) / 2;
@@ -884,7 +885,7 @@ class Drone {
       -P.drag[0] * vb.x * Math.abs(vb.x) - P.rotor * vb.x,
       Tsum - P.drag[1] * vb.y * Math.abs(vb.y),
       -P.drag[2] * vb.z * Math.abs(vb.z) - P.rotor * vb.z);
-    const acc = T.acc.copy(fb).applyQuaternion(q).multiplyScalar(this.invM); acc.y -= G;
+    const acc = T.acc.copy(fb).applyQuaternion(q).multiplyScalar(this.invM); acc.y -= GRAV;
     /* Drehmomente */
     const Iw2 = T.Iw.set(this.Ix * w.x, this.Iy * w.y, this.Iz * w.z), gy2 = T.gy.copy(w).cross(Iw2);
     const al = T.al.set(
@@ -2240,6 +2241,8 @@ function applyEnvironment(map) {
 const settings = Object.assign({
   ver: 2, tough: 3.5, propfx: true, fixed: true, drone: 'nazgul', fmode: 'acro', fov: 108, tilt: 30, analog: true, ah: true, autoarm: false, angle: 55, rpC: 200, rpM: 800, rpE: 0.3, yC: 180, yM: 600, yE: 0.2, quality: 1, sound: true, battery: true, wind: 1, layout: 2, gm: 'free'
 }, (() => { try { return JSON.parse(localStorage.getItem('fpv.settings') || '{}'); } catch (e) { return {}; } })());
+settings.mods = Object.assign({ grav: 1, thr: 1, time: 1, infbat: false, big: false, trail: false }, settings.mods);
+settings.bots = Object.assign({ count: 0, skill: 1 }, settings.bots);
 settings.pad = Object.assign({ mode: 'auto', thrMode: 'auto', dz: 0.06, rumble: true, custom: false, hideTouch: true }, settings.pad);
 settings.pad.map = Object.assign({ roll: { a: 2, inv: false }, pitch: { a: 3, inv: true }, yaw: { a: 0, inv: false }, thr: { a: 1, inv: true } }, settings.pad.map);
 settings.pad.btn = Object.assign({ arm: 0, reset: 3, cam: 2, mode: 1, phone: null, rec: null, charge: null, pause: 9 }, settings.pad.btn);
@@ -2302,7 +2305,7 @@ function applyDrone() {
 
 /* ---------- Karte laden ---------- */
 function unloadMap() {
-  if (!map) return; scene.remove(map.group); disposeObject(map.group); map = null; world = null; gates = [];
+  Bots.clear(); if (!map) return; scene.remove(map.group); disposeObject(map.group); map = null; world = null; gates = [];
 }
 function startMap(id, opts) {
   opts = opts || {}; modeOverride = opts.race === undefined ? null : (opts.race ? 'race' : 'free'); const wantOnline = !!opts.online;
@@ -2318,6 +2321,7 @@ function startMap(id, opts) {
       world.indoor = !!map.cfg.indoor;
       windDir = (map.id.length * 1.7) % 6.28;
       resetRace(); respawn(true); obsInit = false; camMode = camMode || 0; onCamChange();
+      if (!wantOnline && !opts.story) Bots.spawn(); Bots.restart();
       state = 'play'; $('hud').hidden = false; Input.configure({ layout: settings.layout, hold: settings.fmode !== 'stabil', fixed: settings.fixed });
       if (opts.story) Story.begin(opts.story); else Story.end();
       UI.hudStatic(); if (wantOnline) Online.afterLoad(); else if (!opts.story) UI.showTips();
@@ -2330,7 +2334,7 @@ function startMap(id, opts) {
 }
 function toMenu() {
   Online.leave(true); Story.end(); modeOverride = null;
-  state = 'menu'; $('hud').hidden = true; $('crash').hidden = true; Sound.update(drone, 0, false); UI.show('menu'); UI.refreshBest();
+  Bots.clear(); state = 'menu'; $('hud').hidden = true; $('crash').hidden = true; Sound.update(drone, 0, false); UI.show('menu'); UI.refreshBest();
 }
 
 /* ---------- Rennen ---------- */
@@ -2339,6 +2343,7 @@ function resetRace() {
   race.best = loadBest(map.id); race.last = null;
   gates.forEach(g => g.setState('idle'));
   if (race.on) gates[0].setState('next');
+  Bots.restart(); Bots.trailClear();
 }
 function passGate() {
   const N = gates.length, g = gates[race.next];
@@ -2365,7 +2370,7 @@ function checkGate(a, b) {
   if (d0 < 0 && d1 >= 0) {
     const t = d0 / (d0 - d1), ix = a.x + (b.x - a.x) * t, iy = a.y + (b.y - a.y) * t, iz = a.z + (b.z - a.z) * t;
     const rel = (ix - g.pos.x) * g.r.x + (iz - g.pos.z) * g.r.z, ry = iy - g.pos.y;
-    if (Math.abs(rel) < g.w / 2 && Math.abs(ry) < g.h / 2) passGate();
+    const bk = settings.mods.big ? 2.2 : 1; if (Math.abs(rel) < g.w * bk / 2 && Math.abs(ry) < g.h * bk / 2) passGate();
   }
 }
 
@@ -2449,6 +2454,7 @@ function updateWind() {
   wind.set(Math.cos(windDir) * k * g, 0.18 * k * Math.sin(t * 0.7 + 2), Math.sin(windDir) * k * g);
 }
 function stepSim(dt) {
+  const M = settings.mods; dt *= M.time; GRAV = G * M.grav; drone.Tmax = drone.P.twr * drone.P.mass * G / 4 * M.thr;
   const i0 = Input.read(dt);
   const inp = { roll: i0.roll, pitch: i0.pitch, yaw: i0.yaw, thr: i0.thr, mode: settings.fmode, battery: settings.battery, disarm: !armed || Online.locked, angleMax: settings.angle, crashMul: settings.tough,
     rt: { rpC: settings.rpC, rpM: settings.rpM, rpE: settings.rpE, yC: settings.yC, yM: settings.yM, yE: settings.yE } };
@@ -2461,6 +2467,8 @@ function stepSim(dt) {
     if (drone.impact > 1.3 && thudCd <= 0 && !drone.crashed) { Sound.thud(drone.impact); thudCd = 0.18; shake = Math.max(shake, Math.min(0.05, drone.impact * 0.006)); }
   }
   if (n >= 40) acc = 0;
+  if (M.infbat && !drone.crashed) { drone.soc = 1; drone.mah = 0; }
+  Bots.update(dt); Bots.trailUpdate(dt);
   thudCd -= dt;
   if (!drone.crashed) flightT += dt;
   /* Flugbereich */
@@ -2512,7 +2520,7 @@ function renderFrame(dt) {
     const pr = model.userData.props;
     for (let i = 0; i < 4; i++) { const u = d.u[i]; pr[i].pg.rotation.y += pr[i].dir * (u * 90 + 4) * dt; propState(pr[i], u); }
   }
-  Online.render(dt); Story.render();
+  Online.render(dt); Story.render(); Bots.render();
   { const ls = ledApply(model, performance.now() / 1000, settings.led); ledLight.position.set(d.pos.x, d.pos.y - 0.045, d.pos.z); ledLight.color.copy(ls.c); ledLight.intensity = Math.min(1.5, ls.k) * 1.8; }
   updateCamera(dt);
   sky.position.copy(camera.position);
@@ -2876,6 +2884,7 @@ const UI = (() => {
     ledPanel(b);
     gpPanel(b);
     padPanel(b);
+    modsPanel(b);
     /* Flug & Steuerung */
     g = document.createElement('div'); g.className = 'grp'; g.innerHTML = '<h3>Flug &amp; Steuerung</h3>'; const rows = document.createElement('div'); rows.className = 'rows'; g.appendChild(rows); b.appendChild(g);
     let f = field('Flugmodus', rows);
@@ -2970,6 +2979,21 @@ const UI = (() => {
     const box = document.createElement('div'); box.className = 'field'; g.appendChild(box); ledApp(box);
   }
   /* ---------- GoPro & Aufnahme ---------- */
+  function modsPanel(b) {
+    const B = settings.bots, M = settings.mods, g = document.createElement('div'); g.className = 'grp'; g.innerHTML = '<h3>Mods &amp; Bots</h3>'; b.appendChild(g);
+    const hint = document.createElement('p'); hint.className = 'menu-foot'; hint.style.margin = '0 0 0 2px'; hint.textContent = 'Bots sind Computer-Piloten, die den Kurs durch alle Tore fliegen (im Rennen mit Rangliste, im Freiflug als Gesellschaft). Sie starten, sobald du ARM drückst. Mods verändern die Flugphysik, gelten sofort und lassen sich jederzeit zurücksetzen. Beides greift beim nächsten Kartenstart bzw. sofort bei den Mods.'; g.appendChild(hint);
+    const rows = document.createElement('div'); rows.className = 'rows'; rows.style.marginTop = '12px'; g.appendChild(rows);
+    const mk = t => field(t, rows);
+    let f = mk('Anzahl Bots'); seg(f, [0, 1, 2, 3, 4, 5].map(n => [n, n === 0 ? 'Keine' : String(n)]), B.count, v => { B.count = +v; saveSettings(); });
+    f = mk('Bot-Können'); seg(f, SKILLS.map((s, i) => [i, s[0]]), B.skill, v => { B.skill = +v; saveSettings(); });
+    const sl = (title, key, min, max, step, fmt) => { const f2 = mk(title), l = f2.querySelector('.val'), r = document.createElement('input'); r.type = 'range'; r.min = min; r.max = max; r.step = step; r.value = M[key]; r.setAttribute('aria-label', title); const u = () => { l.textContent = fmt(+r.value); }; r.addEventListener('input', () => { M[key] = +r.value; u(); saveSettings(); }); f2.appendChild(r); u(); return r; };
+    const sls = [sl('Schwerkraft', 'grav', 0.1, 2.5, 0.05, v => Math.round(v * 100) + ' %' + (v < 0.5 ? ' (Mond)' : v > 1.5 ? ' (Jupiter)' : '')), sl('Motorschub', 'thr', 0.5, 3, 0.05, v => Math.round(v * 100) + ' %' + (v > 1.6 ? ' (Turbo)' : '')), sl('Zeit', 'time', 0.2, 1.5, 0.05, v => Math.round(v * 100) + ' %' + (v < 0.7 ? ' (Zeitlupe)' : v > 1.1 ? ' (Zeitraffer)' : ''))];
+    f = mk('Unendlich Akku'); const s1 = seg(f, [[0, 'Aus'], [1, 'An']], M.infbat ? 1 : 0, v => { M.infbat = +v === 1; saveSettings(); });
+    f = mk('Riesige Tore (leichter treffen)'); seg(f, [[0, 'Aus'], [1, 'An']], M.big ? 1 : 0, v => { M.big = +v === 1; saveSettings(); });
+    f = mk('Lichtspur'); seg(f, [[0, 'Aus'], [1, 'An']], M.trail ? 1 : 0, v => { M.trail = +v === 1; saveSettings(); });
+    f = mk('Zurücksetzen'); const row = document.createElement('div'); row.className = 'chiprow'; f.appendChild(row);
+    const x = document.createElement('button'); x.type = 'button'; x.className = 'chipbtn'; x.textContent = 'Alle Mods aus'; x.addEventListener('click', () => { Object.assign(M, { grav: 1, thr: 1, time: 1, infbat: false, big: false, trail: false }); saveSettings(); buildSettings(); toast('Mods zurückgesetzt'); }); row.appendChild(x);
+  }
   function padPanel(b) {
     const P = settings.pad, g = document.createElement('div'); g.className = 'grp'; g.innerHTML = '<h3>Controller-Modus</h3>'; b.appendChild(g);
     const st = document.createElement('div'); st.className = 'gpstat'; g.appendChild(st);
@@ -4085,6 +4109,135 @@ const PhoneApps = (() => {
   }
   function open(b, id) { body = b; cur = id; clearInterval(timer); b.innerHTML = ''; const a = APPS[id]; head(a.name, a.sub); a.run(b); b.scrollTop = 0; }
   return { home, open, get current() { return cur; }, stop() { clearInterval(timer); cur = null; } };
+})();
+
+'use strict';
+/* ===== Bots (bis zu 5 Computer-Piloten) und Mods ===== */
+const BOT_NAMES = ['Falke', 'Blitz', 'Viper', 'Nova', 'Echo'], BOT_COLS = ['#ff4040', '#35d6ff', '#7dff5c', '#ffd23a', '#c26bff'];
+const SKILLS = [['Anfänger', 0.55], ['Fortgeschritten', 0.78], ['Profi', 1.0]];
+const Bots = (() => {
+  let list = [], path = null, tagBox = null, lbEl = null, lbT = 0, go = false, trail = null, trailN = 0;
+  const _q = new THREE.Quaternion(), _e = new THREE.Euler(0, 0, 0, 'YXZ'), _v = new V3();
+  const cfg = () => settings.bots;
+  function ensureUI() {
+    if (!tagBox) { tagBox = document.createElement('div'); tagBox.id = 'bottags'; lbEl = document.createElement('div'); lbEl.id = 'botlb'; lbEl.className = 'lb'; lbEl.style.top = 'calc(150px + var(--safe-t))';  }
+    const hud = $('hud'); if (tagBox.parentNode !== hud) { hud.appendChild(tagBox); hud.appendChild(lbEl); }
+  }
+  /* geschlossener Catmull-Rom-Pfad durch alle Tore */
+  function buildPath() {
+    const G0 = gates; if (!G0 || G0.length < 3) {
+      const c = map.spawn.pos, pts = []; for (let i = 0; i < 24; i++) { const t = i / 24 * Math.PI * 2; pts.push([c.x + Math.cos(t) * 90, c.y + 14 + 4 * Math.sin(t * 3), c.z + Math.sin(t) * 90]); }
+      return finishPath(pts, null);
+    }
+    const P = G0.map(g => [g.pos.x, g.pos.y, g.pos.z]), n = P.length, S = 22, out = [], gi = [];
+    for (let i = 0; i < n; i++) {
+      const p0 = P[(i + n - 1) % n], p1 = P[i], p2 = P[(i + 1) % n], p3 = P[(i + 2) % n]; gi.push(out.length);
+      for (let k = 0; k < S; k++) { const t = k / S, t2 = t * t, t3 = t2 * t; out.push([0, 1, 2].map(a => 0.5 * ((2 * p1[a]) + (-p0[a] + p2[a]) * t + (2 * p0[a] - 5 * p1[a] + 4 * p2[a] - p3[a]) * t2 + (-p0[a] + 3 * p1[a] - 3 * p2[a] + p3[a]) * t3)).concat([t])); }
+    }
+    return finishPath(out, gi);
+  }
+  function finishPath(pts, gi) {
+    const n = pts.length, cum = [0], tan = [], cap = [];
+    for (let i = 0; i < n; i++) { const a = pts[i], b = pts[(i + 1) % n]; const dx = b[0] - a[0], dy = b[1] - a[1], dz = b[2] - a[2], l = Math.hypot(dx, dy, dz) || 1e-6; cum.push(cum[i] + l); tan.push([dx / l, dy / l, dz / l]); }
+    for (let i = 0; i < n; i++) { const a = tan[i], b = tan[(i + 1) % n], ang = Math.acos(clamp(a[0] * b[0] + a[1] * b[1] + a[2] * b[2], -1, 1)), ds = cum[i + 1] - cum[i]; cap.push(Math.sqrt(30 / Math.max(ang / Math.max(ds, 0.1), 1e-4))); }
+    const lim = cap.map((_, i) => { let m = 1e9; for (let j = 0; j < 14; j++) m = Math.min(m, cap[(i + j) % n]); return m; });
+    return { pts, cum, tan, lim, n, L: cum[n], gi: gi || [0] };
+  }
+  const sample = s => { const L = path.L; s = ((s % L) + L) % L; let lo = 0, hi = path.n; while (hi - lo > 1) { const m = (lo + hi) >> 1; if (path.cum[m] <= s) lo = m; else hi = m; } return lo; };
+  function clear() {
+    list.forEach(b => { if (b.model) { scene.remove(b.model); disposeObject(b.model); } if (b.tag) b.tag.remove(); }); list = []; path = null;
+    if (lbEl) lbEl.hidden = true; if (trail) { scene.remove(trail); trail.geometry.dispose(); trail = null; }
+  }
+  function spawn() {
+    clear(); ensureUI(); go = false; const n = cfg().count;
+    if (trail) { scene.remove(trail); trail = null; }
+    if (n <= 0 || !map || Online.active) { lbEl.hidden = true; return; }
+    path = buildPath();
+    const sp = map.spawn, fx = -Math.sin(sp.yaw), fz = -Math.cos(sp.yaw), rx = Math.cos(sp.yaw), rz = -Math.sin(sp.yaw);
+    const base = PROFILES.nazgul; const sk = SKILLS[clamp(cfg().skill, 0, 2)][1];
+    for (let i = 0; i < n; i++) {
+      const side = (i % 2 ? 1 : -1) * (1 + Math.floor(i / 2) * 1.0 + 0.4) * 2.4, back = -1.5 - Math.floor(i / 2) * 1.2;
+      const x = sp.pos.x + rx * side + fx * back, z = sp.pos.z + rz * side + fz * back;
+      const P = Object.assign({}, base, { color: new THREE.Color(BOT_COLS[i]).getHex(), ledCol: new THREE.Color(BOT_COLS[i]).getHex(), ledOn: true, noEnv: true });
+      const model = buildDroneModel(P); model.scale.setScalar(2.6); scene.add(model);
+      const tag = document.createElement('div'); tag.className = 'tag'; tag.style.borderColor = BOT_COLS[i]; const nm = document.createElement('b'); nm.textContent = BOT_NAMES[i]; const ds = document.createElement('span'); tag.append(nm, ds); tagBox.appendChild(tag);
+      const g0 = path.pts[0], app = Math.hypot(g0[0] - x, g0[2] - z) + 4;
+      list.push({ i, name: BOT_NAMES[i], col: BOT_COLS[i], model, tag, ds, sx: x, sz: z, sy: world.groundHeight(x, z) + 0.12, app, s: -app, v: 0, delay: 0.2 + Math.random() * 1.1, skill: sk * (0.93 + Math.random() * 0.1), off: (i % 2 ? 1 : -1) * (0.8 + i * 0.5), yaw: sp.yaw, roll: 0, pitch: 0, cur: new V3(x, world.groundHeight(x, z) + 0.12, z), lastYaw: sp.yaw, prog: -1, ph: Math.random() * 6 });
+      model.position.copy(list[i].cur);
+    }
+    lbEl.hidden = false;
+  }
+  function restart() { if (!path) return; go = false; list.forEach(b => { b.s = -b.app; b.v = 0; b.delay = 0.2 + Math.random() * 1.1; b.cur.set(b.sx, b.sy, b.sz); b.yaw = map.spawn.yaw; }); }
+  /* Fortschritt in Toren (kontinuierlich), gleiche Skala für den Spieler */
+  const N = () => Math.max(gates.length, 1);
+  function botProg(b) { if (b.s < 0) return -1 + (b.s + b.app) / b.app * 0.9; const L = path.L, lap = Math.floor(b.s / L), i = sample(b.s); const seg = Math.floor(i / 22), fr = (i % 22) / 22; return lap * N() + seg + fr; }
+  function playerProg() {
+    if (!race.started) return -1; const n = N(), passed = race.lap * n + (race.next === 0 ? n : race.next) - 1, g = gates[race.next], pg = gates[(race.next + n - 1) % n];
+    const seg = Math.hypot(g.pos.x - pg.pos.x, g.pos.z - pg.pos.z) || 1, d = Math.hypot(g.pos.x - drone.pos.x, g.pos.z - drone.pos.z); return passed + clamp(1 - d / seg, 0, 0.99);
+  }
+  function update(dt) {
+    if (!path || !list.length) return;
+    if (!go && armed && !drone.crashed) go = true; if (!go) { /* auf dem Startplatz warten */ }
+    const t = performance.now() / 1000;
+    for (const b of list) {
+      if (go) { b.delay -= dt; }
+      const running = go && b.delay <= 0;
+      let pos = _v, yawT = b.yaw, vT = 0;
+      if (running) {
+        const i = b.s >= 0 ? sample(b.s) : 0, lim = b.s >= 0 ? path.lim[i] : 18;
+        vT = Math.min(34 * b.skill, lim * b.skill) * (0.94 + 0.06 * Math.sin(t * 0.7 + b.ph));
+        b.v += clamp(vT - b.v, -22 * dt, 14 * dt); b.s += b.v * dt;
+      }
+      if (b.s < 0) { const f = clamp((b.s + b.app) / b.app, 0, 1), g0 = path.pts[0], e = f * f * (3 - 2 * f); pos.set(b.sx + (g0[0] - b.sx) * f, b.sy + (g0[1] - b.sy) * e, b.sz + (g0[2] - b.sz) * f); if (b.v > 0.5) yawT = Math.atan2(-(g0[0] - b.sx), -(g0[2] - b.sz)); }
+      else {
+        const L = path.L, s = ((b.s % L) + L) % L, i = sample(b.s), a = path.pts[i], c = path.pts[(i + 1) % path.n], u = (s - path.cum[i]) / Math.max(path.cum[i + 1] - path.cum[i], 1e-6);
+        const tg = path.tan[i], rx = tg[2], rz = -tg[0], rl = Math.hypot(rx, rz) || 1, off = b.off * Math.sin(Math.PI * clamp((i % 22 + u) / 22, 0, 1));
+        pos.set(a[0] + (c[0] - a[0]) * u + rx / rl * off, a[1] + (c[1] - a[1]) * u, a[2] + (c[2] - a[2]) * u + rz / rl * off);
+        const gy = world.groundHeight(pos.x, pos.z) + 0.9; if (pos.y < gy) pos.y = gy; yawT = Math.atan2(-tg[0], -tg[2]);
+      }
+      if (!running && b.s < 0) pos.set(b.sx, b.sy + (go ? 0.0 : 0), b.sz);
+      b.cur.lerp(pos, running ? 1 : 1);
+      let dy = yawT - b.yaw; dy = Math.atan2(Math.sin(dy), Math.cos(dy)); const yr = dy / Math.max(dt, 1e-3); b.yaw += dy * Math.min(1, dt * 8);
+      b.roll += (clamp(yr * 0.22, -1.0, 1.0) - b.roll) * Math.min(1, dt * 6); b.pitch += (-clamp(b.v / 34, 0, 1) * 0.75 - b.pitch) * Math.min(1, dt * 5);
+      _e.set(b.pitch, b.yaw, b.roll, 'YXZ'); b.model.quaternion.setFromEuler(_e); b.model.position.copy(b.cur);
+      ledApply(b.model, t, { mode: 'solid', color: b.col, bright: 1 });
+      const u2 = running ? 0.5 + b.v / 70 : (go ? 0.12 : 0), pr = b.model.userData.props; for (let k = 0; k < 4; k++) { pr[k].pg.rotation.y += pr[k].dir * (u2 * 90 + 3) * dt; propState(pr[k], u2); }
+      b.prog = botProg(b);
+    }
+    lbT -= dt; if (lbT <= 0) { lbT = 0.3; board(); }
+  }
+  function board() {
+    if (!race.on) { lbEl.innerHTML = ''; return; }
+    const rows = list.map(b => ({ n: b.name, c: b.col, p: b.prog })); rows.push({ n: 'Du', c: '#ffffff', p: playerProg(), me: true });
+    rows.sort((a, b) => b.p - a.p); const n = N();
+    lbEl.innerHTML = rows.map((r, i) => '<div style="color:' + r.c + (r.me ? ';font-weight:900' : '') + '">' + (i + 1) + '. ' + r.n + (r.p >= 0 ? ' · R' + (Math.floor(r.p / n) + 1) + ' T' + (Math.floor(r.p % n) + 1) : '') + '</div>').join('');
+  }
+  function render() {
+    if (!list.length) return; const w = innerWidth, h = innerHeight;
+    for (const b of list) {
+      const v = b.cur.clone().project(camera); if (v.z > 1 || Math.abs(v.x) > 1.05 || Math.abs(v.y) > 1.05) { b.tag.style.display = 'none'; continue; }
+      b.tag.style.display = 'block'; b.ds.textContent = Math.round(b.cur.distanceTo(camera.position)) + ' m'; b.tag.style.transform = 'translate(' + ((v.x * 0.5 + 0.5) * w) + 'px,' + ((-v.y * 0.5 + 0.5) * h - 34) + 'px) translate(-50%,-100%)';
+    }
+  }
+  /* Lichtspur-Mod */
+  function trailUpdate(dt) {
+    const on = settings.mods.trail && state === 'play';
+    if (!on) { if (trail) trail.visible = false; return; }
+    if (!trail) {
+      const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(400 * 3), 3)); g.setAttribute('color', new THREE.BufferAttribute(new Float32Array(400 * 3), 3)); g.setDrawRange(0, 0);
+      trail = new THREE.Line(g, new THREE.LineBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.9, blending: THREE.AdditiveBlending, depthWrite: false })); trail.frustumCulled = false; scene.add(trail); trailN = 0;
+    }
+    trail.visible = true; const P = trail.geometry.attributes.position, C = trail.geometry.attributes.color, d = drone.pos;
+    if (trailN === 0 || Math.hypot(d.x - P.array[(trailN - 1) * 3], d.y - P.array[(trailN - 1) * 3 + 1], d.z - P.array[(trailN - 1) * 3 + 2]) > 0.4) {
+      if (trailN >= 400) { P.array.copyWithin(0, 3); trailN = 399; }
+      P.array.set([d.x, d.y, d.z], trailN * 3); trailN++;
+    }
+    const col = new THREE.Color(settings.led.color || '#ff2020');
+    for (let i = 0; i < trailN; i++) { const k = i / Math.max(trailN - 1, 1); C.array[i * 3] = col.r * k; C.array[i * 3 + 1] = col.g * k; C.array[i * 3 + 2] = col.b * k; }
+    P.needsUpdate = C.needsUpdate = true; trail.geometry.setDrawRange(0, trailN);
+  }
+  function trailClear() { trailN = 0; }
+  return { spawn, clear, restart, update, render, trailUpdate, trailClear, get count() { return list.length; } };
 })();
 
 </script>
