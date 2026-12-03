@@ -3838,11 +3838,13 @@ const GoPro = (() => {
       const chunks = []; mr.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); }; mr.onstop = () => finish(chunks, mr.mimeType || mt);
       gpCam.fov = VFOV[gp.fov] || 76; gpCam.updateProjectionMatrix(); gpQ.copy(drone.q);
       rec = { mr, cv, ctx, t0: performance.now(), last: 0, est: 0, batt0: gp.batt, mime: mt }; mr.start(1000);
+      /* High-DPI screens render 4x the pixels: while recording, render the main view at 1x so the game keeps its frame rate */
+      if (typeof basePR !== 'undefined' && basePR > 1 && renderer) { basePR = 1; renderer.setPixelRatio(basePR * dynScale); resize(); }
       Sound.beep(1500, 0.08, 0.18); setTimeout(() => Sound.beep(1500, 0.08, 0.18), 160); UI.toast('GoPro: recording started', 'go'); ui();
     } catch (e) { rec = null; UI.toast('Recording not possible: ' + (e && e.message || 'Error'), 'bad'); }
   }
   function stop(why) {
-    if (!rec) return; const r = rec; r.stopped = true; rec = null; r.dur = (performance.now() - r.t0) / 1000;
+    if (!rec) return; const r = rec; r.stopped = true; rec = null; try { applyQuality(); } catch (e) { } r.dur = (performance.now() - r.t0) / 1000;
     try { r.mr.stop(); } catch (e) { } Sound.beep(1000, 0.2, 0.18); if (why) UI.toast(why, 'warn'); ui(); r.keep = r.dur;
     pending = r;
   }
@@ -3857,7 +3859,9 @@ const GoPro = (() => {
   /* GoPro-Aufnahmetakt: vor dem normalen Rendern aufrufen */
   function pass(dt) {
     if (!rec || !renderer) return; const now = performance.now();
-    if (now - rec.last < 1000 / gp.fps - 3) return; const dtc = rec.last ? (now - rec.last) / 1000 : 0.033; rec.last = now;
+    /* Performance: the second render costs frame time. If the game gets slow while recording, capture fewer frames (never below 15 fps) so the game itself stays smooth. */
+    rec.ema = (rec.ema || 0.016) * 0.9 + Math.min(dt, 0.2) * 0.1; let tgt = gp.fps; while (tgt > 15 && rec.ema > 1.15 / tgt) tgt /= 2;
+    if (now - rec.last < 1000 / tgt - 3) return; const dtc = rec.last ? (now - rec.last) / 1000 : 0.033; rec.last = now;
     /* Ausrichtung: Montagewinkel + Stabilisierung */
     tiltQ.setFromAxisAngle(AXX, gp.tilt * DEG); tq.copy(drone.q).multiply(tiltQ);
     if (gp.stab === 'smooth') gpQ.slerp(tq, 1 - Math.exp(-dtc * 5));
@@ -3866,6 +3870,7 @@ const GoPro = (() => {
     gpCam.quaternion.copy(gpQ); gpCam.position.copy(drone.pos).add(vv.set(0, 0.05, -0.055).applyQuaternion(drone.q));
     const el = renderer.domElement, W = el.width, Hh = el.height, pr = renderer.getPixelRatio();
     let gw = W, gh = Math.round(W * 9 / 16); if (gh > Hh) { gh = Hh; gw = Math.round(gh * 16 / 9); }
+    if (gw > rec.cv.width) { gw = rec.cv.width; gh = rec.cv.height; } /* render only as many pixels as the video needs: 1:1 copy, no wasted fill rate */
     gpCam.aspect = gw / gh; gpCam.updateProjectionMatrix(); gpCam.updateMatrixWorld();
     const vis = model.visible; model.visible = false;
     renderer.setScissorTest(true); renderer.setViewport(0, 0, gw / pr, gh / pr); renderer.setScissor(0, 0, gw / pr, gh / pr);
