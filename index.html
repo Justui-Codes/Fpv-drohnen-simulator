@@ -253,6 +253,13 @@ select.txt { appearance: none; -webkit-appearance: none; }
 .chipbtn.on { background: var(--accent); color: var(--accent-ink); }
 .padtest { width: 100%; max-width: 420px; border-radius: 10px; background: #0007; border: 1px solid var(--line); }
 body.padmode .zone, body.padmode .ring { display: none; }
+/* Handy-Apps */
+.pa-widget { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px; } .pa-widget div { padding: 10px; border-radius: 14px; background: rgba(255,255,255,.07); text-align: center; } .pa-widget small { display: block; color: var(--muted); font-size: 11px; } .pa-widget b { font: 800 18px var(--mono); }
+.pa-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px 8px; } .pa-app { background: none; border: 0; color: inherit; display: flex; flex-direction: column; align-items: center; gap: 6px; cursor: pointer; font-weight: 600; font-size: 12px; }
+.pa-app i { width: 58px; height: 58px; border-radius: 16px; display: grid; place-items: center; font-style: normal; font-size: 30px; box-shadow: 0 4px 12px rgba(0,0,0,.4); }
+.pa-map, .pa-wind { width: 100%; height: auto; border-radius: 14px; border: 1px solid var(--line); margin-bottom: 8px; } .pa-note { margin: 8px 2px; font-size: 13px; color: var(--muted); }
+.pa-kv { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 6px 0; } .pa-kv > div { display: flex; flex-direction: column; padding: 8px 10px; border-radius: 12px; background: rgba(255,255,255,.06); } .pa-kv span { font-size: 11px; color: var(--muted); } .pa-kv b { font: 800 15px var(--mono); } .pa-kv .ok b { color: var(--go); } .pa-kv .bad b { color: var(--bad); }
+#phone-body > .la-h, #phone-body > .seg { margin-top: 10px; }
 
 </style>
 </head>
@@ -3697,13 +3704,13 @@ const Phone = (() => {
   const wrap = $('phone'), mini = $('phone-mini');
   function openPhone() {
     if (open || (typeof state !== 'undefined' && state !== 'play' && state !== 'pause')) return; open = true;
-    const body = $('phone-body'); body.innerHTML = ''; ledApp(body);
+    const body = $('phone-body'); body.innerHTML = ''; PhoneApps.home(body);
     if (state === 'play') { was = 'play'; state = 'pause'; Sound.suspend(); } else was = 'pause-screen';
     camBefore = camMode; camMode = 1; onCamChange(); const W = innerWidth, H = innerHeight; camera.setViewOffset(W, H, W * 0.2, 0, W, H); camera.updateProjectionMatrix();
     wrap.hidden = false; requestAnimationFrame(() => wrap.classList.add('open'));
   }
   function closePhone() {
-    if (!open) return; open = false; wrap.classList.remove('open'); setTimeout(() => { if (!open) wrap.hidden = true; }, 220);
+    if (!open) return; open = false; PhoneApps.stop(); wrap.classList.remove('open'); setTimeout(() => { if (!open) wrap.hidden = true; }, 220);
     camMode = camBefore; onCamChange(); camera.clearViewOffset(); camera.updateProjectionMatrix();
     if (was === 'play' && state === 'pause') { state = 'play'; Sound.resume(); last = performance.now(); acc = 0; }
   }
@@ -3712,7 +3719,7 @@ const Phone = (() => {
     const col = 'rgb(' + ((c.r * 255) | 0) + ',' + ((c.g * 255) | 0) + ',' + ((c.b * 255) | 0) + ')';
     mini.style.setProperty('--pc', col); mini.style.setProperty('--pk', String(0.25 + 0.75 * k));
   }
-  mini.addEventListener('click', openPhone); $('phone-x').addEventListener('click', closePhone); $('phone-home').addEventListener('click', closePhone);
+  mini.addEventListener('click', openPhone); $('phone-x').addEventListener('click', closePhone); $('phone-home').addEventListener('click', () => { if (PhoneApps.current) PhoneApps.home($('phone-body')); else closePhone(); });
   wrap.addEventListener('click', e => { if (e.target === wrap) closePhone(); });
   addEventListener('keydown', e => { if (e.code === 'KeyL' && !e.repeat && typeof state !== 'undefined' && (state === 'play' || open)) { open ? closePhone() : openPhone(); } });
   setInterval(() => { if (typeof state !== 'undefined' && (state === 'play' || state === 'pause') && !$('hud').hidden) { mini.hidden = false; tickMini(); const d = new Date(); $('phone-time').textContent = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); } else if (!open) mini.hidden = true; }, 120);
@@ -3988,6 +3995,96 @@ const Pad = (() => {
   addEventListener('gamepadconnected', e => { try { UI.toast('Controller verbunden: ' + String(e.gamepad.id).slice(0, 40), 'go'); } catch (_) { } });
   addEventListener('gamepaddisconnected', () => { active = false; try { UI.toast('Controller getrennt', 'warn'); } catch (_) { } });
   return { read, poll, deactivate, learnButton, learnAxis, cancelLearn, rumble, info, ACTIONS, AXES, get active() { return active && !!get(); }, get id() { return lastId; } };
+})();
+
+'use strict';
+/* ===== Handy-Apps: Startbildschirm mit DroneLight, Karte, Flugdaten, Wetter, Rennen, Galerie, Kamera, Einstellungen ===== */
+const PhoneApps = (() => {
+  let cur = null, timer = 0, body = null;
+  const el = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
+  const head = (t, s) => { const h = $('phone').querySelector('.ph-head'); h.querySelector('b').textContent = t; h.querySelector('small').textContent = s; };
+  const kv = (box, rows) => { const g = el('div', 'pa-kv'); rows.forEach(r => { const d = el('div', r[2] === false ? 'bad' : r[2] === true ? 'ok' : ''); d.append(el('span', '', r[0]), el('b', '', r[1])); g.appendChild(d); }); box.appendChild(g); return g; };
+  const live = (fn, ms) => { clearInterval(timer); fn(); timer = setInterval(() => { if (!body || !body.isConnected) { clearInterval(timer); return; } fn(); }, ms || 250); };
+  const fwd = new V3(), hp = () => map.spawn.pos;
+  const sw = (box, title, opts, get, set) => { box.appendChild(el('div', 'la-h', title)); const s = el('div', 'seg'); s.style.alignSelf = 'flex-start'; opts.forEach(o => { const b = el('button', get() === o[0] ? 'on' : '', o[1]); b.type = 'button'; b.addEventListener('click', () => { set(o[0]); saveSettings(); s.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); }); s.appendChild(b); }); box.appendChild(s); };
+  const slide = (box, title, min, max, step, get, set, fmt) => { const w = el('div', 'la-sl'), l = el('label'), v = el('b'), i = el('input'); i.type = 'range'; i.min = min; i.max = max; i.step = step; i.value = get(); i.setAttribute('aria-label', title); const u = () => { v.textContent = fmt(+i.value); }; i.addEventListener('input', () => { set(+i.value); u(); saveSettings(); }); l.append(el('span', '', title), v); w.append(l, i); box.appendChild(w); u(); };
+
+  const APPS = {
+    led: { name: 'DroneLight', sub: 'Steuere die LEDs deines Copters', icon: '💡', col: '#f5a524', run(b) { ledApp(b); } },
+    map: { name: 'Karte', sub: 'GPS-Position, Startpunkt und Tore', icon: '🗺️', col: '#2fa866', run(b) {
+      let R = 300; const cv = el('canvas', 'pa-map'); cv.width = 340; cv.height = 340; b.appendChild(cv); const c = cv.getContext('2d');
+      const row = el('div', 'chiprow'); [150, 300, 800, 2000].forEach(r => { const x = el('button', 'chipbtn' + (r === R ? ' on' : ''), r < 1000 ? r + ' m' : (r / 1000) + ' km'); x.type = 'button'; x.addEventListener('click', () => { R = r; row.querySelectorAll('button').forEach(y => y.classList.toggle('on', y === x)); }); row.appendChild(x); }); b.appendChild(row);
+      const info = el('div', 'pa-note'); b.appendChild(info);
+      live(() => {
+        const d = drone.pos, k = 160 / R, X = x => 170 + (x - d.x) * k, Z = z => 170 + (z - d.z) * k;
+        c.fillStyle = '#10261a'; c.fillRect(0, 0, 340, 340); c.strokeStyle = 'rgba(255,255,255,.1)'; c.lineWidth = 1;
+        for (let i = 1; i <= 3; i++) { c.beginPath(); c.arc(170, 170, 160 * i / 3, 0, 7); c.stroke(); }
+        c.fillStyle = 'rgba(255,255,255,.4)'; c.font = '10px monospace'; c.fillText(Math.round(R / 3) + ' m', 176, 170 - 160 / 3 + 12);
+        const b2 = world && world.bounds; if (b2 && b2.type === 'circle') { c.strokeStyle = 'rgba(255,80,80,.6)'; c.setLineDash([6, 5]); c.beginPath(); c.arc(X(0), Z(0), b2.r * k, 0, 7); c.stroke(); c.setLineDash([]); }
+        if (gates && gates.length) { c.strokeStyle = 'rgba(255,200,60,.5)'; c.beginPath(); gates.forEach((g, i) => { i ? c.lineTo(X(g.pos.x), Z(g.pos.z)) : c.moveTo(X(g.pos.x), Z(g.pos.z)); }); c.closePath(); c.stroke();
+          gates.forEach((g, i) => { c.fillStyle = race.on && i === race.next ? '#ffffff' : '#ffb020'; c.beginPath(); c.arc(X(g.pos.x), Z(g.pos.z), race.on && i === race.next ? 5 : 3, 0, 7); c.fill(); }); }
+        const h = hp(); c.fillStyle = '#ff8a1f'; c.fillRect(X(h.x) - 6, Z(h.z) - 6, 12, 12); c.fillStyle = '#000'; c.font = '700 10px monospace'; c.textAlign = 'center'; c.fillText('H', X(h.x), Z(h.z) + 3.5); c.textAlign = 'left';
+        fwd.set(0, 0, -1).applyQuaternion(drone.q); const a = Math.atan2(fwd.x, -fwd.z);
+        c.save(); c.translate(170, 170); c.rotate(a); c.fillStyle = '#36d6ff'; c.beginPath(); c.moveTo(0, -11); c.lineTo(8, 9); c.lineTo(0, 5); c.lineTo(-8, 9); c.closePath(); c.fill(); c.restore();
+        c.fillStyle = '#fff'; c.font = '700 12px monospace'; c.fillText('N ↑', 8, 16);
+        info.textContent = 'Entfernung zum Start: ' + Math.round(Math.hypot(d.x - h.x, d.z - h.z)) + ' m · Höhe ' + Math.round(d.y - world.groundHeight(d.x, d.z)) + ' m über Boden';
+      }, 200);
+    } },
+    data: { name: 'Flugdaten', sub: 'Akku, Tempo, Signal und Zähler', icon: '📊', col: '#4a7dff', run(b) {
+      const box = el('div'); b.appendChild(box);
+      live(() => {
+        box.innerHTML = ''; const d = drone;
+        kv(box, [['Akku', d.volt.toFixed(1) + ' V', d.soc > 0.2], ['Ladung', Math.round(d.soc * 100) + ' %', d.soc > 0.2], ['Verbrauch', Math.round(d.mah) + ' mAh'], ['Strom', d.amps.toFixed(1) + ' A'],
+          ['Tempo', Math.round(d.speed * 3.6) + ' km/h'], ['Höhe', (d.pos.y - world.groundHeight(d.pos.x, d.pos.z)).toFixed(1) + ' m'], ['Signal (LQ)', Math.round(sigLQ) + ' %', sigLQ > 40], ['Flugzeit', fmtTime(flightT)],
+          ['Entfernung Start', Math.round(Math.hypot(d.pos.x - hp().x, d.pos.z - hp().z)) + ' m'], ['Motoren', armed ? 'scharf' : 'aus', armed], ['Flugmodus', String(settings.fmode).toUpperCase()], ['Zustand', d.crashed ? 'Absturz' : 'OK', !d.crashed]]);
+      }, 300);
+    } },
+    wind: { name: 'Wetter', sub: 'Wind live und einstellbar', icon: '🌬️', col: '#38b6d8', run(b) {
+      const cv = el('canvas', 'pa-wind'); cv.width = 340; cv.height = 150; b.appendChild(cv); const c = cv.getContext('2d'); const info = el('div', 'pa-note'); b.appendChild(info);
+      live(() => {
+        const sp = Math.hypot(wind.x, wind.z), a = Math.atan2(wind.x, -wind.z); c.fillStyle = '#0b1a24'; c.fillRect(0, 0, 340, 150);
+        c.save(); c.translate(80, 75); c.strokeStyle = 'rgba(255,255,255,.3)'; c.lineWidth = 2; c.beginPath(); c.arc(0, 0, 58, 0, 7); c.stroke(); c.fillStyle = '#9ab'; c.font = '700 12px monospace'; c.textAlign = 'center'; c.fillText('N', 0, -64); c.fillText('S', 0, 74);
+        c.rotate(a + Math.PI); c.fillStyle = '#38b6d8'; c.beginPath(); c.moveTo(0, -48); c.lineTo(12, -22); c.lineTo(4, -22); c.lineTo(4, 40); c.lineTo(-4, 40); c.lineTo(-4, -22); c.lineTo(-12, -22); c.closePath(); c.fill(); c.restore();
+        c.fillStyle = '#fff'; c.font = '800 34px monospace'; c.textAlign = 'left'; c.fillText(Math.round(sp * 3.6), 170, 80); c.font = '700 14px monospace'; c.fillStyle = '#9ab'; c.fillText('km/h Wind', 170, 102);
+        const rel = new V3().copy(drone.vel).sub(wind); info.textContent = map && map.cfg.wind ? 'Fahrtwind relativ zur Luft: ' + Math.round(rel.length() * 3.6) + ' km/h' : 'Auf dieser Karte weht kein Wind.';
+      }, 250);
+      sw(b, 'Windstärke', [[0, 'Windstill'], [1, 'Leicht'], [2, 'Stark']], () => settings.wind, v => { settings.wind = v; });
+    } },
+    race: { name: 'Rennen', sub: 'Runden, Bestzeiten, Tore', icon: '🏁', col: '#e5484d', run(b) {
+      const box = el('div'); b.appendChild(box);
+      live(() => {
+        box.innerHTML = ''; kv(box, [['Rennen', race.on ? 'läuft' : 'aus', race.on], ['Nächstes Tor', race.on ? (race.next + 1) + ' / ' + gates.length : '–'], ['Runde', race.on ? String(race.lap + 1) : '–'], ['Letzte Runde', race.last != null ? fmtTime(race.last) : '–'], ['Bestzeit hier', race.best != null ? fmtTime(race.best) : '–']]);
+        const h = el('div', 'la-h', 'Bestzeiten aller Karten'); box.appendChild(h); const rows = [];
+        MAPS.forEach(m => { const t = loadBest(m.id); rows.push([m.name, t != null ? fmtTime(t) : '–']); }); kv(box, rows);
+      }, 500);
+    } },
+    gallery: { name: 'Galerie', sub: 'Deine GoPro-Aufnahmen', icon: '🎞️', col: '#a35cf0', run(b) {
+      const cl = GoPro.clips; if (!cl.length) { b.appendChild(el('div', 'pa-note', 'Noch keine Aufnahmen. Montiere die GoPro in den Einstellungen und starte REC im Flug.')); return; }
+      cl.forEach(clip => { const r = el('div', 'padrow'); r.innerHTML = '<span>' + clip.name + '</span><b>' + fmtTime(clip.dur) + ' · ' + (clip.size / 1e6).toFixed(1) + ' MB</b>'; const v = el('button', 'chipbtn', 'Ansehen'); v.type = 'button'; v.addEventListener('click', () => { Phone.close(); GoPro.showClip(clip); }); r.appendChild(v); b.appendChild(r); });
+    } },
+    cam: { name: 'Kamera', sub: 'FPV-Kamera live einstellen', icon: '📷', col: '#7c8594', run(b) {
+      slide(b, 'Kamerawinkel (Uptilt)', 0, 60, 1, () => settings.tilt, v => { settings.tilt = v; }, v => v + '°');
+      slide(b, 'Sichtfeld (FOV)', 70, 140, 1, () => settings.fov, v => { settings.fov = v; }, v => v + '°');
+      sw(b, 'Analoges Bild', [[true, 'An'], [false, 'Aus']], () => !!settings.analog, v => { settings.analog = v; });
+      sw(b, 'Künstlicher Horizont', [[true, 'An'], [false, 'Aus']], () => !!settings.ah, v => { settings.ah = v; });
+    } },
+    set: { name: 'Einstellungen', sub: 'Schnellzugriff', icon: '⚙️', col: '#8b93a3', run(b) {
+      sw(b, 'Sound', [[true, 'An'], [false, 'Aus']], () => !!settings.sound, v => { settings.sound = v; Sound.setOn(v); });
+      sw(b, 'Propeller im FPV-Bild', [[true, 'An'], [false, 'Aus']], () => !!settings.propfx, v => { settings.propfx = v; });
+      sw(b, 'Auto-ARM beim Start', [[false, 'Aus'], [true, 'An']], () => !!settings.autoarm, v => { settings.autoarm = v; });
+      sw(b, 'Absturzfestigkeit', [[1, 'Normal'], [2, 'Robust'], [3.5, 'Panzer'], [99, 'Unzerstörbar']], () => settings.tough, v => { settings.tough = v; });
+      const r = el('div', 'chiprow'); r.style.marginTop = '8px'; const x = el('button', 'chipbtn', 'Akku laden'); x.type = 'button'; x.addEventListener('click', () => { Phone.close(); chargeBattery(); }); r.appendChild(x); b.appendChild(r);
+    } }
+  };
+  function home(b) {
+    body = b; cur = null; clearInterval(timer); b.innerHTML = ''; head('Handy', 'Apps');
+    const st = el('div', 'pa-widget'); const d = drone;
+    st.innerHTML = '<div><small>Akku</small><b>' + Math.round(d.soc * 100) + ' %</b></div><div><small>Signal</small><b>' + Math.round(sigLQ) + ' %</b></div><div><small>Höhe</small><b>' + Math.round(d.pos.y - world.groundHeight(d.pos.x, d.pos.z)) + ' m</b></div>'; b.appendChild(st);
+    const g = el('div', 'pa-grid'); b.appendChild(g);
+    Object.keys(APPS).forEach(id => { const a = APPS[id], t = el('button', 'pa-app'); t.type = 'button'; t.innerHTML = '<i style="background:' + a.col + '">' + a.icon + '</i><span>' + a.name + '</span>'; t.addEventListener('click', () => open(b, id)); g.appendChild(t); });
+  }
+  function open(b, id) { body = b; cur = id; clearInterval(timer); b.innerHTML = ''; const a = APPS[id]; head(a.name, a.sub); a.run(b); b.scrollTop = 0; }
+  return { home, open, get current() { return cur; }, stop() { clearInterval(timer); cur = null; } };
 })();
 
 </script>

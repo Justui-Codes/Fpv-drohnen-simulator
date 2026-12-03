@@ -57,3 +57,8 @@ Gamepads (Xbox, PlayStation, 8BitDo …) und Funkfernsteuerungen (RadioMaster, J
 Einstellungen → „Controller-Modus“: Automatik (Controller übernimmt beim Stickbewegen, Touch beim Berühren) / Immer an / Aus,
 Gas direkt (Sender) oder haltend (Gamepad), Totzone, Achsen per „Erkennen“ zuordnen und umkehren, acht Aktionen frei auf Tasten legen
 (ARM, Reset, Kamera, Flugmodus, Handy, GoPro-REC, Akku laden, Pause), Vibration bei Aufprall und ein Live-Test der Achsen und Tasten.
+
+## Handy-Apps (`src/15-apps.js`)
+Das Handy hat einen Startbildschirm mit acht Apps: DroneLight (LEDs), Karte (GPS, Startpunkt, Gates, Zoom), Flugdaten (Akku, Strom, Tempo, Signal),
+Wetter (Windrichtung und -stärke, einstellbar), Rennen (Runden, Bestzeiten aller Karten), Galerie (GoPro-Clips), Kamera (Winkel, FOV, Analogbild)
+und Einstellungen (Sound, Propeller-Effekt, Auto-ARM, Absturzfestigkeit, Akku laden). Der untere Balken geht zurück zum Startbildschirm.
