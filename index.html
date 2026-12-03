@@ -268,6 +268,13 @@ body.padmode .zone, body.padmode .ring { display: none; }
 @keyframes coachRing { 50% { transform-origin: center; box-shadow: 0 0 0 10px rgba(255, 138, 31, .3); } }
 .online-banner.quick { background: linear-gradient(135deg, #ff8a1f, #ffb347); color: #1a1206; } .online-banner.quick .ob-s { color: #3a2a10; } .online-banner.quick .ob-go { background: #1a1206; color: #fff; }
 
+.lbtable { display: flex; flex-direction: column; gap: 6px; }
+.lbrow { display: grid; grid-template-columns: 52px 1fr auto 92px; gap: 10px; align-items: center; padding: 10px 14px; border-radius: 12px; background: rgba(255,255,255,.06); border: 1px solid var(--line); }
+.lbrow.me { border-color: var(--accent); background: rgba(255,255,255,.1); }
+.lbrow:nth-child(1) .lbpos { color: #ffd34d; } .lbrow:nth-child(2) .lbpos { color: #cfd6df; } .lbrow:nth-child(3) .lbpos { color: #d89a5b; }
+.lbpos { font-weight: 800; } .lbname { font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .lbdrone { color: var(--muted); font-size: 13px; } .lbtime { text-align: right; font-variant-numeric: tabular-nums; font-weight: 800; }
+@media (max-width: 560px) { .lbdrone { display: none; } .lbrow { grid-template-columns: 44px 1fr 92px; } }
+
 </style>
 </head>
 <body>
@@ -345,6 +352,7 @@ body.padmode .zone, body.padmode .ring { display: none; }
       </div>
       <div class="menu-actions">
         <div class="seg" id="seg-gm" role="group" aria-label="Game mode"><button type="button" data-v="free">Free flight</button><button type="button" data-v="race">Race</button></div>
+        <button class="btn" id="m-lb" type="button">Leaderboard</button>
         <button class="btn" id="m-online" type="button">Play online with friends</button>
         <button class="btn" id="m-settings" type="button">Drone &amp; Settings</button>
         <button class="btn" id="m-fs" type="button" aria-label="Fullscreen">Fullscreen</button>
@@ -399,6 +407,16 @@ body.padmode .zone, body.padmode .ring { display: none; }
     </div>
   </section>
 
+  <section id="lb" class="screen" hidden>
+    <header class="menu-head"><div><h2>Leaderboard</h2><p style="margin:2px 0 0;color:var(--muted)">Fastest lap times in Race mode (saved on your account / device)</p></div><button class="btn" id="lb-back" type="button">Back</button></header>
+    <div class="scroll set-body">
+      <div class="field"><label for="lb-name"><span>Your pilot name</span></label><input id="lb-name" class="txt" type="text" maxlength="12" autocomplete="off" spellcheck="false"></div>
+      <div class="seg" id="lb-tabs" role="group" aria-label="Map" style="flex-wrap:wrap;margin:10px 0"></div>
+      <div id="lb-list" class="lbtable"></div>
+      <p class="menu-foot">Only laps flown with all mods off are ranked. One entry per pilot name.</p>
+    </div>
+  </section>
+
   <section id="story" class="screen" hidden>
     <header class="menu-head"><div><h2>Story: SkyCourier</h2><p style="margin:2px 0 0;color:var(--muted)" id="story-sum">0 stars</p></div><button class="btn" id="story-back" type="button">Back</button></header>
     <div class="scroll menu-body"><div class="cards" id="story-list"></div></div>
@@ -450,6 +468,58 @@ body.padmode .zone, body.padmode .ring { display: none; }
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" crossorigin="anonymous"></script>
 <script>
+'use strict';
+/* ===== Progress saving + leaderboard data =====
+   Everything is stored in localStorage and mirrored to the CrazyGames Data Module (when the SDK is present),
+   so progress follows a logged-in CrazyGames player across devices. */
+const Store = (() => {
+  const sdkData = () => { try { const w = window.CrazyGames; return w && w.SDK && w.SDK.data && w.SDK.environment !== 'disabled' ? w.SDK.data : null; } catch (e) { return null; } };
+  const getLocal = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+  function set(k, v) {
+    try { localStorage.setItem(k, v); } catch (e) { }
+    const d = sdkData(); if (d) { try { d.setItem(k, v); } catch (e) { } }
+  }
+  const parse = s => { try { return JSON.parse(s); } catch (e) { return null; } };
+  /* Called once after the SDK is ready: pull saved data, merge with local data. Returns true when something new arrived. */
+  function pull(mapIds) {
+    const d = sdkData(); if (!d) return false;
+    let changed = false;
+    const keys = ['fpv.settings', 'fpv.story', 'fpv.coach'].concat(mapIds.map(i => 'fpv.best.' + i), mapIds.map(i => 'fpv.lb.' + i));
+    for (const k of keys) {
+      let r = null; try { r = d.getItem(k); } catch (e) { }
+      const l = getLocal(k);
+      if (r == null) { if (l != null) { try { d.setItem(k, l); } catch (e) { } } continue; }
+      if (l == null) { try { localStorage.setItem(k, r); changed = true; } catch (e) { } continue; }
+      if (k.indexOf('fpv.best.') === 0) { const m = Math.min(parseFloat(r), parseFloat(l)); if (isFinite(m) && String(m) !== l) { try { localStorage.setItem(k, String(m)); } catch (e) { } changed = true; } if (isFinite(m)) { try { d.setItem(k, String(m)); } catch (e) { } } }
+      else if (k.indexOf('fpv.lb.') === 0) { const m = Board.merge(parse(l), parse(r)); const s = JSON.stringify(m); if (s !== l) { try { localStorage.setItem(k, s); } catch (e) { } changed = true; } try { d.setItem(k, s); } catch (e) { } }
+      else if (k === 'fpv.story') { const a = parse(l) || {}, b = parse(r) || {}; const m = Object.assign({}, b, a); for (const id in b) if (a[id] && b[id] && (b[id].stars || 0) > (a[id].stars || 0)) m[id] = b[id]; const s = JSON.stringify(m); if (s !== l) { try { localStorage.setItem(k, s); } catch (e) { } changed = true; } try { d.setItem(k, s); } catch (e) { } }
+    }
+    return changed;
+  }
+  return { set, pull };
+})();
+
+/* Leaderboard: the 10 fastest lap times per map, one entry per pilot name. */
+const Board = (() => {
+  const LIM = 10, key = id => 'fpv.lb.' + id;
+  const load = id => { try { const a = JSON.parse(localStorage.getItem(key(id)) || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } };
+  function merge(a, b) {
+    const best = {};
+    for (const e of [].concat(a || [], b || [])) { if (!e || !isFinite(e.t) || !e.n) continue; if (!best[e.n] || e.t < best[e.n].t) best[e.n] = e; }
+    return Object.values(best).sort((x, y) => x.t - y.t).slice(0, LIM);
+  }
+  const clean = s => String(s || 'Pilot').replace(/[<>&"]/g, '').trim().slice(0, 12) || 'Pilot';
+  /* Returns the new rank (1 = fastest) or 0 if the time did not make the list. */
+  function add(id, t, drone) {
+    const n = clean(settings.name), cur = load(id);
+    const list = merge(cur, [{ n, t: Math.round(t * 1000) / 1000, d: drone || '', ts: Date.now() }]);
+    Store.set(key(id), JSON.stringify(list));
+    const i = list.findIndex(e => e.n === n && Math.abs(e.t - t) < 0.002);
+    return i < 0 ? 0 : i + 1;
+  }
+  return { load, add, merge, clean };
+})();
+
 'use strict';
 /* ===== Hilfsfunktionen ===== */
 const V3 = THREE.Vector3, Q4 = THREE.Quaternion;
@@ -2259,9 +2329,9 @@ settings.gp = Object.assign({ mounted: false, setup: false, res: 720, fps: 30, f
 settings.custom = Object.assign({}, DEFAULT_CUSTOM, settings.custom); settings.custom.gopro = settings.gp.mounted; PROFILES.custom = makeCustomProfile(settings.custom);
 if (!PROFILES[settings.drone]) settings.drone = 'nazgul';
 if (!(settings.ver >= 2)) { settings.ver = 2; settings.fmode = 'acro'; settings.fixed = true; }
-function saveSettings() { try { localStorage.setItem('fpv.settings', JSON.stringify(settings)); } catch (e) { } }
+function saveSettings() { Store.set('fpv.settings', JSON.stringify(settings)); }
 function loadBest(id) { try { const v = parseFloat(localStorage.getItem('fpv.best.' + id)); return isFinite(v) ? v : null; } catch (e) { return null; } }
-function saveBest(id, t) { try { localStorage.setItem('fpv.best.' + id, String(t)); } catch (e) { } }
+function saveBest(id, t) { Store.set('fpv.best.' + id, String(t)); }
 
 const drone = new Drone();
 let model = null, map = null, world = null, gates = [];
@@ -2362,8 +2432,10 @@ function passGate() {
     else {
       const lt = simTime - race.lapStart; race.lap++; race.last = lt;
       const best = race.best == null || lt < race.best;
-      if (best) { race.best = lt; saveBest(map.id, lt); }
-      UI.toast('Lap ' + race.lap + ': ' + fmtTime(lt) + (best ? '  ·  Best time!' : ''), best ? 'go' : '');
+      if (best) { race.best = lt; if (settings.mods.grav === 1 && settings.mods.thr === 1 && settings.mods.time === 1 && !settings.mods.infbat && !settings.mods.big) saveBest(map.id, lt); }
+      const Mm = settings.mods, fair = Mm.grav === 1 && Mm.thr === 1 && Mm.time === 1 && !Mm.infbat && !Mm.big;
+      const rank = fair ? Board.add(map.id, lt, (PROFILES[settings.drone] || {}).name) : 0;
+      UI.toast('Lap ' + race.lap + ': ' + fmtTime(lt) + (best ? '  ·  Best time!' : '') + (rank ? '  ·  Leaderboard #' + rank : '') + (fair ? '' : '  ·  (mods on: not ranked)'), best || rank === 1 ? 'go' : '');
       race.lapStart = simTime; Sound.beep(1320, 0.28, 0.25);
     }
   }
@@ -2787,7 +2859,7 @@ function drawThumb(c, kind) {
 
 const UI = (() => {
   let returnTo = 'menu', toastT = 0, tipsT = 0, tipsShown = 0, vibrateOk = !!navigator.vibrate;
-  const show = name => { for (const id of ['menu', 'settings', 'pause', 'online', 'story', 'brief', 'storyres']) $(id).hidden = id !== name; };
+  const show = name => { for (const id of ['menu', 'settings', 'pause', 'online', 'story', 'brief', 'storyres', 'lb']) $(id).hidden = id !== name; };
   function toast(msg, cls) {
     const t = $('toast'); t.textContent = msg; t.className = 'toast show ' + (cls || '');
     clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 2200);
@@ -2844,6 +2916,22 @@ const UI = (() => {
       (armed ? '' : '<br><b>Tap ARM at the top right</b> (throttle stick down), then take off.') + (hold ? '<br>Middle throttle = hover throttle.' : '<br>Pull the throttle up to take off.');
     t.hidden = false; t.style.opacity = 1; clearTimeout(tipsT);
     tipsT = setTimeout(() => { t.style.opacity = 0; setTimeout(() => { t.hidden = true; }, 700); }, 8000);
+  }
+  let lbMap = null;
+  function lbRender(keepInput) {
+    if (!keepInput) $('lb-name').value = Board.clean(settings.name || 'Pilot');
+    const tabs = $('lb-tabs'); tabs.innerHTML = '';
+    for (const m of MAPS) { const b = document.createElement('button'); b.type = 'button'; b.textContent = m.name; if (m.id === lbMap) b.className = 'on'; b.addEventListener('click', () => { lbMap = m.id; lbRender(true); }); tabs.appendChild(b); }
+    const list = Board.load(lbMap), me = Board.clean(settings.name || 'Pilot'), box = $('lb-list'); box.innerHTML = '';
+    if (!list.length) { const p = document.createElement('p'); p.className = 'menu-foot'; p.textContent = 'No times yet. Switch to Race mode, pick this map and fly a lap.'; box.appendChild(p); return; }
+    list.forEach((e, i) => {
+      const r = document.createElement('div'); r.className = 'lbrow' + (e.n === me ? ' me' : '');
+      const a = document.createElement('span'); a.className = 'lbpos'; a.textContent = '#' + (i + 1);
+      const b = document.createElement('span'); b.className = 'lbname'; b.textContent = e.n;
+      const c = document.createElement('span'); c.className = 'lbdrone'; c.textContent = e.d || '';
+      const d = document.createElement('span'); d.className = 'lbtime'; d.textContent = fmtTime(e.t);
+      r.append(a, b, c, d); box.appendChild(r);
+    });
   }
   function refreshBest() {
     document.querySelectorAll('.card').forEach(c => { const b = loadBest(c.dataset.id); c.querySelector('.best').textContent = b != null ? 'Best ' + fmtTime(b) : 'No time yet'; });
@@ -3116,6 +3204,9 @@ const UI = (() => {
       b.addEventListener('click', () => { settings.gm = b.dataset.v; saveSettings(); $('seg-gm').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); });
     });
     $('m-settings').addEventListener('click', () => openSettings('menu'));
+    $('m-lb').addEventListener('click', () => { lbMap = lbMap || MAPS[0].id; lbRender(); show('lb'); });
+    $('lb-back').addEventListener('click', () => show('menu'));
+    $('lb-name').addEventListener('input', e => { settings.name = Board.clean(e.target.value); saveSettings(); lbRender(true); });
     $('m-quick').addEventListener('click', () => { startMap('meadow', { race: false }); });
     $('m-fs').addEventListener('click', () => { const e = document.documentElement; try { (e.requestFullscreen || e.webkitRequestFullscreen).call(e); } catch (err) { } });
     $('s-close').addEventListener('click', () => { pvStop(); if (customDirty && map) { customDirty = false; applyDrone(); respawn(true); } if (returnTo === 'pause') show('pause'); else show('menu'); });
@@ -3815,7 +3906,7 @@ const Story = (() => {
   let active = false, m = null, idx = 0, t = 0, hold = 0, carrying = false, crashes = 0, done = false, crashCounted = false, targets = [], beacon = null, pkg = null, dropped = null, photoFlash = 0;
   const prev = new V3(), tmp = new V3(), fwd = new V3(), tq = new Q4(), tiltQ = new Q4(), AXX = new V3(1, 0, 0);
   const load = () => { try { return JSON.parse(localStorage.getItem('fpv.story') || '{}'); } catch (e) { return {}; } };
-  const save = () => { try { localStorage.setItem('fpv.story', JSON.stringify(prog)); } catch (e) { } };
+  const save = () => Store.set('fpv.story', JSON.stringify(prog));
   const prog = load();
   const gnd = (x, z) => world.groundHeight(x, z);
   function findSpot(x, z, y, minY) {
@@ -4070,7 +4161,7 @@ const PhoneApps = (() => {
         box.innerHTML = ''; const d = drone;
         kv(box, [['Battery', d.volt.toFixed(1) + ' V', d.soc > 0.2], ['Charge', Math.round(d.soc * 100) + ' %', d.soc > 0.2], ['Used', Math.round(d.mah) + ' mAh'], ['Current', d.amps.toFixed(1) + ' A'],
           ['Speed', Math.round(d.speed * 3.6) + ' km/h'], ['Altitude', (d.pos.y - world.groundHeight(d.pos.x, d.pos.z)).toFixed(1) + ' m'], ['Signal (LQ)', Math.round(sigLQ) + ' %', sigLQ > 40], ['Flight time', fmtTime(flightT)],
-          ['Distance to start', Math.round(Math.hypot(d.pos.x - hp().x, d.pos.z - hp().z)) + ' m'], ['Motors', armed ? 'scharf' : 'aus', armed], ['Flight mode', String(settings.fmode).toUpperCase()], ['Status', d.crashed ? 'Crashed' : 'OK', !d.crashed]]);
+          ['Distance to start', Math.round(Math.hypot(d.pos.x - hp().x, d.pos.z - hp().z)) + ' m'], ['Motors', armed ? 'armed' : 'off', armed], ['Flight mode', ({ stabil: 'Stable', angle: 'Angle', acro: 'Acro' }[settings.fmode] || String(settings.fmode))], ['Status', d.crashed ? 'Crashed' : 'OK', !d.crashed]]);
       }, 300);
     } },
     wind: { name: 'Weather', sub: 'Wind live and adjustable', icon: '🌬️', col: '#38b6d8', run(b) {
@@ -4087,7 +4178,7 @@ const PhoneApps = (() => {
     race: { name: 'Race', sub: 'Laps, best times, gates', icon: '🏁', col: '#e5484d', run(b) {
       const box = el('div'); b.appendChild(box);
       live(() => {
-        box.innerHTML = ''; kv(box, [['Race', race.on ? 'running' : 'aus', race.on], ['Next gate', race.on ? (race.next + 1) + ' / ' + gates.length : '–'], ['Lap', race.on ? String(race.lap + 1) : '–'], ['Last lap', race.last != null ? fmtTime(race.last) : '–'], ['Best here', race.best != null ? fmtTime(race.best) : '–']]);
+        box.innerHTML = ''; kv(box, [['Race', race.on ? 'running' : 'off', race.on], ['Next gate', race.on ? (race.next + 1) + ' / ' + gates.length : '–'], ['Lap', race.on ? String(race.lap + 1) : '–'], ['Last lap', race.last != null ? fmtTime(race.last) : '–'], ['Best here', race.best != null ? fmtTime(race.best) : '–']]);
         const h = el('div', 'la-h', 'Best times on all maps'); box.appendChild(h); const rows = [];
         MAPS.forEach(m => { const t = loadBest(m.id); rows.push([m.name, t != null ? fmtTime(t) : '–']); }); kv(box, rows);
       }, 500);
@@ -4187,7 +4278,7 @@ const Bots = (() => {
   }
   function update(dt) {
     if (!path || !list.length) return;
-    if (!go && armed && !drone.crashed) go = true; if (!go) { /* auf dem Startplatz warten */ }
+    if (!go && armed && !drone.crashed && (race.started || drone.pos.y - world.groundHeight(drone.pos.x, drone.pos.z) > 1.5)) go = true; if (!go) { /* auf dem Startplatz warten */ }
     const t = performance.now() / 1000;
     for (const b of list) {
       if (go) { b.delay -= dt; }
@@ -4259,6 +4350,8 @@ const CG = (() => {
     const w = window.CrazyGames; if (!w || !w.SDK) return;
     try { await w.SDK.init(); sdk = w.SDK; } catch (e) { sdk = null; return; }
     ready = true; safe(() => sdk.game.loadingStart());
+    /* Progress: merge CrazyGames cloud data with local data; reload once if new data arrived */
+    try { if (Store.pull(MAPS.map(m => m.id))) { let done = false; try { done = sessionStorage.getItem('fpv.synced'); sessionStorage.setItem('fpv.synced', '1'); } catch (e) { } if (!done) { location.reload(); return; } } } catch (e) { }
     /* Einladungslink: ?room=CODE wird vom SDK als Parameter geliefert */
     try { const r = sdk.game.getInviteParam && sdk.game.getInviteParam('room'); if (r) { $('on-code-in').value = String(r).toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 4); } } catch (e) { }
   }
@@ -4288,7 +4381,7 @@ CG.init().then(CG.loaded);
 const Coach = (() => {
   let el = null, step = -1, t = 0, d0 = 0;
   const seen = () => { try { return parseInt(localStorage.getItem('fpv.coach') || '0', 10) || 0; } catch (e) { return 0; } };
-  const mark = n => { try { localStorage.setItem('fpv.coach', String(n)); } catch (e) { } };
+  const mark = n => Store.set('fpv.coach', String(n));
   function ensure() { if (el) return; el = document.createElement('div'); el.id = 'coach'; el.className = 'coach'; el.hidden = true; $('hud').appendChild(el); }
   function ring(on, thrSide) {
     document.querySelectorAll('.ring.coach').forEach(r => r.classList.remove('coach'));

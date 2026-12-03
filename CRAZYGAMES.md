@@ -32,3 +32,9 @@ First-time players go straight into gameplay (Summer Meadow, beginner-friendly S
 ## Risks
 - The online mode uses public services (PeerJS signalling, Google STUN). If CrazyGames does not allow third-party servers, switch it off for the submission or ask them.
 - CrazyGames reviews by hand and decides whether the game goes live.
+
+## Progress save (form question)
+Select **"Yes, using the Data Module from the CrazyGames SDK"**. Settings, story progress, best times and the leaderboard are saved in localStorage and mirrored to `CrazyGames.SDK.data`, and merged again on the next start.
+
+## Leaderboard
+Menu → Leaderboard: top 10 lap times per map (Race mode, mods off, one entry per pilot name). It is stored per player account/device through the Data Module, not a global server ranking.
