@@ -2695,7 +2695,7 @@ window.__noDyn = false;
 function frame(now) {
   requestAnimationFrame(frame); Pad.poll();
   { const pm = Pad.active && settings.pad.hideTouch && state === 'play'; if (pm !== frame.pm) { frame.pm = pm; document.body.classList.toggle('padmode', pm); } }
-  let dt = (now - last) / 1000; last = now; if (!(dt > 0)) dt = 0.016; dt = Math.min(dt, 0.05);
+  let dt = (now - last) / 1000; last = now; if (!(dt > 0)) dt = 0.016; dt = Math.min(dt, 0.05); CG.tick(dt);
   if (state === 'play') {
     stepSim(dt); renderFrame(dt); updateGrain(dt); drawAH(); drawSticks(); drawPropFx(dt);
     updateSignal(dt); analogFx(dt);
@@ -3482,7 +3482,7 @@ const Online = (() => {
     $('on-ans-copy').addEventListener('click', () => copyText($('on-ans-out'), 'Antwortcode')); $('on-ans-share').addEventListener('click', () => shareText($('on-ans-out')));
     ['on-map', 'on-mode', 'on-laps'].forEach(id => $(id).addEventListener('change', () => { hostCfgChanged(); renderLobby(); }));
     $('on-share').addEventListener('click', async () => {
-      const url = location.origin + location.pathname + '?room=' + code;
+      const url = CG.invite(code) || (location.origin + location.pathname + '?room=' + code);
       try { if (navigator.share) { await navigator.share({ title: 'FPV Drohnen-Simulator', text: 'Flieg mit mir! Raumcode: ' + code, url }); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
       try { await navigator.clipboard.writeText(url); status('Link kopiert: ' + url); } catch (e) { status('Teile den Code ' + code + ' oder diesen Link: ' + url); }
     });
@@ -4239,6 +4239,39 @@ const Bots = (() => {
   function trailClear() { trailN = 0; }
   return { spawn, clear, restart, update, render, trailUpdate, trailClear, get count() { return list.length; } };
 })();
+
+'use strict';
+/* ===== CrazyGames-SDK-Anbindung (tut nichts, wenn das SDK nicht geladen ist) ===== */
+const CG = (() => {
+  let sdk = null, ready = false, playing = false, lastState = 'loading', lastAd = performance.now(), inAd = false, playT = 0;
+  const safe = fn => { try { const r = fn(); if (r && r.catch) r.catch(() => { }); } catch (e) { } };
+  async function init() {
+    const w = window.CrazyGames; if (!w || !w.SDK) return;
+    try { await w.SDK.init(); sdk = w.SDK; } catch (e) { sdk = null; return; }
+    ready = true; safe(() => sdk.game.loadingStart());
+    /* Einladungslink: ?room=CODE wird vom SDK als Parameter geliefert */
+    try { const r = sdk.game.getInviteParam && sdk.game.getInviteParam('room'); if (r) { $('on-code-in').value = String(r).toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 4); } } catch (e) { }
+  }
+  function loaded() { if (ready) safe(() => sdk.game.loadingStop()); }
+  function invite(code) { if (!ready || !code || !sdk.game.inviteLink) return null; try { return sdk.game.inviteLink({ room: code }); } catch (e) { return null; } }
+  function happy() { if (ready) safe(() => sdk.game.happytime()); }
+  function ad(done) {
+    if (!ready || !sdk.ad || performance.now() - lastAd < 180000) { done && done(); return; }
+    lastAd = performance.now(); let fin = false; const end = () => { if (fin) return; fin = true; inAd = false; try { Sound.setOn(settings.sound); } catch (e) { } done && done(); };
+    try { sdk.ad.requestAd('midgame', { adStarted: () => { inAd = true; try { Sound.setOn(false); } catch (e) { } }, adFinished: end, adError: end }); } catch (e) { end(); }
+  }
+  /* Jedes Bild: Spielzustand an das SDK melden */
+  function tick(dt) {
+    if (!ready) return;
+    const now = state === 'play' && !(typeof Phone !== 'undefined' && Phone.isOpen) && !inAd;
+    if (now !== playing) { playing = now; safe(() => now ? sdk.game.gameplayStart() : sdk.game.gameplayStop()); }
+    if (state === 'play') playT += dt;
+    if (state === 'menu' && lastState === 'play' && playT > 90) { playT = 0; ad(); }
+    lastState = state;
+  }
+  return { init, loaded, tick, invite, happy, ad, get active() { return ready; } };
+})();
+CG.init().then(CG.loaded);
 
 </script>
 </body>
