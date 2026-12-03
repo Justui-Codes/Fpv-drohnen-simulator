@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="de">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
@@ -8,8 +8,8 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="FPV Sim">
 <meta name="theme-color" content="#090d13">
-<meta name="description" content="Touch-tauglicher FPV-Drohnensimulator mit echter Flugphysik und sechs Karten.">
-<title>FPV Drohnen-Simulator</title>
+<meta name="description" content="Touch-friendly FPV drone simulator with real flight physics and seven maps.">
+<title>FPV Drone Simulator</title>
 <style>
 /* Layout: Vollbild-Spiel. Cockpit-Anzeige (OSD) in Monospace, Menüs als ruhige dunkle Panels. */
 :root {
@@ -245,7 +245,7 @@ select.txt { appearance: none; -webkit-appearance: none; }
 .ob-bar { height: 4px; border-radius: 2px; background: rgba(255,255,255,.14); margin-top: 6px; overflow: hidden; } .ob-bar i { display: block; height: 100%; width: 0; background: var(--go); }
 .stars { color: var(--warn); letter-spacing: .1em; }
 #story .cards { grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); }
-/* Controller-Modus */
+/* Controller mode */
 .padlist { display: flex; flex-direction: column; gap: 6px; margin-top: 6px; }
 .padrow { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 6px 10px; border-radius: 10px; background: var(--panel-solid); border: 1px solid var(--line); }
 .padrow span { flex: 1 1 140px; font-weight: 600; } .padrow b { font: 700 12px var(--mono); color: var(--muted); min-width: 110px; }
@@ -259,6 +259,13 @@ body.padmode .zone, body.padmode .ring { display: none; }
 .pa-map, .pa-wind { width: 100%; height: auto; border-radius: 14px; border: 1px solid var(--line); margin-bottom: 8px; } .pa-note { margin: 8px 2px; font-size: 13px; color: var(--muted); }
 .pa-kv { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 6px 0; } .pa-kv > div { display: flex; flex-direction: column; padding: 8px 10px; border-radius: 12px; background: rgba(255,255,255,.06); } .pa-kv span { font-size: 11px; color: var(--muted); } .pa-kv b { font: 800 15px var(--mono); } .pa-kv .ok b { color: var(--go); } .pa-kv .bad b { color: var(--bad); }
 #phone-body > .la-h, #phone-body > .seg { margin-top: 10px; }
+/* Coach */
+.coach { position: absolute; left: 50%; top: 30%; transform: translateX(-50%); z-index: 5; padding: 14px 22px; border-radius: 16px; background: rgba(8, 12, 18, .82); border: 2px solid var(--accent); font: 600 18px var(--font); color: #fff; text-align: center; max-width: min(520px, 90vw); pointer-events: none; box-shadow: 0 6px 30px rgba(0,0,0,.5); animation: coachPulse 1.6s ease-in-out infinite; }
+.coach small { display: block; margin-top: 4px; font-size: 13px; font-weight: 500; opacity: .75; }
+@keyframes coachPulse { 50% { box-shadow: 0 0 0 6px rgba(255, 138, 31, .25), 0 6px 30px rgba(0,0,0,.5); } }
+.ring.coach { border-color: var(--accent); background: rgba(255, 138, 31, .18); animation: coachRing 1.2s ease-in-out infinite; }
+@keyframes coachRing { 50% { transform-origin: center; box-shadow: 0 0 0 10px rgba(255, 138, 31, .3); } }
+.online-banner.quick { background: linear-gradient(135deg, #ff8a1f, #ffb347); color: #1a1206; } .online-banner.quick .ob-s { color: #3a2a10; } .online-banner.quick .ob-go { background: #1a1206; color: #fff; }
 
 </style>
 </head>
@@ -279,41 +286,41 @@ body.padmode .zone, body.padmode .ring { display: none; }
   <div id="hud" hidden>
     <div class="osd osd-tl">
       <div class="o-row big" id="h-batt"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><rect x="2" y="7" width="18" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><rect x="21" y="10" width="2" height="4" fill="currentColor"/><rect id="h-batfill" x="4" y="9" width="14" height="6" fill="currentColor"/></svg><b id="h-volt">24.6</b><i>V</i></div>
-      <div class="o-row"><b id="h-cell">4.10</b><i>V/ZELLE</i></div>
+      <div class="o-row"><b id="h-cell">4.10</b><i>V/CELL</i></div>
       <div class="o-row"><b id="h-amp">0.0</b><i>A</i></div>
       <div class="o-row"><b id="h-mah">0</b><i>MAH</i></div>
       <div class="o-row rec" id="o-rec" hidden><i class="recdot"></i><b id="o-rect">0:00</b><i id="o-recinfo">GOPRO</i></div>
     </div>
     <div class="hud-tc">
-      <button class="chip" id="b-mode" type="button" aria-label="Flugmodus wechseln">STABIL</button>
+      <button class="chip" id="b-mode" type="button" aria-label="Change flight mode">STABLE</button>
       <div id="obj" class="objbox" hidden><div class="ob-h"><b id="obj-t">Mission</b><span id="obj-c">0:00</span></div><div id="obj-x" class="ob-x"></div><div class="ob-f"><span id="obj-d"></span><span id="obj-p"></span></div><div class="ob-bar"><i id="obj-h"></i></div></div>
       <div id="h-race" class="racebox" hidden>
         <div class="rb-main"><span class="rb-l">GATE</span><b id="r-gate">0/0</b></div>
-        <div class="rb-main"><span class="rb-l">RUNDE</span><b id="r-lap">1</b></div>
-        <div class="rb-time"><b id="r-time">--:--.--</b><span id="r-best">Bestzeit --:--.--</span></div>
+        <div class="rb-main"><span class="rb-l">LAP</span><b id="r-lap">1</b></div>
+        <div class="rb-time"><b id="r-time">--:--.--</b><span id="r-best">Best --:--.--</span></div>
       </div>
     </div>
     <div class="hud-tr">
-      <button class="ibtn" id="b-batt" type="button" hidden aria-label="Akku laden"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><rect x="3" y="7" width="16" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><rect x="20" y="10" width="2" height="4" fill="currentColor"/><path d="M11 8l-3 5h3l-1 3 4-5h-3z" fill="currentColor"/></svg><span>Akku laden</span></button>
-      <button class="ibtn" id="b-rec" type="button" hidden aria-label="GoPro Aufnahme"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><circle cx="12" cy="12" r="7" fill="#ff3b3b"/></svg><span id="rec-l">REC</span></button>
-      <button class="ibtn" id="b-arm" type="button" aria-label="Motoren scharf schalten"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M12 3v9M6.5 6.5a8 8 0 1 0 11 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span id="arm-l">ARM</span></button>
-      <button class="ibtn" id="b-cam" type="button" aria-label="Kamera wechseln"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M4 8h3l1.5-2h7L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="12" cy="13" r="3.4" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><span id="cam-l">FPV</span></button>
-      <button class="ibtn" id="b-respawn" type="button" aria-label="Neu starten"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.6-5.9M4 4v4h4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Reset</span></button>
+      <button class="ibtn" id="b-batt" type="button" hidden aria-label="Charge battery"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><rect x="3" y="7" width="16" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><rect x="20" y="10" width="2" height="4" fill="currentColor"/><path d="M11 8l-3 5h3l-1 3 4-5h-3z" fill="currentColor"/></svg><span>Charge battery</span></button>
+      <button class="ibtn" id="b-rec" type="button" hidden aria-label="GoPro recording"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><circle cx="12" cy="12" r="7" fill="#ff3b3b"/></svg><span id="rec-l">REC</span></button>
+      <button class="ibtn" id="b-arm" type="button" aria-label="Arm motors"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M12 3v9M6.5 6.5a8 8 0 1 0 11 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span id="arm-l">ARM</span></button>
+      <button class="ibtn" id="b-cam" type="button" aria-label="Change camera"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M4 8h3l1.5-2h7L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="12" cy="13" r="3.4" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><span id="cam-l">FPV</span></button>
+      <button class="ibtn" id="b-respawn" type="button" aria-label="Restart"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.6-5.9M4 4v4h4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Reset</span></button>
       <button class="ibtn" id="b-pause" type="button" aria-label="Pause"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1" fill="currentColor"/><rect x="14" y="5" width="4" height="14" rx="1" fill="currentColor"/></svg><span>Pause</span></button>
     </div>
     <div class="osd osd-r">
-      <div class="o-row"><i>HÖHE</i><b id="o-alt">0.0</b><i>M</i></div>
-      <div class="o-row"><i>TEMPO</i><b id="o-spd">0</b><i>KM/H</i></div>
+      <div class="o-row"><i>ALT</i><b id="o-alt">0.0</b><i>M</i></div>
+      <div class="o-row"><i>SPEED</i><b id="o-spd">0</b><i>KM/H</i></div>
       <div class="o-row"><i>HOME</i><b id="o-home">0</b><i>M</i><svg id="o-arrow" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M12 3l7 17-7-4-7 4z" fill="currentColor"/></svg></div>
-      <div class="o-row"><i>GAS</i><b id="o-thr">0</b><i>%</i></div>
+      <div class="o-row"><i>THR</i><b id="o-thr">0</b><i>%</i></div>
       <div class="o-row" id="o-lqrow"><i>LQ</i><b id="o-lq">100</b></div>
-      <div class="o-row"><i>FLUG</i><b id="h-time">0:00</b></div>
+      <div class="o-row"><i>TIME</i><b id="h-time">0:00</b></div>
     </div>
     <div id="ah-wrap"><canvas id="ah" width="440" height="260"></canvas></div>
     <canvas id="sk" width="330" height="106"></canvas>
     <div class="osd-bc"><b id="o-arm" class="off">DISARMED</b><span id="o-name">NAZGUL XL5 ECO</span></div>
     <div id="lb" class="lb" hidden></div>
-    <button id="phone-mini" class="phone-mini" type="button" hidden aria-label="Handy mit LED-App öffnen"><i class="pm-screen"></i><i class="pm-dot"></i></button>
+    <button id="phone-mini" class="phone-mini" type="button" hidden aria-label="Open phone with LED app"><i class="pm-screen"></i><i class="pm-dot"></i></button>
     <div id="warn" class="warn" hidden></div>
     <div id="toast" class="toast"></div>
     <div id="tips" class="tips" hidden></div>
@@ -323,9 +330,9 @@ body.padmode .zone, body.padmode .ring { display: none; }
 
   <div id="crash" class="crash" hidden>
     <div class="crash-card">
-      <div class="crash-t">ABGESTÜRZT</div>
-      <div class="crash-s" id="crash-s">Signal verloren</div>
-      <div class="crash-btns"><button class="btn primary big" id="c-retry" type="button">Nochmal starten</button><button class="btn big" id="c-menu" type="button">Menü</button></div>
+      <div class="crash-t">CRASHED</div>
+      <div class="crash-s" id="crash-s">Signal lost</div>
+      <div class="crash-btns"><button class="btn primary big" id="c-retry" type="button">Try again</button><button class="btn big" id="c-menu" type="button">Menu</button></div>
     </div>
   </div>
 
@@ -333,83 +340,84 @@ body.padmode .zone, body.padmode .ring { display: none; }
     <header class="menu-head">
       <div class="brand">
         <svg viewBox="0 0 64 64" width="52" height="52" aria-hidden="true"><g fill="none" stroke="var(--accent)" stroke-width="3" stroke-linecap="round"><path d="M14 14l36 36M50 14L14 50"/><circle cx="14" cy="14" r="7"/><circle cx="50" cy="14" r="7"/><circle cx="14" cy="50" r="7"/><circle cx="50" cy="50" r="7"/></g><rect x="25" y="25" width="14" height="14" rx="3" fill="var(--accent)"/></svg>
-        <div><h1>FPV Drohnen-Simulator</h1><p>Echte Flugphysik · 7 Maps · Touch-Steuerung</p></div>
+        <div><h1>FPV Drone Simulator</h1><p>Real flight physics · 7 maps · Touch controls</p></div>
       </div>
       <div class="menu-actions">
-        <div class="seg" id="seg-gm" role="group" aria-label="Spielmodus"><button type="button" data-v="free">Freiflug</button><button type="button" data-v="race">Rennen</button></div>
-        <button class="btn" id="m-online" type="button">Online mit Freunden</button>
-        <button class="btn" id="m-settings" type="button">Drohne &amp; Einstellungen</button>
-        <button class="btn" id="m-fs" type="button" aria-label="Vollbild">Vollbild</button>
+        <div class="seg" id="seg-gm" role="group" aria-label="Game mode"><button type="button" data-v="free">Free flight</button><button type="button" data-v="race">Race</button></div>
+        <button class="btn" id="m-online" type="button">Play online with friends</button>
+        <button class="btn" id="m-settings" type="button">Drone &amp; Settings</button>
+        <button class="btn" id="m-fs" type="button" aria-label="Fullscreen">Fullscreen</button>
       </div>
     </header>
     <div class="scroll menu-body">
-      <button class="online-banner story" id="m-story" type="button"><span class="ob-t">Story-Modus: SkyCourier</span><span class="ob-s">Pakete abholen und abliefern, Fotos machen, Missionen mit Sternen</span><span class="ob-go">Los</span></button>
-      <button class="online-banner" id="m-online2" type="button"><span class="ob-t">Online mit Freunden</span><span class="ob-s">Raum erstellen oder mit Code beitreten · Rennen gegen bis zu 7 Freunde</span><span class="ob-go">Spielen</span></button>
+      <button class="online-banner quick" id="m-quick" type="button"><span class="ob-t">▶ Quick start: fly now</span><span class="ob-s">Summer Meadow · beginner-friendly Stable mode · learn the controls in 30 seconds</span><span class="ob-go">Fly</span></button>
+      <button class="online-banner story" id="m-story" type="button"><span class="ob-t">Story mode: SkyCourier</span><span class="ob-s">Pick up and deliver packages, take photos, earn stars on missions</span><span class="ob-go">Go</span></button>
+      <button class="online-banner" id="m-online2" type="button"><span class="ob-t">Play online with friends</span><span class="ob-s">Create a room or join with a code · Race up to 7 friends</span><span class="ob-go">Play</span></button>
       <div class="cards" id="cards"></div>
-      <p class="menu-foot">Tipp: Gas-Stick links, Neigen rechts. Im Modus <b>Stabil</b> hält die Drohne automatisch Höhe und Lage. Wenn du bereit bist, wechsle auf <b>Angle</b> oder <b>Acro</b>.</p>
+      <p class="menu-foot">Tip: throttle stick on the left, pitch on the right. In <b>Stable</b> mode the drone holds its height and attitude automatically. When you are ready, switch to <b>Angle</b> or <b>Acro</b>.</p>
     </div>
   </section>
 
   <section id="settings" class="screen" hidden>
-    <header class="menu-head"><h2>Drohne &amp; Einstellungen</h2><button class="btn primary" id="s-close" type="button">Fertig</button></header>
+    <header class="menu-head"><h2>Drone &amp; Settings</h2><button class="btn primary" id="s-close" type="button">Done</button></header>
     <div class="scroll set-body" id="set-body"></div>
   </section>
 
   <section id="online" class="screen" hidden>
-    <header class="menu-head"><h2>Online mit Freunden</h2><button class="btn" id="on-back" type="button">Zurück</button></header>
+    <header class="menu-head"><h2>Play online with friends</h2><button class="btn" id="on-back" type="button">Back</button></header>
     <div class="scroll set-body">
       <div id="on-start" class="rows">
-        <div class="field"><label for="on-name"><span>Dein Name</span></label><input id="on-name" class="txt" type="text" maxlength="12" autocomplete="off" autocapitalize="words" spellcheck="false"><small>Max. 12 Zeichen. Andere sehen ihn über deiner Drohne.</small></div>
-        <div class="field"><div class="lbl"><span>Raum erstellen</span></div><small>Du bekommst einen 4-stelligen Code für deine Freunde und wählst Karte und Runden.</small><button class="btn primary big" id="on-create" type="button">Raum erstellen</button></div>
-        <div class="field" style="grid-column: 1 / -1"><label for="on-code-in"><span>Beitreten: Raumcode oder Einladungscode einfügen</span></label><textarea id="on-code-in" class="txt codebox" rows="2" placeholder="4-stelliger Raumcode (Server) oder langer Einladungscode (ohne Server)" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea><button class="btn primary big" id="on-join" type="button">Beitreten</button><small>Kurzer Code: Verbindung über den Vermittlungsserver. Langer Code vom Host: Verbindung ohne Server. Dann bekommst du hier einen Antwortcode, den du dem Host schickst.</small>
-          <div id="on-ans-wrap" hidden style="margin-top:6px;display:flex;flex-direction:column;gap:8px"><label for="on-ans-out"><span>Dein Antwortcode (an den Host schicken)</span></label><textarea id="on-ans-out" class="txt codebox" rows="3" readonly spellcheck="false"></textarea><div class="chiprow"><button class="chipbtn" id="on-ans-copy" type="button">Kopieren</button><button class="chipbtn" id="on-ans-share" type="button">Teilen</button></div></div></div>
+        <div class="field"><label for="on-name"><span>Your name</span></label><input id="on-name" class="txt" type="text" maxlength="12" autocomplete="off" autocapitalize="words" spellcheck="false"><small>Max. 12 characters. Others see it above your drone.</small></div>
+        <div class="field"><div class="lbl"><span>Create room</span></div><small>You get a 4-character code for your friends and pick the map and laps.</small><button class="btn primary big" id="on-create" type="button">Create room</button></div>
+        <div class="field" style="grid-column: 1 / -1"><label for="on-code-in"><span>Join: paste room code or invite code</span></label><textarea id="on-code-in" class="txt codebox" rows="2" placeholder="4-character room code (server) or long invite code (no server)" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea><button class="btn primary big" id="on-join" type="button">Join</button><small>Short code: connects through the matchmaking server. Long code from the host: connects without a server. You then get a reply code here that you send to the host.</small>
+          <div id="on-ans-wrap" hidden style="margin-top:6px;display:flex;flex-direction:column;gap:8px"><label for="on-ans-out"><span>Your reply code (send it to the host)</span></label><textarea id="on-ans-out" class="txt codebox" rows="3" readonly spellcheck="false"></textarea><div class="chiprow"><button class="chipbtn" id="on-ans-copy" type="button">Copy</button><button class="chipbtn" id="on-ans-share" type="button">Share</button></div></div></div>
       </div>
       <div id="on-start2" class="rows" style="margin-top:14px">
-        <div class="field"><div class="lbl"><span>Ohne Server: Codes austauschen</span></div><small>Kein Vermittlungsserver nötig. Host und Freund tauschen je einen Code per Messenger aus, danach läuft die Verbindung direkt zwischen den Geräten. Die Codes enthalten Netzwerkadressen: nur an Freunde schicken.</small><button class="btn big" id="on-local-create" type="button">Raum ohne Server erstellen (Host)</button></div>
+        <div class="field"><div class="lbl"><span>No server: exchange codes</span></div><small>No matchmaking server needed. Host and friend each send one code by messenger, then the connection runs directly between the devices. The codes contain network addresses: only send them to friends.</small><button class="btn big" id="on-local-create" type="button">Create room without a server (host)</button></div>
       </div>
       <div id="on-lobby" hidden>
         <div class="rows">
-          <div class="field"><div class="lbl"><span>Raumcode</span></div><div class="code" id="on-code">----</div><button class="btn" id="on-share" type="button">Code oder Link teilen</button><small>Freunde geben den Code unter „Raum beitreten“ ein oder öffnen den Link.</small></div>
-          <div class="field"><div class="lbl"><span>Piloten</span></div><div id="on-players" class="plist"></div></div>
+          <div class="field"><div class="lbl"><span>Room code</span></div><div class="code" id="on-code">----</div><button class="btn" id="on-share" type="button">Share code or link</button><small>Friends enter the code under “Join room” or open the link.</small></div>
+          <div class="field"><div class="lbl"><span>Pilots</span></div><div id="on-players" class="plist"></div></div>
         </div>
         <div class="rows" id="on-invite" hidden style="margin-top:14px">
-          <div class="field"><div class="lbl"><span>1. Einladung für einen Freund</span></div><button class="btn primary big" id="on-inv-new" type="button">Neue Einladung erstellen</button><textarea id="on-inv-out" class="txt codebox" rows="3" readonly placeholder="Einladungscode erscheint hier" spellcheck="false"></textarea><div class="chiprow"><button class="chipbtn" id="on-inv-copy" type="button">Kopieren</button><button class="chipbtn" id="on-inv-share" type="button">Teilen</button></div></div>
-          <div class="field"><label for="on-ans-in"><span>2. Antwortcode des Freundes einfügen</span></label><textarea id="on-ans-in" class="txt codebox" rows="3" placeholder="Antwortcode des Freundes" spellcheck="false" autocapitalize="off"></textarea><button class="btn big" id="on-ans-apply" type="button">Verbinden</button><small>Pro Freund einmal wiederholen. Es wird nicht der PeerJS-Server benutzt.</small></div>
+          <div class="field"><div class="lbl"><span>1. Invitation for a friend</span></div><button class="btn primary big" id="on-inv-new" type="button">Create new invitation</button><textarea id="on-inv-out" class="txt codebox" rows="3" readonly placeholder="Invite code appears here" spellcheck="false"></textarea><div class="chiprow"><button class="chipbtn" id="on-inv-copy" type="button">Copy</button><button class="chipbtn" id="on-inv-share" type="button">Share</button></div></div>
+          <div class="field"><label for="on-ans-in"><span>2. Paste your friend’s reply code</span></label><textarea id="on-ans-in" class="txt codebox" rows="3" placeholder="Friend’s reply code" spellcheck="false" autocapitalize="off"></textarea><button class="btn big" id="on-ans-apply" type="button">Connect</button><small>Repeat once per friend. The PeerJS server is not used.</small></div>
         </div>
         <div class="rows" id="on-host-ctl" style="margin-top:14px">
-          <div class="field"><label for="on-map"><span>Karte</span></label><select id="on-map" class="txt"></select></div>
-          <div class="field"><label for="on-mode"><span>Modus</span></label><select id="on-mode" class="txt"><option value="race">Rennen (Gates, Rangliste)</option><option value="free">Freiflug zusammen</option></select></div>
-          <div class="field"><label for="on-laps"><span>Runden</span></label><select id="on-laps" class="txt"><option value="1">1</option><option value="3">3</option><option value="5">5</option></select></div>
-          <div class="field"><button class="btn primary big" id="on-go" type="button">Rennen starten</button></div>
+          <div class="field"><label for="on-map"><span>Map</span></label><select id="on-map" class="txt"></select></div>
+          <div class="field"><label for="on-mode"><span>Mode</span></label><select id="on-mode" class="txt"><option value="race">Race (gates, leaderboard)</option><option value="free">Free flight together</option></select></div>
+          <div class="field"><label for="on-laps"><span>Laps</span></label><select id="on-laps" class="txt"><option value="1">1</option><option value="3">3</option><option value="5">5</option></select></div>
+          <div class="field"><button class="btn primary big" id="on-go" type="button">Start race</button></div>
         </div>
         <p id="on-wait" class="menu-foot" hidden></p>
-        <p style="margin-top:14px"><button class="btn" id="on-leave" type="button">Raum verlassen</button></p>
+        <p style="margin-top:14px"><button class="btn" id="on-leave" type="button">Leave room</button></p>
       </div>
       <p id="on-status" class="menu-foot"></p>
-      <p class="menu-foot">Die Verbindung läuft direkt zwischen den Geräten (WebRTC). Über den öffentlichen PeerJS-Server werden nur Raumcodes und Verbindungsdaten vermittelt. Es gibt keinen Voice-Chat und keine Kollision zwischen Drohnen.</p>
+      <p class="menu-foot">The connection runs directly between the devices (WebRTC). The public PeerJS server only relays room codes and connection data. There is no voice chat and no collision between drones.</p>
     </div>
   </section>
 
   <section id="story" class="screen" hidden>
-    <header class="menu-head"><div><h2>Story: SkyCourier</h2><p style="margin:2px 0 0;color:var(--muted)" id="story-sum">0 Sterne</p></div><button class="btn" id="story-back" type="button">Zurück</button></header>
+    <header class="menu-head"><div><h2>Story: SkyCourier</h2><p style="margin:2px 0 0;color:var(--muted)" id="story-sum">0 stars</p></div><button class="btn" id="story-back" type="button">Back</button></header>
     <div class="scroll menu-body"><div class="cards" id="story-list"></div></div>
   </section>
   <section id="brief" class="screen center" hidden>
-    <div class="panel" style="max-width:min(640px,94vw);text-align:left"><h2 id="br-t" style="text-align:center">Mission</h2><p id="br-s" style="margin:0;color:var(--ink)"></p><ol id="br-o" style="margin:0 0 0 18px;padding:0;color:var(--muted)"></ol><p id="br-i" style="margin:0;font:600 13px var(--mono);color:var(--accent)"></p><div class="crash-btns"><button class="btn primary big" id="br-go" type="button">Mission starten</button><button class="btn big" id="br-back" type="button">Zurück</button></div></div>
+    <div class="panel" style="max-width:min(640px,94vw);text-align:left"><h2 id="br-t" style="text-align:center">Mission</h2><p id="br-s" style="margin:0;color:var(--ink)"></p><ol id="br-o" style="margin:0 0 0 18px;padding:0;color:var(--muted)"></ol><p id="br-i" style="margin:0;font:600 13px var(--mono);color:var(--accent)"></p><div class="crash-btns"><button class="btn primary big" id="br-go" type="button">Start mission</button><button class="btn big" id="br-back" type="button">Back</button></div></div>
   </section>
   <section id="storyres" class="screen center" hidden>
-    <div class="panel"><h2 id="sr-t">Mission</h2><p id="sr-s" style="margin:0"></p><div id="sr-stars" style="font-size:44px;letter-spacing:.1em;color:var(--warn)"></div><p id="sr-i" style="margin:0;color:var(--muted);font:600 13px var(--mono)"></p><button class="btn primary big" id="sr-next" type="button">Nächste Mission</button><button class="btn big" id="sr-retry" type="button">Wiederholen</button><button class="btn big" id="sr-list" type="button">Missionsliste</button></div>
+    <div class="panel"><h2 id="sr-t">Mission</h2><p id="sr-s" style="margin:0"></p><div id="sr-stars" style="font-size:44px;letter-spacing:.1em;color:var(--warn)"></div><p id="sr-i" style="margin:0;color:var(--muted);font:600 13px var(--mono)"></p><button class="btn primary big" id="sr-next" type="button">Next mission</button><button class="btn big" id="sr-retry" type="button">Retry</button><button class="btn big" id="sr-list" type="button">Mission list</button></div>
   </section>
   <div id="flash" style="position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:6"></div>
 
   <section id="pause" class="screen center" hidden>
     <div class="panel">
       <h2>Pause</h2>
-      <button class="btn primary big" id="p-resume" type="button">Weiterfliegen</button>
-      <button class="btn big" id="p-batt" type="button">Akku laden</button>
-      <button class="btn big" id="p-restart" type="button">Neu starten</button>
-      <button class="btn big" id="p-settings" type="button">Einstellungen</button>
-      <button class="btn big" id="p-menu" type="button">Hauptmenü</button>
+      <button class="btn primary big" id="p-resume" type="button">Resume</button>
+      <button class="btn big" id="p-batt" type="button">Charge battery</button>
+      <button class="btn big" id="p-restart" type="button">Restart</button>
+      <button class="btn big" id="p-settings" type="button">Settings</button>
+      <button class="btn big" id="p-menu" type="button">Main menu</button>
     </div>
   </section>
 
@@ -418,24 +426,24 @@ body.padmode .zone, body.padmode .ring { display: none; }
       <h2 id="clip-t">GX010001.MP4</h2>
       <video id="clip-v" controls playsinline style="width:100%;max-height:52vh;border-radius:14px;background:#000"></video>
       <p id="clip-i" style="margin:0;color:var(--muted);font:600 13px var(--mono)"></p>
-      <div class="crash-btns"><button class="btn primary big" id="clip-save" type="button">Speichern / Teilen</button><button class="btn big" id="clip-del" type="button">Löschen</button><button class="btn big" id="clip-close" type="button">Schließen</button></div>
+      <div class="crash-btns"><button class="btn primary big" id="clip-save" type="button">Save / Share</button><button class="btn big" id="clip-del" type="button">Delete</button><button class="btn big" id="clip-close" type="button">Close</button></div>
     </div>
   </section>
 
   <div id="phone" class="phone-wrap" hidden>
-    <div class="phone" role="dialog" aria-label="Handy: LED-App">
+    <div class="phone" role="dialog" aria-label="Phone: LED app">
       <div class="phone-notch"></div>
       <div class="phone-screen">
         <div class="ph-status"><span id="phone-time">12:00</span><span>LTE ▮▮▮ 87%</span></div>
-        <div class="ph-head"><div><b>DroneLight</b><small>Steuere die LEDs deines Copters</small></div><button class="ph-x" id="phone-x" type="button" aria-label="Schließen">×</button></div>
+        <div class="ph-head"><div><b>DroneLight</b><small>Control the LEDs on your copter</small></div><button class="ph-x" id="phone-x" type="button" aria-label="Close">×</button></div>
         <div class="ph-body scroll" id="phone-body"></div>
       </div>
-      <button class="phone-home" id="phone-home" type="button" aria-label="Zurück zum Spiel"></button>
+      <button class="phone-home" id="phone-home" type="button" aria-label="Back to the game"></button>
     </div>
   </div>
 
-  <section id="loading" class="screen center" hidden><div class="panel"><div class="spin"></div><p>Karte wird aufgebaut …</p></div></section>
-  <section id="nogl" class="screen center" hidden><div class="panel"><h2>WebGL nicht verfügbar</h2><p>Dieser Browser kann keine 3D-Grafik darstellen. Bitte Safari/Chrome aktualisieren.</p></div></section>
+  <section id="loading" class="screen center" hidden><div class="panel"><div class="spin"></div><p>Building map …</p></div></section>
+  <section id="nogl" class="screen center" hidden><div class="panel"><h2>WebGL not available</h2><p>This browser cannot display 3D graphics. Please update Safari/Chrome.</p></div></section>
   <div id="err" class="errbox" hidden></div>
 </div>
 
@@ -667,22 +675,22 @@ class World {
 
 const PROFILES = {
   nazgul: {
-    id: 'nazgul', name: 'Nazgul XL5 ECO', tag: 'Deine Drohne',
-    desc: 'iFlight Nazgul XL5 ECO V1.1 · 6S · Analog. 245 mm True-X, XING-E 2207 1800KV, 5,1″-Props, ca. 650 g mit 1400-mAh-Akku.',
+    id: 'nazgul', name: 'Nazgul XL5 ECO', tag: 'Your drone',
+    desc: 'iFlight Nazgul XL5 ECO V1.1 · 6S · Analog. 245 mm True-X, XING-E 2207 1800KV, 5.1″ props, approx. 650 g with 1400 mAh battery.',
     mass: 0.652, arm: 0.1225, pr: 0.065, twr: 11, tau: 0.03, maxRate: 800, expo: 0.5, maxAngle: 55,
     drag: [0.015, 0.032, 0.0105], rotor: 0.05, cells: 6, cap: 1.4, hoverAmps: 9, peakAmps: 45, rint: 0.03, crashV: 5.4, climb: 5.0, sink: 3.4, color: 0xffc400,
     cam: { tilt: 30, fov: 108 }, rt: { rpC: 200, rpM: 800, rpE: 0.3, yC: 180, yM: 600, yE: 0.2 }, stats: [0.85, 0.8, 0.85]
   },
   whoop: {
-    id: 'whoop', name: 'Cine-Whoop', tag: 'Zum Üben',
-    desc: 'Gutmütig und träge, viel Luftwiderstand, wenig Power. Ideal zum Lernen der Steuerung.',
+    id: 'whoop', name: 'Cine-Whoop', tag: 'For practice',
+    desc: 'Forgiving and sluggish, lots of drag, little power. Ideal for learning the controls.',
     mass: 0.34, arm: 0.085, pr: 0.05, twr: 4.2, tau: 0.045, maxRate: 430, expo: 0.35, maxAngle: 32,
     drag: [0.020, 0.045, 0.016], rotor: 0.07, cells: 3, cap: 0.9, hoverAmps: 5.5, rint: 0.022, crashV: 4.2, climb: 3.2, sink: 2.4, color: 0x35d6a6,
     cam: { tilt: 15, fov: 110 }, rt: { rpC: 150, rpM: 430, rpE: 0.2, yC: 120, yM: 350, yE: 0.1 }, stats: [0.3, 0.35, 0.3]
   },
   racer: {
-    id: 'racer', name: 'Racer 5″', tag: 'Profi',
-    desc: 'Brutal schnell, extrem agil, kaum Luftwiderstand. Nichts für Zitterhände.',
+    id: 'racer', name: 'Racer 5″', tag: 'Pro',
+    desc: 'Brutally fast, extremely agile, hardly any drag. Not for shaky hands.',
     mass: 0.54, arm: 0.105, pr: 0.063, twr: 13, tau: 0.022, maxRate: 960, expo: 0.55, maxAngle: 58,
     drag: [0.009, 0.020, 0.0065], rotor: 0.04, cells: 4, cap: 1.3, hoverAmps: 9, rint: 0.022, crashV: 5.6, climb: 5.5, sink: 3.8, color: 0xe8365d,
     cam: { tilt: 35, fov: 104 }, rt: { rpC: 220, rpM: 960, rpE: 0.4, yC: 200, yM: 700, yE: 0.2 }, stats: [0.95, 0.95, 1.0]
@@ -690,7 +698,7 @@ const PROFILES = {
 };
 
 /* Eigener Copter: Profil wird aus Bauteilen berechnet (Kalibrierung: Nazgul XL5 ECO = 652 g, 9 A Schweben, 1900 g Schub/Motor) */
-const DEFAULT_CUSTOM = { name: 'Mein Copter', wb: 245, thrust: 1900, cells: 6, cap: 1400, gopro: false, ducts: false, ledOn: true, frameCol: '#242933', accent: '#ff6a1a', propCol: '#1b1d22', led: '#ff2020' };
+const DEFAULT_CUSTOM = { name: 'My copter', wb: 245, thrust: 1900, cells: 6, cap: 1400, gopro: false, ducts: false, ledOn: true, frameCol: '#242933', accent: '#ff6a1a', propCol: '#1b1d22', led: '#ff2020' };
 function makeCustomProfile(c) {
   const arm = c.wb / 2000, pr = 0.53 * arm, Tk = c.thrust / 1000;
   const motorM = 0.012 + c.thrust * 1.2e-5, batM = c.cells * c.cap * 2.3e-5;
@@ -699,9 +707,9 @@ function makeCustomProfile(c) {
   const hoverAmps = 9 * Math.pow(mass / 0.652, 1.5) * (0.065 / pr) * (22.2 / (c.cells * 3.7));
   const peakAmps = Math.max(clamp(23.7 * Tk, 8, 90), hoverAmps / 4 * 1.6);
   const s2 = Math.pow(arm / 0.1225, 2) * (c.ducts ? 1.35 : 1), cap = c.cap / 1000;
-  const name = String(c.name || 'Mein Copter').slice(0, 16);
+  const name = String(c.name || 'My copter').slice(0, 16);
   return {
-    id: 'custom', name, tag: 'Dein Design', desc: 'Selbst gebaut: Design und Kraft frei wählbar.',
+    id: 'custom', name, tag: 'Your design', desc: 'Self-built: design and power freely selectable.',
     mass, arm, pr, twr, tau: 0.014 + 0.0000085 * c.thrust, maxRate: 800, expo: 0.5, maxAngle: 55,
     drag: [0.015 * s2, 0.032 * s2, 0.0105 * s2], rotor: 0.05 * arm / 0.1225, cells: c.cells, cap, hoverAmps, peakAmps, rint: 0.005 * c.cells * 1400 / c.cap,
     crashV: 5.2, climb: Math.min(6, 2.5 + twr * 0.25), sink: 3.4, color: c.accent, frameCol: c.frameCol, propCol: c.propCol, ledCol: c.led, ledOn: c.ledOn, gopro: c.gopro, ducts: c.ducts,
@@ -1775,13 +1783,13 @@ function buildFactory() {
 }
 
 const MAPS = [
-  { id: 'meadow', name: 'Sommerwiese', sub: 'Riesige Wiese (3,5 km) mit Portalen, Mauern, Tunneln, Masten, Scheunen und 26 Gates. Keine Höhenbegrenzung.', diff: 1, kind: 'meadow', build: buildMeadow },
-  { id: 'track', name: 'Rennstrecke', sub: 'Klassischer Race-Parcours mit Startbogen und Tribüne.', diff: 2, kind: 'track', build: buildTrack },
-  { id: 'canyon', name: 'Rote Schlucht', sub: 'Schneller Ring durch einen tiefen Canyon.', diff: 2, kind: 'canyon', build: buildCanyon },
-  { id: 'city', name: 'Neon-City', sub: 'Straßenschluchten im Abendlicht, Brücken und Hochhäuser.', diff: 3, kind: 'city', build: buildCity },
-  { id: 'forest', name: 'Kiefernwald', sub: 'Dichter Wald. Slalom zwischen Stämmen im Nebel.', diff: 3, kind: 'forest', build: buildForest },
-  { id: 'factory', name: 'Verlassene Fabrik', sub: 'Riesige Urbex-Karte: Hallen mit Löchern, Schornsteine, Kühlturm, Kanal, Viadukt und Wohnviertel.', diff: 3, kind: 'factory', build: buildFactory },
-  { id: 'hall', name: 'Lagerhalle', sub: 'Indoor: Regale, Säulen und Container ohne Wind.', diff: 3, kind: 'hall', build: buildHall }
+  { id: 'meadow', name: 'Summer Meadow', sub: 'Huge meadow (3.5 km) with portals, walls, tunnels, pylons, barns and 26 gates. No height limit.', diff: 1, kind: 'meadow', build: buildMeadow },
+  { id: 'track', name: 'Race Track', sub: 'Classic race course with a start arch and grandstand.', diff: 2, kind: 'track', build: buildTrack },
+  { id: 'canyon', name: 'Red Canyon', sub: 'A fast ring through a deep canyon.', diff: 2, kind: 'canyon', build: buildCanyon },
+  { id: 'city', name: 'Neon City', sub: 'Street canyons in evening light, bridges and skyscrapers.', diff: 3, kind: 'city', build: buildCity },
+  { id: 'forest', name: 'Pine Forest', sub: 'Dense forest. Slalom between trunks in the fog.', diff: 3, kind: 'forest', build: buildForest },
+  { id: 'factory', name: 'Abandoned Factory', sub: 'Huge urbex map: halls with holes, chimneys, cooling tower, canal, viaduct and housing district.', diff: 3, kind: 'factory', build: buildFactory },
+  { id: 'hall', name: 'Warehouse', sub: 'Indoor: shelves, pillars and containers without wind.', diff: 3, kind: 'hall', build: buildHall }
 ];
 
 function disposeObject(o) {
@@ -1806,7 +1814,7 @@ const Input = (() => {
   };
   let R = 80, W = 1024, H = 768, padLatched = false, padThr = 0, lastTouch = 0;
   const axes = side => cfg.layout === 2 ? (side === 'L' ? ['yaw', 'thr'] : ['roll', 'pitch']) : (side === 'L' ? ['yaw', 'pitch'] : ['roll', 'thr']);
-  const labels = side => cfg.layout === 2 ? (side === 'L' ? 'GAS · GIEREN' : 'NEIGEN · ROLLEN') : (side === 'L' ? 'NICKEN · GIEREN' : 'GAS · ROLLEN');
+  const labels = side => cfg.layout === 2 ? (side === 'L' ? 'THROTTLE · YAW' : 'PITCH · ROLL') : (side === 'L' ? 'PITCH · YAW' : 'THROTTLE · ROLL');
   const isHoldY = side => axes(side)[1] === 'thr' && cfg.hold;
 
   function defCenter(side) {
@@ -2239,7 +2247,7 @@ function applyEnvironment(map) {
 'use strict';
 /* ===== Spiel-Logik ===== */
 const settings = Object.assign({
-  ver: 2, tough: 3.5, propfx: true, fixed: true, drone: 'nazgul', fmode: 'acro', fov: 108, tilt: 30, analog: true, ah: true, autoarm: false, angle: 55, rpC: 200, rpM: 800, rpE: 0.3, yC: 180, yM: 600, yE: 0.2, quality: 1, sound: true, battery: true, wind: 1, layout: 2, gm: 'free'
+  ver: 2, tough: 3.5, propfx: true, fixed: true, drone: 'nazgul', fmode: 'stabil', fov: 108, tilt: 30, analog: true, ah: true, autoarm: true, angle: 55, rpC: 200, rpM: 800, rpE: 0.3, yC: 180, yM: 600, yE: 0.2, quality: 1, sound: true, battery: true, wind: 1, layout: 2, gm: 'free'
 }, (() => { try { return JSON.parse(localStorage.getItem('fpv.settings') || '{}'); } catch (e) { return {}; } })());
 settings.mods = Object.assign({ grav: 1, thr: 1, time: 1, infbat: false, big: false, trail: false }, settings.mods);
 settings.bots = Object.assign({ count: 0, skill: 1 }, settings.bots);
@@ -2322,10 +2330,11 @@ function startMap(id, opts) {
       windDir = (map.id.length * 1.7) % 6.28;
       resetRace(); respawn(true); obsInit = false; camMode = camMode || 0; onCamChange();
       if (!wantOnline && !opts.story) Bots.spawn(); Bots.restart();
+      if (!wantOnline && !opts.story) Coach.begin(); else Coach.end(false);
       state = 'play'; $('hud').hidden = false; Input.configure({ layout: settings.layout, hold: settings.fmode !== 'stabil', fixed: settings.fixed });
       if (opts.story) Story.begin(opts.story); else Story.end();
       UI.hudStatic(); if (wantOnline) Online.afterLoad(); else if (!opts.story) UI.showTips();
-      console.log('Karte', id, 'gebaut in', (performance.now() - t0).toFixed(0), 'ms;', world.items.length, 'Kollisionskörper');
+      console.log('Map', id, 'built in', (performance.now() - t0).toFixed(0), 'ms;', world.items.length, 'collision bodies');
     } catch (err) {
       console.error(err); state = 'menu'; UI.show('menu'); UI.error(String(err && err.stack || err));
     }
@@ -2349,12 +2358,12 @@ function passGate() {
   const N = gates.length, g = gates[race.next];
   Sound.beep(880, 0.12, 0.22);
   if (race.next === 0) {
-    if (!race.started) { race.started = true; race.t0 = simTime; race.lapStart = simTime; UI.toast('Los! Runde 1'); }
+    if (!race.started) { race.started = true; race.t0 = simTime; race.lapStart = simTime; UI.toast('Go! Lap 1'); }
     else {
       const lt = simTime - race.lapStart; race.lap++; race.last = lt;
       const best = race.best == null || lt < race.best;
       if (best) { race.best = lt; saveBest(map.id, lt); }
-      UI.toast('Runde ' + race.lap + ': ' + fmtTime(lt) + (best ? '  ·  Bestzeit!' : ''), best ? 'go' : '');
+      UI.toast('Lap ' + race.lap + ': ' + fmtTime(lt) + (best ? '  ·  Best time!' : ''), best ? 'go' : '');
       race.lapStart = simTime; Sound.beep(1320, 0.28, 0.25);
     }
   }
@@ -2397,7 +2406,7 @@ function toggleArm() {
   if (armed) { armed = false; UI.toast('DISARMED', 'bad'); Sound.disarmTune(); }
   else {
     const thr = Input.read(0).thr, limit = settings.fmode === 'stabil' ? 0.15 : -0.8;
-    if (thr > limit) { UI.toast('Gas zu hoch: Gas-Stick nach unten', 'warn'); return; }
+    if (thr > limit) { UI.toast('Throttle too high: move the throttle stick down', 'warn'); return; }
     armed = true; UI.toast('ARMED', 'go'); Sound.armTune();
   }
   UI.armLabel();
@@ -2405,17 +2414,17 @@ function toggleArm() {
 /* Akku laden: erst landen und disarmen, dann wird der Akku getauscht/geladen */
 function canCharge() { return !armed && !drone.crashed && drone.speed < 1.2 && (drone.grounded || drone.agl < 0.35); }
 function chargeBattery(fromMenu) {
-  if (!canCharge()) { UI.toast('Zum Laden erst landen und disarmen (DISARM).', 'warn'); return false; }
-  if (drone.soc > 0.97) { UI.toast('Akku ist schon voll.', ''); return false; }
+  if (!canCharge()) { UI.toast('To charge, land first and disarm (DISARM).', 'warn'); return false; }
+  if (drone.soc > 0.97) { UI.toast('The battery is already full.', ''); return false; }
   drone.soc = 1; drone.mah = 0; drone.volt = drone.P.cells * 4.15; drone.vfac = 1; lowBatWarned = 0; buzzT = 0;
-  UI.toast('Akku geladen: 100 %', 'go'); Sound.beep(1200, 0.12, 0.2); setTimeout(() => Sound.beep(1600, 0.12, 0.2), 140); return true;
+  UI.toast('Battery charged: 100 %', 'go'); Sound.beep(1200, 0.12, 0.2); setTimeout(() => Sound.beep(1600, 0.12, 0.2), 140); return true;
 }
 function forceCrash() { if (!drone.crashed) { drone.crashed = true; armed = false; UI.armLabel(); Sound.crash(6); crashT = 0; } }
 
 /* ---------- Kamera ---------- */
 function onCamChange() {
   chaseHead.copy(drone.heading); chasePos.copy(drone.pos).addScaledVector(drone.heading, -3.6); chasePos.y += 1.3; obsInit = false;
-  UI.camLabel(['FPV', 'Verfolger', 'Beobachter'][camMode]);
+  UI.camLabel(['FPV', 'Chase', 'Observer'][camMode]);
 }
 function cycleCam() { camMode = (camMode + 1) % 3; onCamChange(); }
 function updateCamera(dt) {
@@ -2463,7 +2472,7 @@ function stepSim(dt) {
   while (acc >= SIM_H && n < 40) {
     prevPos.copy(drone.pos); drone.step(SIM_H, inp, world, wind); simTime += SIM_H; acc -= SIM_H; n++;
     if (race.on && !drone.crashed) checkGate(prevPos, drone.pos);
-    if (drone.survived && thudCd <= 0 && !drone.crashed) { UI.toast('Aufprall überstanden: ' + Math.round(drone.survived * 3.6) + ' km/h!', 'warn'); shake = 0.07; UI.vibrate(40); Pad.rumble(0.6, 0.4, 150); thudCd = 0.6; }
+    if (drone.survived && thudCd <= 0 && !drone.crashed) { UI.toast('Impact survived: ' + Math.round(drone.survived * 3.6) + ' km/h!', 'warn'); shake = 0.07; UI.vibrate(40); Pad.rumble(0.6, 0.4, 150); thudCd = 0.6; }
     if (drone.impact > 1.3 && thudCd <= 0 && !drone.crashed) { Sound.thud(drone.impact); thudCd = 0.18; shake = Math.max(shake, Math.min(0.05, drone.impact * 0.006)); }
   }
   if (n >= 40) acc = 0;
@@ -2474,13 +2483,13 @@ function stepSim(dt) {
   /* Flugbereich */
   const b = world.bounds, p = drone.pos;
   const out = b.type === 'circle' ? (Math.hypot(p.x, p.z) > b.r || p.y > b.ymax) : (p.x < b.x0 || p.x > b.x1 || p.z < b.z0 || p.z > b.z1 || p.y > b.ymax);
-  if (out && !drone.crashed) { oobT += dt; UI.warn('Flugbereich verlassen · Umkehren! ' + Math.max(0, Math.ceil(5 - oobT))); if (oobT > 5) forceCrash(); }
+  if (out && !drone.crashed) { oobT += dt; UI.warn('Left flight area · Turn back! ' + Math.max(0, Math.ceil(5 - oobT))); if (oobT > 5) forceCrash(); }
   else if (oobT > 0) { oobT = 0; UI.warn(''); }
   /* Akku */
   if (settings.battery && !drone.crashed) {
-    if (drone.soc < 0.15 && lowBatWarned < 1) { lowBatWarned = 1; UI.toast('Akku schwach: landen, DISARM, dann Akku laden', 'warn'); }
+    if (drone.soc < 0.15 && lowBatWarned < 1) { lowBatWarned = 1; UI.toast('Battery low: land, DISARM, then charge the battery', 'warn'); }
     if (drone.soc < 0.15) { buzzT -= dt; if (buzzT <= 0) { buzzT = 3; Sound.buzzer(); } }
-    if (drone.soc <= 0.001 && lowBatWarned < 2) { lowBatWarned = 2; UI.toast('Akku leer · Notlandung!', 'bad'); }
+    if (drone.soc <= 0.001 && lowBatWarned < 2) { lowBatWarned = 2; UI.toast('Battery empty · emergency landing!', 'bad'); }
   }
   Story.update(dt);
   /* Crash-Overlay */
@@ -2584,14 +2593,14 @@ function drawSticks() {
     c.fillStyle = '#ff8a1f'; c.beginPath(); c.arc(x + s / 2 + vx * (s / 2 - 7), y + s / 2 - vy * (s / 2 - 7), 6, 0, 7); c.fill();
     c.fillStyle = '#fff'; c.font = '700 11px ui-monospace,Menlo,monospace'; c.textAlign = 'center'; c.fillText(label, x + s / 2, y + s + 14);
   };
-  box(8, i.yaw, m2 ? i.thr : i.pitch, m2 ? 'GIER / GAS' : 'GIER / NICK');
-  box(W - 86, i.roll, m2 ? i.pitch : i.thr, m2 ? 'ROLL / NICK' : 'ROLL / GAS');
+  box(8, i.yaw, m2 ? i.thr : i.pitch, m2 ? 'YAW / THR' : 'YAW / PITCH');
+  box(W - 86, i.roll, m2 ? i.pitch : i.thr, m2 ? 'ROLL / PITCH' : 'ROLL / THR');
   skE.setFromQuaternion(drone.q, 'YXZ');
   const roll = -skE.z / DEG, pitch = skE.x / DEG, hd = ((-skE.y / DEG) % 360 + 360) % 360;
   c.textAlign = 'center'; c.fillStyle = '#fff'; c.font = '800 15px ui-monospace,Menlo,monospace';
   const fmt = v => (v >= 0 ? '+' : '−') + Math.abs(v).toFixed(0).padStart(2, '0') + '°';
-  c.fillText('ROLL ' + fmt(roll), W / 2, 24); c.fillText('NICK ' + fmt(pitch), W / 2, 46); c.fillText('KURS ' + Math.round(hd).toString().padStart(3, '0') + '°', W / 2, 68);
-  c.font = '600 11px ui-monospace,Menlo,monospace'; c.fillStyle = 'rgba(255,255,255,.7)'; c.fillText('WINKEL', W / 2, 86);
+  c.fillText('ROLL ' + fmt(roll), W / 2, 24); c.fillText('PITCH ' + fmt(pitch), W / 2, 46); c.fillText('HDG ' + Math.round(hd).toString().padStart(3, '0') + '°', W / 2, 68);
+  c.font = '600 11px ui-monospace,Menlo,monospace'; c.fillStyle = 'rgba(255,255,255,.7)'; c.fillText('ANGLE', W / 2, 86);
 }
 
 function soundEnv() {
@@ -2695,7 +2704,7 @@ window.__noDyn = false;
 function frame(now) {
   requestAnimationFrame(frame); Pad.poll();
   { const pm = Pad.active && settings.pad.hideTouch && state === 'play'; if (pm !== frame.pm) { frame.pm = pm; document.body.classList.toggle('padmode', pm); } }
-  let dt = (now - last) / 1000; last = now; if (!(dt > 0)) dt = 0.016; dt = Math.min(dt, 0.05); CG.tick(dt);
+  let dt = (now - last) / 1000; last = now; if (!(dt > 0)) dt = 0.016; dt = Math.min(dt, 0.05); CG.tick(dt); Coach.tick(dt);
   if (state === 'play') {
     stepSim(dt); renderFrame(dt); updateGrain(dt); drawAH(); drawSticks(); drawPropFx(dt);
     updateSignal(dt); analogFx(dt);
@@ -2785,9 +2794,9 @@ const UI = (() => {
   }
   function warn(msg) { const w = $('warn'); if (!msg) { w.hidden = true; return; } w.hidden = false; w.textContent = msg; }
   function vibrate(ms) { if (vibrateOk) try { navigator.vibrate(ms); } catch (e) { } }
-  function error(msg) { const e = $('err'); e.hidden = false; e.textContent = 'Fehler: ' + msg; }
-  const modeName = { stabil: 'STABIL', angle: 'ANGLE', horizon: 'HORIZON', acro: 'ACRO' }, MODES = ['stabil', 'angle', 'horizon', 'acro'];
-  function hudStatic() { $('b-mode').textContent = modeName[settings.fmode]; $('h-race').hidden = !race.on; camLabel(['FPV', 'Verfolger', 'Beobachter'][camMode]); }
+  function error(msg) { const e = $('err'); e.hidden = false; e.textContent = 'Error: ' + msg; }
+  const modeName = { stabil: 'STABLE', angle: 'ANGLE', horizon: 'HORIZON', acro: 'ACRO' }, MODES = ['stabil', 'angle', 'horizon', 'acro'];
+  function hudStatic() { $('b-mode').textContent = modeName[settings.fmode]; $('h-race').hidden = !race.on; camLabel(['FPV', 'Chase', 'Observer'][camMode]); }
   function camLabel(t) { $('cam-l').textContent = t; }
   function armLabel() {
     const a = $('o-arm'); a.textContent = armed ? 'ARMED' : 'DISARMED'; a.className = armed ? 'on' : 'off';
@@ -2819,31 +2828,31 @@ const UI = (() => {
       $('r-gate').textContent = (race.started ? (race.next === 0 ? N : race.next) : 0) + '/' + N;
       $('r-lap').textContent = race.lap + 1;
       $('r-time').textContent = race.started ? fmtTime(simTime - race.lapStart) : '--:--.--';
-      $('r-best').textContent = 'Bestzeit ' + fmtTime(race.best);
+      $('r-best').textContent = 'Best ' + fmtTime(race.best);
     }
     $('ah').style.display = settings.ah ? 'block' : 'none';
   }
   function showCrash() {
     const oob = oobT > 5;
-    $('crash-s').textContent = oob ? 'Flugbereich verlassen' : (settings.battery && drone.soc <= 0.001 ? 'Akku leer' : 'Aufprall mit ' + Math.round(crashSpeed * 3.6) + ' km/h · Signal verloren');
+    $('crash-s').textContent = oob ? 'Left flight area' : (settings.battery && drone.soc <= 0.001 ? 'Battery empty' : 'Impact at ' + Math.round(crashSpeed * 3.6) + ' km/h · Signal lost');
     $('crash').hidden = false;
   }
   function showTips() {
-    if (tipsShown >= 2) return; tipsShown++;
+    if (tipsShown >= 2 || Coach.on) return; tipsShown++;
     const t = $('tips'), hold = settings.fmode !== 'stabil';
-    t.innerHTML = (settings.fixed ? 'Feste Gimbals wie am echten Sender: Daumen in den Ring setzen.<br>' : '') + (settings.layout === 2 ? '<b>Links:</b> Gas ' + (hold ? '(bleibt stehen)' : '(Mitte = Schweben)') + ' &amp; Gieren &nbsp;·&nbsp; <b>Rechts:</b> Neigen' : '<b>Links:</b> Nicken &amp; Gieren &nbsp;·&nbsp; <b>Rechts:</b> Gas &amp; Rollen') +
-      (armed ? '' : '<br><b>Oben rechts ARM antippen</b> (Gas-Stick unten), dann abheben.') + (hold ? '<br>Mittlere Gasstellung = Schwebegas.' : '<br>Gas nach oben ziehen zum Abheben.');
+    t.innerHTML = (settings.fixed ? 'Fixed gimbals like a real transmitter: put your thumb in the ring.<br>' : '') + (settings.layout === 2 ? '<b>Left:</b> Throttle ' + (hold ? '(stays put)' : '(centre = hover)') + ' &amp; Yaw &nbsp;·&nbsp; <b>Right:</b> Pitch' : '<b>Left:</b> Pitch &amp; Yaw &nbsp;·&nbsp; <b>Right:</b> Throttle &amp; Roll') +
+      (armed ? '' : '<br><b>Tap ARM at the top right</b> (throttle stick down), then take off.') + (hold ? '<br>Middle throttle = hover throttle.' : '<br>Pull the throttle up to take off.');
     t.hidden = false; t.style.opacity = 1; clearTimeout(tipsT);
     tipsT = setTimeout(() => { t.style.opacity = 0; setTimeout(() => { t.hidden = true; }, 700); }, 8000);
   }
   function refreshBest() {
-    document.querySelectorAll('.card').forEach(c => { const b = loadBest(c.dataset.id); c.querySelector('.best').textContent = b != null ? 'Bestzeit ' + fmtTime(b) : 'Noch keine Zeit'; });
+    document.querySelectorAll('.card').forEach(c => { const b = loadBest(c.dataset.id); c.querySelector('.best').textContent = b != null ? 'Best ' + fmtTime(b) : 'No time yet'; });
   }
   function buildCards() {
     const box = $('cards'); box.innerHTML = '';
     for (const m of MAPS) {
       const b = document.createElement('button'); b.type = 'button'; b.className = 'card'; b.dataset.id = m.id;
-      b.innerHTML = '<canvas></canvas><div class="go-tag">FLIEGEN</div><div class="meta"><h3>' + m.name + '</h3><p>' + m.sub + '</p><div class="row"><span class="best"></span><span class="dots" title="Schwierigkeit">' +
+      b.innerHTML = '<canvas></canvas><div class="go-tag">FLY</div><div class="meta"><h3>' + m.name + '</h3><p>' + m.sub + '</p><div class="row"><span class="best"></span><span class="dots" title="Difficulty">' +
         [1, 2, 3].map(i => '<i class="' + (i <= m.diff ? 'on' : '') + '"></i>').join('') + '</span></div></div>';
       drawThumb(b.querySelector('canvas'), m.kind);
       b.addEventListener('click', () => startMap(m.id));
@@ -2872,10 +2881,10 @@ const UI = (() => {
   function buildSettings() {
     const b = $('set-body'), keep = $('set-body').parentElement ? b.scrollTop : 0; b.innerHTML = '';
     /* Drohnen */
-    let g = document.createElement('div'); g.className = 'grp'; g.innerHTML = '<h3>Drohne</h3>'; const dr = document.createElement('div'); dr.className = 'drones'; g.appendChild(dr); b.appendChild(g);
+    let g = document.createElement('div'); g.className = 'grp'; g.innerHTML = '<h3>Drone</h3>'; const dr = document.createElement('div'); dr.className = 'drones'; g.appendChild(dr); b.appendChild(g);
     for (const id of Object.keys(PROFILES)) {
       const P = PROFILES[id], c = document.createElement('button'); c.type = 'button'; c.className = 'dcard' + (settings.drone === id ? ' on' : '');
-      const lab = ['Schub', 'Agilität', 'Tempo'];
+      const lab = ['Thrust', 'Agility', 'Speed'];
       c.innerHTML = '<h4>' + P.name + '<small>' + P.tag + '</small></h4><p>' + P.desc + '</p><div class="bars">' + P.stats.map((v, i) => '<span>' + lab[i] + '</span><div class="bar"><i style="width:' + Math.round(v * 100) + '%"></i></div>').join('') + '</div>';
       c.addEventListener('click', () => { settings.drone = id; settings.tilt = P.cam.tilt; settings.fov = P.cam.fov; settings.angle = P.maxAngle; Object.assign(settings, P.rt); saveSettings(); if (map) { applyDrone(); respawn(true); } buildSettings(); });
       dr.appendChild(c);
@@ -2886,43 +2895,43 @@ const UI = (() => {
     padPanel(b);
     modsPanel(b);
     /* Flug & Steuerung */
-    g = document.createElement('div'); g.className = 'grp'; g.innerHTML = '<h3>Flug &amp; Steuerung</h3>'; const rows = document.createElement('div'); rows.className = 'rows'; g.appendChild(rows); b.appendChild(g);
-    let f = field('Flugmodus', rows);
+    g = document.createElement('div'); g.className = 'grp'; g.innerHTML = '<h3>Flight &amp; Controls</h3>'; const rows = document.createElement('div'); rows.className = 'rows'; g.appendChild(rows); b.appendChild(g);
+    let f = field('Flight mode', rows);
     const modeHint = document.createElement('small');
-    const hints = { stabil: 'Stabil: Lage- und Höhenhaltung, die Drohne bremst von selbst. Sticks loslassen = sie fängt sich. Perfekt für den Einstieg.', angle: 'Angle: Lage wird gehalten, Gas manuell. Wie ein echter Sender: Gas-Stick bleibt stehen.', horizon: 'Horizon: Selbstausgleich in Stickmitte, bei vollem Ausschlag geht es in Acro über. Rollen und Flips sind möglich.', acro: 'Acro: Reine Rotationsraten, kein Selbstausgleich. Salto, Rolle und Power-Loop wie beim echten FPV-Freestyle.' };
-    seg(f, [['stabil', 'Stabil'], ['angle', 'Angle'], ['horizon', 'Horizon'], ['acro', 'Acro']], settings.fmode, v => { setFlightMode(v); modeHint.textContent = hints[v]; });
+    const hints = { stabil: 'Stable: attitude and altitude hold, the drone brakes by itself. Release the sticks and it recovers. Perfect for beginners.', angle: 'Angle: attitude is held, throttle is manual. Like a real transmitter: the throttle stick stays where you leave it.', horizon: 'Horizon: self-levelling at stick centre, full deflection goes into Acro. Rolls and flips are possible.', acro: 'Acro: pure rotation rates, no self-levelling. Flips, rolls and power loops like real FPV freestyle.' };
+    seg(f, [['stabil', 'Stable'], ['angle', 'Angle'], ['horizon', 'Horizon'], ['acro', 'Acro']], settings.fmode, v => { setFlightMode(v); modeHint.textContent = hints[v]; });
     modeHint.textContent = hints[settings.fmode]; f.appendChild(modeHint);
-    f = field('Stick-Art', rows); seg(f, [[1, 'Fest (echter Sender)'], [0, 'Schwebend']], settings.fixed ? 1 : 0, v => { settings.fixed = +v === 1; saveSettings(); Input.configure({ fixed: settings.fixed }); });
-    const fh = document.createElement('small'); fh.textContent = 'Fest: Wie ein echter Gimbal. Dein Daumen setzt den Stick direkt. Gas bleibt stehen, die anderen federn zurück.'; f.appendChild(fh);
-    f = field('Stick-Belegung', rows);
-    seg(f, [[2, 'Mode 2 · Gas links'], [1, 'Mode 1 · Gas rechts']], settings.layout, v => { settings.layout = +v; saveSettings(); Input.configure({ layout: settings.layout }); });
-    slider(rows, 'Angle-Limit', 'angle', 20, 70, 1, v => v + '°', 'Maximale Neigung in Angle und Horizon (Betaflight-Standard: 55°).');
-    f = field('Armierung (Motoren-Schalter)', rows); seg(f, [[0, 'Manuell (echt)'], [1, 'Automatisch']], settings.autoarm ? 1 : 0, v => { settings.autoarm = +v === 1; saveSettings(); });
-    const arh = document.createElement('small'); arh.textContent = 'Manuell: Wie am echten Sender erst ARM antippen, Gas-Stick dabei unten.'; f.appendChild(arh);
-    f = field('Künstlicher Horizont (OSD)', rows); seg(f, [[1, 'An'], [0, 'Aus']], settings.ah ? 1 : 0, v => { settings.ah = +v === 1; saveSettings(); });
-    g = document.createElement('div'); g.className = 'grp'; g.innerHTML = '<h3>Raten (Betaflight „Actual“)</h3>'; const rr = document.createElement('div'); rr.className = 'rows'; g.appendChild(rr); b.appendChild(g);
-    slider(rr, 'Roll/Nick · Mitte', 'rpC', 50, 400, 5, v => v + '°/s', 'Empfindlichkeit in Stickmitte (Center Sensitivity).');
-    slider(rr, 'Roll/Nick · Maximum', 'rpM', 200, 1200, 10, v => v + '°/s', 'Rate bei vollem Stick-Ausschlag.');
-    slider(rr, 'Roll/Nick · Expo', 'rpE', 0, 1, 0.05, v => v.toFixed(2), 'Je höher, desto weicher um die Mitte.');
-    slider(rr, 'Gieren · Mitte', 'yC', 50, 400, 5, v => v + '°/s', '');
-    slider(rr, 'Gieren · Maximum', 'yM', 150, 1000, 10, v => v + '°/s', '');
-    slider(rr, 'Gieren · Expo', 'yE', 0, 1, 0.05, v => v.toFixed(2), '');
-    slider(rows, 'Kamerawinkel (Uptilt)', 'tilt', 0, 50, 1, v => v + '°', 'Je höher, desto schneller kannst du fliegen, ohne in den Boden zu schauen.');
-    slider(rows, 'Sichtfeld (FOV)', 'fov', 70, 130, 1, v => v + '°', 'Breiter = mehr Geschwindigkeitsgefühl.');
+    f = field('Stick type', rows); seg(f, [[1, 'Fixed (real transmitter)'], [0, 'Floating']], settings.fixed ? 1 : 0, v => { settings.fixed = +v === 1; saveSettings(); Input.configure({ fixed: settings.fixed }); });
+    const fh = document.createElement('small'); fh.textContent = 'Fixed: like a real gimbal. Your thumb sets the stick directly. Throttle stays put, the others spring back.'; f.appendChild(fh);
+    f = field('Stick layout', rows);
+    seg(f, [[2, 'Mode 2 · throttle left'], [1, 'Mode 1 · throttle right']], settings.layout, v => { settings.layout = +v; saveSettings(); Input.configure({ layout: settings.layout }); });
+    slider(rows, 'Angle limit', 'angle', 20, 70, 1, v => v + '°', 'Maximum tilt in Angle and Horizon (Betaflight default: 55°).');
+    f = field('Arming (motor switch)', rows); seg(f, [[0, 'Manual (real)'], [1, 'Automatic']], settings.autoarm ? 1 : 0, v => { settings.autoarm = +v === 1; saveSettings(); });
+    const arh = document.createElement('small'); arh.textContent = 'Manual: like on a real transmitter, tap ARM first with the throttle stick down.'; f.appendChild(arh);
+    f = field('Artificial horizon (OSD)', rows); seg(f, [[1, 'On'], [0, 'Off']], settings.ah ? 1 : 0, v => { settings.ah = +v === 1; saveSettings(); });
+    g = document.createElement('div'); g.className = 'grp'; g.innerHTML = '<h3>Rates (Betaflight “Actual”)</h3>'; const rr = document.createElement('div'); rr.className = 'rows'; g.appendChild(rr); b.appendChild(g);
+    slider(rr, 'Roll/Pitch · centre', 'rpC', 50, 400, 5, v => v + '°/s', 'Sensitivity at stick centre (center sensitivity).');
+    slider(rr, 'Roll/Pitch · maximum', 'rpM', 200, 1200, 10, v => v + '°/s', 'Rate at full stick deflection.');
+    slider(rr, 'Roll/Pitch · expo', 'rpE', 0, 1, 0.05, v => v.toFixed(2), 'The higher, the softer around the centre.');
+    slider(rr, 'Yaw · centre', 'yC', 50, 400, 5, v => v + '°/s', '');
+    slider(rr, 'Yaw · maximum', 'yM', 150, 1000, 10, v => v + '°/s', '');
+    slider(rr, 'Yaw · expo', 'yE', 0, 1, 0.05, v => v.toFixed(2), '');
+    slider(rows, 'Camera angle (uptilt)', 'tilt', 0, 50, 1, v => v + '°', 'The higher, the faster you can fly without staring at the ground.');
+    slider(rows, 'Field of view (FOV)', 'fov', 70, 130, 1, v => v + '°', 'Wider = stronger sense of speed.');
     /* Welt & Technik */
-    g = document.createElement('div'); g.className = 'grp'; g.innerHTML = '<h3>Welt &amp; Technik</h3>'; const r2 = document.createElement('div'); r2.className = 'rows'; g.appendChild(r2); b.appendChild(g);
-    f = field('Propeller im FPV-Bild', r2); seg(f, [[1, 'An'], [0, 'Aus']], settings.propfx ? 1 : 0, v => { settings.propfx = +v === 1; saveSettings(); });
-    const pfh = document.createElement('small'); pfh.textContent = 'Wie bei echten FPV-Kameras: unscharfe Propeller in den unteren Ecken. Nicht in der GoPro-Aufnahme.'; f.appendChild(pfh);
-    f = field('Videobild', r2); seg(f, [[1, 'Analog'], [0, 'Klar']], settings.analog ? 1 : 0, v => { settings.analog = +v === 1; saveSettings(); applyAnalog(); });
-    const as = document.createElement('small'); as.textContent = 'Analog: Scanlines und leichtes Rauschen wie bei einer FPV-Brille.'; f.appendChild(as);
-    f = field('Grafik', r2); seg(f, [[0, 'Niedrig'], [1, 'Mittel'], [2, 'Hoch']], settings.quality, v => { settings.quality = +v; saveSettings(); applyQuality(); });
-    const q = document.createElement('small'); q.textContent = 'Bei niedriger Bildrate passt sich die Auflösung automatisch an.'; f.appendChild(q);
-    f = field('Wind', r2); seg(f, [[0, 'Aus'], [1, 'Leicht'], [2, 'Stark']], settings.wind, v => { settings.wind = +v; saveSettings(); });
-    f = field('Crash-Härte (Aufprallfestigkeit)', r2); seg(f, [[1, 'Normal'], [2, 'Robust'], [3.5, 'Panzer'], [999, 'Unzerstörbar']], settings.tough, v => { settings.tough = +v; saveSettings(); });
-    const th = document.createElement('small'); th.textContent = 'Wie hart du aufprallen darfst, bevor der Copter abstürzt. Normal: etwa 20 km/h, Robust: etwa 40 km/h, Panzer: etwa 70 km/h, Unzerstörbar: nie. Der Copter prallt trotzdem physikalisch ab.'; f.appendChild(th);
-    f = field('Akku-Simulation', r2); seg(f, [[1, 'An'], [0, 'Aus']], settings.battery ? 1 : 0, v => { settings.battery = +v === 1; saveSettings(); });
-    const bs = document.createElement('small'); bs.textContent = 'Mit Spannungseinbruch: Bei leerem Akku verlierst du Schub.'; f.appendChild(bs);
-    f = field('Ton', r2); seg(f, [[1, 'An'], [0, 'Aus']], settings.sound ? 1 : 0, v => { settings.sound = +v === 1; saveSettings(); Sound.setOn(settings.sound); });
+    g = document.createElement('div'); g.className = 'grp'; g.innerHTML = '<h3>World &amp; Tech</h3>'; const r2 = document.createElement('div'); r2.className = 'rows'; g.appendChild(r2); b.appendChild(g);
+    f = field('Propellers in the FPV view', r2); seg(f, [[1, 'On'], [0, 'Off']], settings.propfx ? 1 : 0, v => { settings.propfx = +v === 1; saveSettings(); });
+    const pfh = document.createElement('small'); pfh.textContent = 'Like real FPV cameras: blurry propellers in the lower corners. Not in the GoPro recording.'; f.appendChild(pfh);
+    f = field('Video feed', r2); seg(f, [[1, 'Analog'], [0, 'Clean']], settings.analog ? 1 : 0, v => { settings.analog = +v === 1; saveSettings(); applyAnalog(); });
+    const as = document.createElement('small'); as.textContent = 'Analog: scanlines and light noise like FPV goggles.'; f.appendChild(as);
+    f = field('Graphics', r2); seg(f, [[0, 'Low'], [1, 'Medium'], [2, 'High']], settings.quality, v => { settings.quality = +v; saveSettings(); applyQuality(); });
+    const q = document.createElement('small'); q.textContent = 'At a low frame rate the resolution adapts automatically.'; f.appendChild(q);
+    f = field('Wind', r2); seg(f, [[0, 'Off'], [1, 'Light'], [2, 'Strong']], settings.wind, v => { settings.wind = +v; saveSettings(); });
+    f = field('Crash toughness (impact resistance)', r2); seg(f, [[1, 'Normal'], [2, 'Sturdy'], [3.5, 'Tank'], [999, 'Indestructible']], settings.tough, v => { settings.tough = +v; saveSettings(); });
+    const th = document.createElement('small'); th.textContent = 'How hard you may hit something before the copter crashes. Normal: about 20 km/h, Sturdy: about 40 km/h, Tank: about 70 km/h, Indestructible: never. The copter still bounces off physically.'; f.appendChild(th);
+    f = field('Battery simulation', r2); seg(f, [[1, 'On'], [0, 'Off']], settings.battery ? 1 : 0, v => { settings.battery = +v === 1; saveSettings(); });
+    const bs = document.createElement('small'); bs.textContent = 'With voltage sag: with an empty battery you lose thrust.'; f.appendChild(bs);
+    f = field('Sound', r2); seg(f, [[1, 'On'], [0, 'Off']], settings.sound ? 1 : 0, v => { settings.sound = +v === 1; saveSettings(); Sound.setOn(settings.sound); });
     b.scrollTop = keep;
   }
   /* ---------- Werkstatt: eigener Copter ---------- */
@@ -2939,7 +2948,7 @@ const UI = (() => {
   }
   function pvModel() { if (!PV.r) return; if (PV.model) { PV.sc.remove(PV.model); disposeObject(PV.model); } PV.model = buildDroneModel(Object.assign({}, PROFILES.custom, { noEnv: true })); PV.sc.add(PV.model); }
   function customEditor(b) {
-    const c = settings.custom, g = document.createElement('div'); g.className = 'grp'; g.innerHTML = '<h3>Werkstatt: Eigener Copter</h3>';
+    const c = settings.custom, g = document.createElement('div'); g.className = 'grp'; g.innerHTML = '<h3>Workshop: Custom copter</h3>';
     const wrap = document.createElement('div'); wrap.className = 'workshop'; g.appendChild(wrap); b.appendChild(g);
     const left = document.createElement('div'); left.className = 'ws-left'; wrap.appendChild(left);
     const cv = document.createElement('canvas'); cv.className = 'pv'; cv.width = 560; cv.height = 360; left.appendChild(cv);
@@ -2948,101 +2957,101 @@ const UI = (() => {
     const refresh = () => {
       PROFILES.custom = makeCustomProfile(c); saveSettings(); customDirty = true; const I = PROFILES.custom.info; stat.innerHTML = '';
       const add = (k, v, cls) => { const d = document.createElement('div'); if (cls) d.className = cls; const a = document.createElement('span'); a.textContent = k; const bb = document.createElement('b'); bb.textContent = v; d.append(a, bb); stat.appendChild(d); };
-      add('Gewicht', Math.round(I.mass * 1000) + ' g'); add('Schub / Gewicht', I.twr.toFixed(1) + ' : 1', I.twr < 3 ? 'bad' : (I.twr > 15 ? 'warn' : ''));
-      add('Schwebezeit', I.hoverMin.toFixed(1) + ' min'); add('Max. Strom', Math.round(I.peakTotal) + ' A');
-      if (I.twr < 3) { const w = document.createElement('div'); w.className = 'wnote'; w.textContent = 'Zu schwach: Die Drohne hebt kaum ab. Mehr Schub oder weniger Gewicht wählen.'; stat.appendChild(w); }
+      add('Weight', Math.round(I.mass * 1000) + ' g'); add('Thrust / weight', I.twr.toFixed(1) + ' : 1', I.twr < 3 ? 'bad' : (I.twr > 15 ? 'warn' : ''));
+      add('Hover time', I.hoverMin.toFixed(1) + ' min'); add('Max. current', Math.round(I.peakTotal) + ' A');
+      if (I.twr < 3) { const w = document.createElement('div'); w.className = 'wnote'; w.textContent = 'Too weak: the drone barely lifts off. Choose more thrust or less weight.'; stat.appendChild(w); }
       if (PV.r) pvModel();
     };
     const cf = (title, hint) => { const f = field(title, right); if (hint) { const s = document.createElement('small'); s.textContent = hint; f.appendChild(s); } return f; };
-    let f = cf('Name'); const ni = document.createElement('input'); ni.type = 'text'; ni.className = 'txt'; ni.id = 'cu-name'; ni.maxLength = 16; ni.value = c.name; ni.setAttribute('aria-label', 'Name'); ni.addEventListener('input', () => { c.name = ni.value.replace(/[^\p{L}\p{N} _.\-]/gu, '').slice(0, 16) || 'Mein Copter'; refresh(); }); f.appendChild(ni);
+    let f = cf('Name'); const ni = document.createElement('input'); ni.type = 'text'; ni.className = 'txt'; ni.id = 'cu-name'; ni.maxLength = 16; ni.value = c.name; ni.setAttribute('aria-label', 'Name'); ni.addEventListener('input', () => { c.name = ni.value.replace(/[^\p{L}\p{N} _.\-]/gu, '').slice(0, 16) || 'My copter'; refresh(); }); f.appendChild(ni);
     const cs = (title, key, min, max, step, fmt, hint) => { const f2 = cf(title, hint), v = f2.querySelector('.val'), inp = document.createElement('input'); inp.type = 'range'; inp.min = min; inp.max = max; inp.step = step; inp.value = c[key]; inp.id = 'cu-' + key; inp.setAttribute('aria-label', title); const u = () => { v.textContent = fmt(+inp.value); }; inp.addEventListener('input', () => { c[key] = +inp.value; u(); refresh(); }); f2.insertBefore(inp, f2.querySelector('small')); u(); };
-    cs('Radstand (Rahmengröße)', 'wb', 120, 330, 5, v => v + ' mm', '5 Zoll sind etwa 220 bis 250 mm. Größere Rahmen sind träger, tragen aber mehr.');
-    cs('Kraft: Schub pro Motor', 'thrust', 400, 2600, 50, v => v + ' g', 'Maximaler Schub bei vollem Akku. Mehr Kraft heißt mehr Gewicht und mehr Strom.');
-    f = cf('Akku: Zellenzahl'); seg(f, [[3, '3S'], [4, '4S'], [5, '5S'], [6, '6S']], c.cells, v => { c.cells = +v; refresh(); });
-    cs('Akku: Kapazität', 'cap', 450, 2200, 50, v => v + ' mAh', 'Mehr Kapazität gibt längere Flugzeit, wiegt aber mehr.');
-    f = cf('Zubehör'); const tg = (label, key) => { const bt = document.createElement('button'); bt.type = 'button'; bt.className = 'chipbtn' + (c[key] ? ' on' : ''); bt.textContent = label; bt.addEventListener('click', () => { c[key] = !c[key]; bt.classList.toggle('on', c[key]); refresh(); }); f.appendChild(bt); };
-    const tr = document.createElement('div'); tr.className = 'chiprow'; f.appendChild(tr); const f0 = f; f = tr; tg('GoPro (+115 g)', 'gopro'); tg('Schutzring', 'ducts'); f = f0;
+    cs('Wheelbase (frame size)', 'wb', 120, 330, 5, v => v + ' mm', '5 inch is about 220 to 250 mm. Larger frames are sluggish but carry more.');
+    cs('Power: thrust per motor', 'thrust', 400, 2600, 50, v => v + ' g', 'Maximum thrust with a full battery. More power means more weight and more current.');
+    f = cf('Battery: cell count'); seg(f, [[3, '3S'], [4, '4S'], [5, '5S'], [6, '6S']], c.cells, v => { c.cells = +v; refresh(); });
+    cs('Battery: capacity', 'cap', 450, 2200, 50, v => v + ' mAh', 'More capacity gives longer flight time but weighs more.');
+    f = cf('Accessories'); const tg = (label, key) => { const bt = document.createElement('button'); bt.type = 'button'; bt.className = 'chipbtn' + (c[key] ? ' on' : ''); bt.textContent = label; bt.addEventListener('click', () => { c[key] = !c[key]; bt.classList.toggle('on', c[key]); refresh(); }); f.appendChild(bt); };
+    const tr = document.createElement('div'); tr.className = 'chiprow'; f.appendChild(tr); const f0 = f; f = tr; tg('GoPro (+115 g)', 'gopro'); tg('Prop guard', 'ducts'); f = f0;
     const colorField = (title, key) => { const f2 = cf(title), i = document.createElement('input'); i.type = 'color'; i.className = 'colorin'; i.id = 'cu-' + key; i.value = c[key]; i.setAttribute('aria-label', title); i.addEventListener('input', () => { c[key] = i.value; refresh(); }); f2.appendChild(i); };
-    colorField('Farbe: Rahmen', 'frameCol'); colorField('Farbe: Akzente (Motoren, Akku)', 'accent'); colorField('Farbe: Propeller', 'propCol');
-    f = cf('Design-Schnellwahl'); const row = document.createElement('div'); row.className = 'chiprow'; f.appendChild(row);
-    const looks = [['Stealth', '#15171b', '#e8e8ea', '#2a2d33', '#ffffff'], ['Feuer', '#2a1410', '#ff5a1a', '#ffb347', '#ff3b00'], ['Neon', '#101820', '#35ffa8', '#1b6b52', '#35ffa8'], ['Arctic', '#dfe6ee', '#2f7bd6', '#9ab', '#2f9bff'], ['Sunset', '#2b1738', '#ff4d8d', '#ffd23f', '#ff4d8d']];
+    colorField('Colour: frame', 'frameCol'); colorField('Colour: accents (motors, battery)', 'accent'); colorField('Colour: propellers', 'propCol');
+    f = cf('Quick design'); const row = document.createElement('div'); row.className = 'chiprow'; f.appendChild(row);
+    const looks = [['Stealth', '#15171b', '#e8e8ea', '#2a2d33', '#ffffff'], ['Fire', '#2a1410', '#ff5a1a', '#ffb347', '#ff3b00'], ['Neon', '#101820', '#35ffa8', '#1b6b52', '#35ffa8'], ['Arctic', '#dfe6ee', '#2f7bd6', '#9ab', '#2f9bff'], ['Sunset', '#2b1738', '#ff4d8d', '#ffd23f', '#ff4d8d']];
     const apply = l => { c.frameCol = l[1]; c.accent = l[2]; c.propCol = l[3]; c.led = l[4]; settings.led.color = l[4]; const li = $('led-color'); if (li) li.value = l[4]; ['frameCol', 'accent', 'propCol'].forEach(k => { const i = $('cu-' + k); if (i) i.value = c[k]; }); refresh(); };
     looks.forEach(l => { const bt = document.createElement('button'); bt.type = 'button'; bt.className = 'chipbtn'; bt.textContent = l[0]; bt.addEventListener('click', () => apply(l)); row.appendChild(bt); });
-    const rb = document.createElement('button'); rb.type = 'button'; rb.className = 'chipbtn'; rb.textContent = 'Zufall'; const rc = () => '#' + ((Math.random() * 0xffffff) | 0).toString(16).padStart(6, '0'); rb.addEventListener('click', () => apply(['', rc(), rc(), rc(), rc()])); row.appendChild(rb);
-    const sb = document.createElement('button'); sb.type = 'button'; sb.className = 'chipbtn'; sb.textContent = 'Zurücksetzen'; sb.addEventListener('click', () => { Object.assign(c, DEFAULT_CUSTOM); saveSettings(); buildSettings(); }); row.appendChild(sb);
+    const rb = document.createElement('button'); rb.type = 'button'; rb.className = 'chipbtn'; rb.textContent = 'Random'; const rc = () => '#' + ((Math.random() * 0xffffff) | 0).toString(16).padStart(6, '0'); rb.addEventListener('click', () => apply(['', rc(), rc(), rc(), rc()])); row.appendChild(rb);
+    const sb = document.createElement('button'); sb.type = 'button'; sb.className = 'chipbtn'; sb.textContent = 'Reset'; sb.addEventListener('click', () => { Object.assign(c, DEFAULT_CUSTOM); saveSettings(); buildSettings(); }); row.appendChild(sb);
     refresh(); pvInit(cv);
   }
   /* ---------- LEDs ---------- */
   function ledPanel(b) {
-    const g = document.createElement('div'); g.className = 'grp'; g.innerHTML = '<h3>LEDs: Lichtmodi &amp; Farben</h3>'; b.appendChild(g);
-    const p = document.createElement('p'); p.className = 'menu-foot'; p.style.margin = '0 0 10px'; p.textContent = 'Im Flug steuerst du die LEDs auch über das kleine Handy am linken Bildschirmrand (oder Taste L).'; g.appendChild(p);
+    const g = document.createElement('div'); g.className = 'grp'; g.innerHTML = '<h3>LEDs: light modes &amp; colours</h3>'; b.appendChild(g);
+    const p = document.createElement('p'); p.className = 'menu-foot'; p.style.margin = '0 0 10px'; p.textContent = 'In flight you can also control the LEDs with the little phone on the left edge of the screen (or press L).'; g.appendChild(p);
     const box = document.createElement('div'); box.className = 'field'; g.appendChild(box); ledApp(box);
   }
   /* ---------- GoPro & Aufnahme ---------- */
   function modsPanel(b) {
     const B = settings.bots, M = settings.mods, g = document.createElement('div'); g.className = 'grp'; g.innerHTML = '<h3>Mods &amp; Bots</h3>'; b.appendChild(g);
-    const hint = document.createElement('p'); hint.className = 'menu-foot'; hint.style.margin = '0 0 0 2px'; hint.textContent = 'Bots sind Computer-Piloten, die den Kurs durch alle Tore fliegen (im Rennen mit Rangliste, im Freiflug als Gesellschaft). Sie starten, sobald du ARM drückst. Mods verändern die Flugphysik, gelten sofort und lassen sich jederzeit zurücksetzen. Beides greift beim nächsten Kartenstart bzw. sofort bei den Mods.'; g.appendChild(hint);
+    const hint = document.createElement('p'); hint.className = 'menu-foot'; hint.style.margin = '0 0 0 2px'; hint.textContent = 'Bots are computer pilots that fly the course through all gates (with a leaderboard in races, as company in free flight). They start as soon as you press ARM. Mods change the flight physics, apply immediately and can be reset at any time. Bots apply at the next map start, mods immediately.'; g.appendChild(hint);
     const rows = document.createElement('div'); rows.className = 'rows'; rows.style.marginTop = '12px'; g.appendChild(rows);
     const mk = t => field(t, rows);
-    let f = mk('Anzahl Bots'); seg(f, [0, 1, 2, 3, 4, 5].map(n => [n, n === 0 ? 'Keine' : String(n)]), B.count, v => { B.count = +v; saveSettings(); });
-    f = mk('Bot-Können'); seg(f, SKILLS.map((s, i) => [i, s[0]]), B.skill, v => { B.skill = +v; saveSettings(); });
+    let f = mk('Number of bots'); seg(f, [0, 1, 2, 3, 4, 5].map(n => [n, n === 0 ? 'None' : String(n)]), B.count, v => { B.count = +v; saveSettings(); });
+    f = mk('Bot skill'); seg(f, SKILLS.map((s, i) => [i, s[0]]), B.skill, v => { B.skill = +v; saveSettings(); });
     const sl = (title, key, min, max, step, fmt) => { const f2 = mk(title), l = f2.querySelector('.val'), r = document.createElement('input'); r.type = 'range'; r.min = min; r.max = max; r.step = step; r.value = M[key]; r.setAttribute('aria-label', title); const u = () => { l.textContent = fmt(+r.value); }; r.addEventListener('input', () => { M[key] = +r.value; u(); saveSettings(); }); f2.appendChild(r); u(); return r; };
-    const sls = [sl('Schwerkraft', 'grav', 0.1, 2.5, 0.05, v => Math.round(v * 100) + ' %' + (v < 0.5 ? ' (Mond)' : v > 1.5 ? ' (Jupiter)' : '')), sl('Motorschub', 'thr', 0.5, 3, 0.05, v => Math.round(v * 100) + ' %' + (v > 1.6 ? ' (Turbo)' : '')), sl('Zeit', 'time', 0.2, 1.5, 0.05, v => Math.round(v * 100) + ' %' + (v < 0.7 ? ' (Zeitlupe)' : v > 1.1 ? ' (Zeitraffer)' : ''))];
-    f = mk('Unendlich Akku'); const s1 = seg(f, [[0, 'Aus'], [1, 'An']], M.infbat ? 1 : 0, v => { M.infbat = +v === 1; saveSettings(); });
-    f = mk('Riesige Tore (leichter treffen)'); seg(f, [[0, 'Aus'], [1, 'An']], M.big ? 1 : 0, v => { M.big = +v === 1; saveSettings(); });
-    f = mk('Lichtspur'); seg(f, [[0, 'Aus'], [1, 'An']], M.trail ? 1 : 0, v => { M.trail = +v === 1; saveSettings(); });
-    f = mk('Zurücksetzen'); const row = document.createElement('div'); row.className = 'chiprow'; f.appendChild(row);
-    const x = document.createElement('button'); x.type = 'button'; x.className = 'chipbtn'; x.textContent = 'Alle Mods aus'; x.addEventListener('click', () => { Object.assign(M, { grav: 1, thr: 1, time: 1, infbat: false, big: false, trail: false }); saveSettings(); buildSettings(); toast('Mods zurückgesetzt'); }); row.appendChild(x);
+    const sls = [sl('Gravity', 'grav', 0.1, 2.5, 0.05, v => Math.round(v * 100) + ' %' + (v < 0.5 ? ' (Moon)' : v > 1.5 ? ' (Jupiter)' : '')), sl('Motor thrust', 'thr', 0.5, 3, 0.05, v => Math.round(v * 100) + ' %' + (v > 1.6 ? ' (Turbo)' : '')), sl('Time', 'time', 0.2, 1.5, 0.05, v => Math.round(v * 100) + ' %' + (v < 0.7 ? ' (slow motion)' : v > 1.1 ? ' (fast forward)' : ''))];
+    f = mk('Infinite battery'); const s1 = seg(f, [[0, 'Off'], [1, 'On']], M.infbat ? 1 : 0, v => { M.infbat = +v === 1; saveSettings(); });
+    f = mk('Huge gates (easier to hit)'); seg(f, [[0, 'Off'], [1, 'On']], M.big ? 1 : 0, v => { M.big = +v === 1; saveSettings(); });
+    f = mk('Light trail'); seg(f, [[0, 'Off'], [1, 'On']], M.trail ? 1 : 0, v => { M.trail = +v === 1; saveSettings(); });
+    f = mk('Reset'); const row = document.createElement('div'); row.className = 'chiprow'; f.appendChild(row);
+    const x = document.createElement('button'); x.type = 'button'; x.className = 'chipbtn'; x.textContent = 'All mods off'; x.addEventListener('click', () => { Object.assign(M, { grav: 1, thr: 1, time: 1, infbat: false, big: false, trail: false }); saveSettings(); buildSettings(); toast('Mods reset'); }); row.appendChild(x);
   }
   function padPanel(b) {
-    const P = settings.pad, g = document.createElement('div'); g.className = 'grp'; g.innerHTML = '<h3>Controller-Modus</h3>'; b.appendChild(g);
+    const P = settings.pad, g = document.createElement('div'); g.className = 'grp'; g.innerHTML = '<h3>Controller mode</h3>'; b.appendChild(g);
     const st = document.createElement('div'); st.className = 'gpstat'; g.appendChild(st);
     const hint = document.createElement('p'); hint.className = 'menu-foot'; hint.style.margin = '8px 0 0 2px';
-    hint.textContent = 'Funktioniert mit Xbox-/PlayStation-/8BitDo-Gamepads und mit Funkfernsteuerungen (RadioMaster, Jumper, FrSky … per USB oder Bluetooth im Joystick-Modus). Controller verbinden und einen Stick bewegen.';
+    hint.textContent = 'Works with Xbox / PlayStation / 8BitDo gamepads and with radio transmitters (RadioMaster, Jumper, FrSky … via USB or Bluetooth in joystick mode). Connect the controller and move a stick.';
     g.appendChild(hint);
     const rows = document.createElement('div'); rows.className = 'rows'; rows.style.marginTop = '12px'; g.appendChild(rows);
     const mk = t => field(t, rows);
     const stat = () => {
       const i = Pad.info(); st.innerHTML = '';
       const add = (k, v, ok) => { const d = document.createElement('div'); d.className = ok === true ? 'ok' : ok === false ? 'no' : ''; const a = document.createElement('span'); a.textContent = k; const bb = document.createElement('b'); bb.textContent = v; d.append(a, bb); st.appendChild(d); };
-      add('Status', i.connected ? 'Verbunden' : 'Nicht gefunden', i.connected); add('Gerät', i.connected ? i.id.replace(/\(.*$/, '').slice(0, 26) : '–'); add('Steuerung', Pad.active ? 'Controller aktiv' : 'Touch / Tastatur', Pad.active);
+      add('Status', i.connected ? 'Connected' : 'Not found', i.connected); add('Device', i.connected ? i.id.replace(/\(.*$/, '').slice(0, 26) : '–'); add('Controls', Pad.active ? 'Controller active' : 'Touch / keyboard', Pad.active);
     };
-    let f = mk('Controller-Modus'); seg(f, [['auto', 'Automatisch'], ['on', 'Immer an'], ['off', 'Aus']], P.mode, v => { P.mode = v; saveSettings(); stat(); });
-    let sm = document.createElement('small'); sm.textContent = 'Automatisch: sobald du einen Stick bewegst, übernimmt der Controller; Touch übernimmt wieder, wenn du den Bildschirm berührst.'; f.appendChild(sm);
-    f = mk('Gas-Verhalten'); seg(f, [['auto', 'Automatisch'], ['direct', 'Direkt (Sender)'], ['rate', 'Halten (Gamepad)']], P.thrMode, v => { P.thrMode = v; saveSettings(); });
-    sm = document.createElement('small'); sm.textContent = 'Direkt: Gas-Stick = Gas wie beim echten Sender. Halten: Der Stick ändert das Gas und es bleibt stehen (für federnde Gamepad-Sticks).'; f.appendChild(sm);
-    f = mk('Totzone'); { const l = f.querySelector('.val'), r = document.createElement('input'); r.type = 'range'; r.min = 0; r.max = 0.3; r.step = 0.01; r.value = P.dz; r.setAttribute('aria-label', 'Totzone'); const u = () => { l.textContent = Math.round(P.dz * 100) + ' %'; }; r.addEventListener('input', () => { P.dz = +r.value; u(); saveSettings(); }); f.appendChild(r); u(); }
-    f = mk('Touch-Sticks bei Controller'); seg(f, [[1, 'Ausblenden'], [0, 'Anzeigen']], P.hideTouch ? 1 : 0, v => { P.hideTouch = +v === 1; saveSettings(); });
-    sm = document.createElement('small'); sm.textContent = 'Solange ein Controller aktiv ist, verschwinden die Bildschirm-Sticks; oben bleibt die Stickanzeige, die deinen echten Sticks folgt. Zurück zu Touch: Modus „Aus“ stellen oder den Controller trennen.'; f.appendChild(sm);
-    f = mk('Vibration bei Aufprall'); seg(f, [[1, 'An'], [0, 'Aus']], P.rumble ? 1 : 0, v => { P.rumble = +v === 1; saveSettings(); if (P.rumble) Pad.rumble(1, 1, 200); });
+    let f = mk('Controller mode'); seg(f, [['auto', 'Automatic'], ['on', 'Always on'], ['off', 'Off']], P.mode, v => { P.mode = v; saveSettings(); stat(); });
+    let sm = document.createElement('small'); sm.textContent = 'Automatic: as soon as you move a stick the controller takes over; touch takes over again when you touch the screen.'; f.appendChild(sm);
+    f = mk('Throttle behaviour'); seg(f, [['auto', 'Automatic'], ['direct', 'Direct (transmitter)'], ['rate', 'Hold (gamepad)']], P.thrMode, v => { P.thrMode = v; saveSettings(); });
+    sm = document.createElement('small'); sm.textContent = 'Direct: throttle stick = throttle like a real transmitter. Hold: the stick changes the throttle and it stays put (for spring-loaded gamepad sticks).'; f.appendChild(sm);
+    f = mk('Deadzone'); { const l = f.querySelector('.val'), r = document.createElement('input'); r.type = 'range'; r.min = 0; r.max = 0.3; r.step = 0.01; r.value = P.dz; r.setAttribute('aria-label', 'Deadzone'); const u = () => { l.textContent = Math.round(P.dz * 100) + ' %'; }; r.addEventListener('input', () => { P.dz = +r.value; u(); saveSettings(); }); f.appendChild(r); u(); }
+    f = mk('Touch sticks with controller'); seg(f, [[1, 'Hide'], [0, 'Show']], P.hideTouch ? 1 : 0, v => { P.hideTouch = +v === 1; saveSettings(); });
+    sm = document.createElement('small'); sm.textContent = 'While a controller is active the on-screen sticks disappear; the stick display stays at the bottom and follows your real sticks. Back to touch: set the mode to “Off” or disconnect the controller.'; f.appendChild(sm);
+    f = mk('Vibration on impact'); seg(f, [[1, 'On'], [0, 'Off']], P.rumble ? 1 : 0, v => { P.rumble = +v === 1; saveSettings(); if (P.rumble) Pad.rumble(1, 1, 200); });
     /* Achsen */
-    f = mk('Achsen zuordnen'); const ax = document.createElement('div'); ax.className = 'padlist'; f.appendChild(ax);
+    f = mk('Assign axes'); const ax = document.createElement('div'); ax.className = 'padlist'; f.appendChild(ax);
     const axUpd = () => {
       ax.innerHTML = '';
       const modeRow = document.createElement('div'); modeRow.className = 'chiprow';
-      const cb = document.createElement('button'); cb.type = 'button'; cb.className = 'chipbtn' + (P.custom ? ' on' : ''); cb.textContent = P.custom ? 'Eigene Zuordnung (aktiv)' : 'Standard-Zuordnung'; cb.addEventListener('click', () => { P.custom = !P.custom; saveSettings(); axUpd(); }); modeRow.appendChild(cb); ax.appendChild(modeRow);
+      const cb = document.createElement('button'); cb.type = 'button'; cb.className = 'chipbtn' + (P.custom ? ' on' : ''); cb.textContent = P.custom ? 'Custom mapping (active)' : 'Default mapping'; cb.addEventListener('click', () => { P.custom = !P.custom; saveSettings(); axUpd(); }); modeRow.appendChild(cb); ax.appendChild(modeRow);
       if (!P.custom) return;
       for (const [k, name] of Pad.AXES) {
         const r = document.createElement('div'); r.className = 'padrow'; const m = P.map[k];
-        r.innerHTML = '<span>' + name + '</span><b>Achse ' + m.a + (m.inv ? ' (invertiert)' : '') + '</b>';
-        const l = document.createElement('button'); l.type = 'button'; l.className = 'chipbtn'; l.textContent = 'Erkennen';
-        l.addEventListener('click', () => { if (!Pad.info().connected) { toast('Kein Controller gefunden.', 'warn'); return; } l.textContent = 'Stick bewegen …'; Pad.learnAxis((a, pos) => { if (a == null) return; m.a = a; m.inv = !pos; saveSettings(); axUpd(); }); });
-        const iv = document.createElement('button'); iv.type = 'button'; iv.className = 'chipbtn' + (m.inv ? ' on' : ''); iv.textContent = 'Umkehren'; iv.addEventListener('click', () => { m.inv = !m.inv; saveSettings(); axUpd(); });
+        r.innerHTML = '<span>' + name + '</span><b>Axis ' + m.a + (m.inv ? ' (inverted)' : '') + '</b>';
+        const l = document.createElement('button'); l.type = 'button'; l.className = 'chipbtn'; l.textContent = 'Detect';
+        l.addEventListener('click', () => { if (!Pad.info().connected) { toast('No controller found.', 'warn'); return; } l.textContent = 'Move stick …'; Pad.learnAxis((a, pos) => { if (a == null) return; m.a = a; m.inv = !pos; saveSettings(); axUpd(); }); });
+        const iv = document.createElement('button'); iv.type = 'button'; iv.className = 'chipbtn' + (m.inv ? ' on' : ''); iv.textContent = 'Invert'; iv.addEventListener('click', () => { m.inv = !m.inv; saveSettings(); axUpd(); });
         r.append(l, iv); ax.appendChild(r);
       }
-      const hh = document.createElement('small'); hh.textContent = 'Erkennen: Auf „Erkennen“ tippen und den Stick in die gewünschte Richtung (Gas: nach oben, Nick: nach vorn, Roll/Gieren: nach rechts) voll ausschlagen. Mit „Umkehren“ lässt sich die Richtung korrigieren.'; ax.appendChild(hh);
+      const hh = document.createElement('small'); hh.textContent = 'Detect: tap “Detect” and push the stick fully in the wanted direction (throttle: up, pitch: forward, roll/yaw: right). “Invert” corrects the direction.'; ax.appendChild(hh);
     };
     axUpd();
     /* Tasten */
-    f = mk('Tasten belegen'); const bl = document.createElement('div'); bl.className = 'padlist'; f.appendChild(bl);
+    f = mk('Assign buttons'); const bl = document.createElement('div'); bl.className = 'padlist'; f.appendChild(bl);
     const blUpd = () => {
       bl.innerHTML = '';
       for (const [act, name] of Pad.ACTIONS) {
         const r = document.createElement('div'); r.className = 'padrow'; const i = P.btn[act];
-        r.innerHTML = '<span>' + name + '</span><b>' + (i == null ? '–' : 'Taste ' + i) + '</b>';
-        const l = document.createElement('button'); l.type = 'button'; l.className = 'chipbtn'; l.textContent = 'Zuweisen';
-        l.addEventListener('click', () => { if (!Pad.info().connected) { toast('Kein Controller gefunden.', 'warn'); return; } l.textContent = 'Taste drücken …'; Pad.learnButton(n => { for (const o in P.btn) if (P.btn[o] === n) P.btn[o] = null; P.btn[act] = n; saveSettings(); blUpd(); }); });
-        const c = document.createElement('button'); c.type = 'button'; c.className = 'chipbtn'; c.textContent = 'Löschen'; c.addEventListener('click', () => { P.btn[act] = null; saveSettings(); blUpd(); });
+        r.innerHTML = '<span>' + name + '</span><b>' + (i == null ? '–' : 'Button ' + i) + '</b>';
+        const l = document.createElement('button'); l.type = 'button'; l.className = 'chipbtn'; l.textContent = 'Assign';
+        l.addEventListener('click', () => { if (!Pad.info().connected) { toast('No controller found.', 'warn'); return; } l.textContent = 'Press a button …'; Pad.learnButton(n => { for (const o in P.btn) if (P.btn[o] === n) P.btn[o] = null; P.btn[act] = n; saveSettings(); blUpd(); }); });
+        const c = document.createElement('button'); c.type = 'button'; c.className = 'chipbtn'; c.textContent = 'Clear'; c.addEventListener('click', () => { P.btn[act] = null; saveSettings(); blUpd(); });
         r.append(l, c); bl.appendChild(r);
       }
     };
@@ -3053,44 +3062,44 @@ const UI = (() => {
     const draw = () => {
       if (!cv.isConnected) { clearInterval(tm); return; }
       const i = Pad.info(); stat(); cx.clearRect(0, 0, 420, 150); cx.font = '12px monospace'; cx.fillStyle = '#9aa'; cx.strokeStyle = '#789';
-      if (!i.connected) { cx.fillText('Kein Controller – Stick bewegen oder Taste drücken', 10, 78); return; }
-      const bars = [['Roll', i.mapped.roll], ['Nick', i.mapped.pitch], ['Gieren', i.mapped.yaw], ['Gas', i.mapped.thr]];
+      if (!i.connected) { cx.fillText('No controller – move a stick or press a button', 10, 78); return; }
+      const bars = [['Roll', i.mapped.roll], ['Pitch', i.mapped.pitch], ['Yaw', i.mapped.yaw], ['Throttle', i.mapped.thr]];
       bars.forEach((x, n) => { const y = 14 + n * 28; cx.fillStyle = '#9aa'; cx.fillText(x[0], 8, y + 11); cx.strokeRect(70, y, 200, 14); cx.fillStyle = '#6cf'; const w = x[1] * 100; cx.fillRect(w >= 0 ? 170 : 170 + w, y + 1, Math.abs(w), 12); });
-      cx.fillStyle = '#9aa'; cx.fillText('Tasten', 290, 14); i.buttons.slice(0, 16).forEach((p, n) => { cx.fillStyle = p ? '#6f6' : '#345'; cx.fillRect(290 + (n % 8) * 15, 24 + Math.floor(n / 8) * 17, 12, 12); });
-      cx.fillStyle = '#9aa'; cx.fillText('Rohachsen', 290, 76); i.axes.slice(0, 8).forEach((v, n) => { cx.fillText(n + ':' + v.toFixed(2), 290 + (n % 2) * 62, 92 + Math.floor(n / 2) * 15); });
+      cx.fillStyle = '#9aa'; cx.fillText('Buttons', 290, 14); i.buttons.slice(0, 16).forEach((p, n) => { cx.fillStyle = p ? '#6f6' : '#345'; cx.fillRect(290 + (n % 8) * 15, 24 + Math.floor(n / 8) * 17, 12, 12); });
+      cx.fillStyle = '#9aa'; cx.fillText('Raw axes', 290, 76); i.axes.slice(0, 8).forEach((v, n) => { cx.fillText(n + ':' + v.toFixed(2), 290 + (n % 2) * 62, 92 + Math.floor(n / 2) * 15); });
     };
     tm = setInterval(draw, 80); draw();
   }
   function gpPanel(b) {
-    const gp = settings.gp, g = document.createElement('div'); g.className = 'grp'; g.innerHTML = '<h3>GoPro &amp; Aufnahme</h3>'; b.appendChild(g);
+    const gp = settings.gp, g = document.createElement('div'); g.className = 'grp'; g.innerHTML = '<h3>GoPro &amp; Recording</h3>'; b.appendChild(g);
     const st = document.createElement('div'); st.className = 'gpstat'; g.appendChild(st);
     const stat = () => {
       st.innerHTML = ''; const add = (k, v, ok) => { const d = document.createElement('div'); d.className = ok === true ? 'ok' : ok === false ? 'no' : ''; const a = document.createElement('span'); a.textContent = k; const bb = document.createElement('b'); bb.textContent = v; d.append(a, bb); st.appendChild(d); };
-      add('Montage', gp.mounted ? 'Ja, +115 g' : 'Nein', gp.mounted); add('Einrichtung', gp.setup ? 'Fertig' : 'Offen', gp.setup);
-      add('GoPro-Akku', Math.round(gp.batt) + ' %', gp.batt > 15); add('Speicher frei', Math.floor(GoPro.freeMin()) + ' min', GoPro.freeMin() > 1);
+      add('Mounting', gp.mounted ? 'Ja, +115 g' : 'No', gp.mounted); add('Setup', gp.setup ? 'Done' : 'Open', gp.setup);
+      add('GoPro battery', Math.round(gp.batt) + ' %', gp.batt > 15); add('Storage free', Math.floor(GoPro.freeMin()) + ' min', GoPro.freeMin() > 1);
     };
     const rows = document.createElement('div'); rows.className = 'rows'; rows.style.marginTop = '12px'; g.appendChild(rows);
-    const hint = document.createElement('p'); hint.className = 'menu-foot'; hint.style.margin = '0 0 0 2px'; hint.textContent = 'Wie in echt: Erst die GoPro auf den Copter schrauben (macht ihn 115 g schwerer), dann einrichten. Aufnehmen geht danach mit der REC-Taste im Flug, ohne OSD und mit Motorton.'; g.insertBefore(hint, rows);
+    const hint = document.createElement('p'); hint.className = 'menu-foot'; hint.style.margin = '0 0 0 2px'; hint.textContent = 'Like the real thing: first bolt the GoPro onto the copter (makes it 115 g heavier), then set it up. After that you record with the REC button in flight, without OSD and with motor sound.'; g.insertBefore(hint, rows);
     const mk = (title) => field(title, rows);
-    let f = mk('GoPro montieren'); seg(f, [[0, 'Nicht montiert'], [1, 'Montiert (+115 g)']], gp.mounted ? 1 : 0, v => { gp.mounted = +v === 1; settings.custom.gopro = gp.mounted; PROFILES.custom = makeCustomProfile(settings.custom); saveSettings(); customDirty = true; GoPro.ui(); stat(); if (gp.mounted === false && GoPro.recording) GoPro.stop(); });
-    const sm = document.createElement('small'); sm.textContent = 'Mehr Gewicht heißt weniger Schub pro Kilo und eine kürzere Flugzeit. Beim Eigenen Copter geht das auch in der Werkstatt.'; f.appendChild(sm);
-    f = mk('Auflösung'); seg(f, [[540, '540p'], [720, '720p'], [1080, '1080p']], gp.res, v => { gp.res = +v; saveSettings(); stat(); });
-    const rh = document.createElement('small'); rh.textContent = 'Die echte Bildgröße hängt von der Grafikqualität ab (Hoch = schärfer).'; f.appendChild(rh);
-    f = mk('Bildrate (FPS)'); seg(f, [[24, '24'], [30, '30'], [60, '60']], gp.fps, v => { gp.fps = +v; saveSettings(); stat(); });
-    const fh = document.createElement('small'); fh.textContent = '60 FPS rendert das Spiel zusätzlich ein zweites Mal pro Bild und braucht deutlich mehr Leistung.'; f.appendChild(fh);
-    f = mk('Sichtfeld (Linse)'); seg(f, [['linear', 'Linear'], ['wide', 'Weitwinkel'], ['super', 'SuperView']], gp.fov, v => { gp.fov = v; saveSettings(); });
-    f = mk('Stabilisierung'); seg(f, [['off', 'Aus'], ['smooth', 'HyperSmooth'], ['horizon', 'Horizon-Lock']], gp.stab, v => { gp.stab = v; saveSettings(); });
-    const sh = document.createElement('small'); sh.textContent = 'HyperSmooth glättet Wackler, Horizon-Lock hält den Horizont waagerecht, auch bei Rollen.'; f.appendChild(sh);
-    const tl = mk('Montagewinkel'), tv = tl.querySelector('.val'), ti = document.createElement('input'); ti.type = 'range'; ti.min = 0; ti.max = 45; ti.step = 1; ti.value = gp.tilt; ti.id = 'gp-tilt'; ti.setAttribute('aria-label', 'Montagewinkel');
+    let f = mk('Mount GoPro'); seg(f, [[0, 'Not mounted'], [1, 'Mounted (+115 g)']], gp.mounted ? 1 : 0, v => { gp.mounted = +v === 1; settings.custom.gopro = gp.mounted; PROFILES.custom = makeCustomProfile(settings.custom); saveSettings(); customDirty = true; GoPro.ui(); stat(); if (gp.mounted === false && GoPro.recording) GoPro.stop(); });
+    const sm = document.createElement('small'); sm.textContent = 'More weight means less thrust per kilo and a shorter flight time. With the custom copter this can also be set in the workshop.'; f.appendChild(sm);
+    f = mk('Resolution'); seg(f, [[540, '540p'], [720, '720p'], [1080, '1080p']], gp.res, v => { gp.res = +v; saveSettings(); stat(); });
+    const rh = document.createElement('small'); rh.textContent = 'The real image size depends on the graphics quality (High = sharper).'; f.appendChild(rh);
+    f = mk('Frame rate (FPS)'); seg(f, [[24, '24'], [30, '30'], [60, '60']], gp.fps, v => { gp.fps = +v; saveSettings(); stat(); });
+    const fh = document.createElement('small'); fh.textContent = '60 FPS renders the game a second time per frame and needs much more performance.'; f.appendChild(fh);
+    f = mk('Field of view (lens)'); seg(f, [['linear', 'Linear'], ['wide', 'Wide'], ['super', 'SuperView']], gp.fov, v => { gp.fov = v; saveSettings(); });
+    f = mk('Stabilisation'); seg(f, [['off', 'Off'], ['smooth', 'HyperSmooth'], ['horizon', 'Horizon-Lock']], gp.stab, v => { gp.stab = v; saveSettings(); });
+    const sh = document.createElement('small'); sh.textContent = 'HyperSmooth smooths out shakes, Horizon-Lock keeps the horizon level, even during rolls.'; f.appendChild(sh);
+    const tl = mk('Mounting angle'), tv = tl.querySelector('.val'), ti = document.createElement('input'); ti.type = 'range'; ti.min = 0; ti.max = 45; ti.step = 1; ti.value = gp.tilt; ti.id = 'gp-tilt'; ti.setAttribute('aria-label', 'Mounting angle');
     const tu = () => { tv.textContent = gp.tilt + '°'; }; ti.addEventListener('input', () => { gp.tilt = +ti.value; tu(); saveSettings(); }); tl.appendChild(ti); tu();
-    f = mk('Speicherkarte'); seg(f, [[32, '32 GB'], [64, '64 GB'], [128, '128 GB']], gp.sd, v => { gp.sd = +v; saveSettings(); stat(); });
-    f = mk('Wartung'); const row = document.createElement('div'); row.className = 'chiprow'; f.appendChild(row);
+    f = mk('Memory card'); seg(f, [[32, '32 GB'], [64, '64 GB'], [128, '128 GB']], gp.sd, v => { gp.sd = +v; saveSettings(); stat(); });
+    f = mk('Maintenance'); const row = document.createElement('div'); row.className = 'chiprow'; f.appendChild(row);
     const bt = (t, fn) => { const x = document.createElement('button'); x.type = 'button'; x.className = 'chipbtn'; x.textContent = t; x.addEventListener('click', fn); row.appendChild(x); };
-    bt('Akku laden', () => { gp.batt = 100; saveSettings(); stat(); }); bt('Karte formatieren', () => { gp.used = 0; saveSettings(); stat(); });
-    f = mk('Einrichtung'); const done = document.createElement('button'); done.type = 'button'; done.className = 'btn primary big'; done.textContent = gp.setup ? 'Eingerichtet. Erneut bestätigen' : 'Einrichtung abschließen';
-    done.addEventListener('click', () => { if (!gp.mounted) { toast('Erst die GoPro montieren.', 'warn'); return; } gp.setup = true; saveSettings(); stat(); done.textContent = 'Eingerichtet. Erneut bestätigen'; toast('GoPro ist bereit: REC im Flug', 'go'); });
+    bt('Charge battery', () => { gp.batt = 100; saveSettings(); stat(); }); bt('Format card', () => { gp.used = 0; saveSettings(); stat(); });
+    f = mk('Setup'); const done = document.createElement('button'); done.type = 'button'; done.className = 'btn primary big'; done.textContent = gp.setup ? 'Set up. Confirm again' : 'Finish setup';
+    done.addEventListener('click', () => { if (!gp.mounted) { toast('Mount the GoPro first.', 'warn'); return; } gp.setup = true; saveSettings(); stat(); done.textContent = 'Set up. Confirm again'; toast('GoPro is ready: REC in flight', 'go'); });
     f.appendChild(done);
-    if (GoPro.clips.length) { f = mk('Aufnahmen dieser Sitzung'); const cl = document.createElement('div'); cl.className = 'cliplist'; f.appendChild(cl); GoPro.clips.forEach(c => { const x = document.createElement('button'); x.type = 'button'; x.className = 'chipbtn'; x.textContent = c.name + ' · ' + Math.floor(c.dur / 60) + ':' + String(Math.floor(c.dur % 60)).padStart(2, '0'); x.addEventListener('click', () => GoPro.showClip(c)); cl.appendChild(x); }); const n = document.createElement('small'); n.textContent = 'Die Clips liegen nur im Browser. Speichere sie direkt nach der Aufnahme.'; f.appendChild(n); }
+    if (GoPro.clips.length) { f = mk('Recordings of this session'); const cl = document.createElement('div'); cl.className = 'cliplist'; f.appendChild(cl); GoPro.clips.forEach(c => { const x = document.createElement('button'); x.type = 'button'; x.className = 'chipbtn'; x.textContent = c.name + ' · ' + Math.floor(c.dur / 60) + ':' + String(Math.floor(c.dur % 60)).padStart(2, '0'); x.addEventListener('click', () => GoPro.showClip(c)); cl.appendChild(x); }); const n = document.createElement('small'); n.textContent = 'The clips only live in the browser. Save them right after recording.'; f.appendChild(n); }
     stat();
   }
   function setFlightMode(v) {
@@ -3107,6 +3116,7 @@ const UI = (() => {
       b.addEventListener('click', () => { settings.gm = b.dataset.v; saveSettings(); $('seg-gm').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); });
     });
     $('m-settings').addEventListener('click', () => openSettings('menu'));
+    $('m-quick').addEventListener('click', () => { startMap('meadow', { race: false }); });
     $('m-fs').addEventListener('click', () => { const e = document.documentElement; try { (e.requestFullscreen || e.webkitRequestFullscreen).call(e); } catch (err) { } });
     $('s-close').addEventListener('click', () => { pvStop(); if (customDirty && map) { customDirty = false; applyDrone(); respawn(true); } if (returnTo === 'pause') show('pause'); else show('menu'); });
     $('b-pause').addEventListener('click', pause); $('p-resume').addEventListener('click', resume);
@@ -3116,7 +3126,7 @@ const UI = (() => {
     $('b-respawn').addEventListener('click', () => respawn());
     $('b-arm').addEventListener('click', toggleArm); $('b-batt').addEventListener('click', () => chargeBattery()); $('p-batt').addEventListener('click', () => { if (chargeBattery(true)) resume(); });
     $('b-cam').addEventListener('click', cycleCam);
-    $('b-mode').addEventListener('click', () => { const v = MODES[(MODES.indexOf(settings.fmode) + 1) % 4]; setFlightMode(v); toast('Modus: ' + modeName[v], ''); });
+    $('b-mode').addEventListener('click', () => { const v = MODES[(MODES.indexOf(settings.fmode) + 1) % 4]; setFlightMode(v); toast('Mode: ' + modeName[v], ''); });
     $('c-retry').addEventListener('click', () => respawn());
     $('c-menu').addEventListener('click', toMenu);
     addEventListener('keydown', e => {
@@ -3135,7 +3145,7 @@ const UI = (() => {
 })();
 
 /* ---------- Start ---------- */
-window.addEventListener('error', e => { if (e.message === 'Script error.' && !e.lineno) return; try { UI.error((e.message || 'Unbekannt') + (e.filename ? ' @' + String(e.filename).split('/').pop() + ':' + e.lineno : '')); } catch (_) { } });
+window.addEventListener('error', e => { if (e.message === 'Script error.' && !e.lineno) return; try { UI.error((e.message || 'Unknown') + (e.filename ? ' @' + String(e.filename).split('/').pop() + ':' + e.lineno : '')); } catch (_) { } });
 try {
   Input.init(); UI.init(); applyAnalog();
   Input.configure({ layout: settings.layout, hold: settings.fmode !== 'stabil', fixed: settings.fixed });
@@ -3165,13 +3175,13 @@ const Online = (() => {
     return new Promise((res, rej) => {
       if (typeof Peer !== 'undefined') return res();
       const s = document.createElement('script'); s.src = PEER_SRC; if (/^https?:/.test(PEER_SRC)) s.crossOrigin = 'anonymous';
-      s.onload = () => (typeof Peer !== 'undefined' ? res() : rej(new Error('Bibliothek unvollständig')));
-      s.onerror = () => rej(new Error('Netzwerk gesperrt')); document.head.appendChild(s);
+      s.onload = () => (typeof Peer !== 'undefined' ? res() : rej(new Error('Library incomplete')));
+      s.onerror = () => rej(new Error('Network blocked')); document.head.appendChild(s);
     });
   }
   function withPeer(fn) {
-    status('Online-Modul wird geladen …');
-    loadPeer().then(() => { status(''); fn(); }).catch(e => status('Das Online-Modul konnte nicht geladen werden (' + (e && e.message || 'Fehler') + '). Im Claude-Artifact ist das Netzwerk gesperrt: öffne die GitHub-Pages-Seite. Außerdem muss WebRTC im Browser erlaubt sein.', true));
+    status('Loading online module …');
+    loadPeer().then(() => { status(''); fn(); }).catch(e => status('The online module could not be loaded (' + (e && e.message || 'Error') + '). The network may be blocked here: open the game on its own website. WebRTC must also be allowed in the browser.', true));
   }
   const hexRe = /^#[0-9a-fA-F]{6}$/;
   function lookOf() { if (settings.drone !== 'custom') return null; const c = settings.custom; return { frameCol: c.frameCol, accent: c.accent, propCol: c.propCol, led: c.led, ledOn: !!c.ledOn, gopro: !!c.gopro, ducts: !!c.ducts, arm: c.wb / 2000 }; }
@@ -3182,16 +3192,16 @@ const Online = (() => {
   const hex = i => parseInt(PAL[i % PAL.length].slice(1), 16);
 
   function makePeer(id) {
-    if (typeof Peer === 'undefined') { status('Die Online-Bibliothek konnte nicht geladen werden. Im Claude-Artifact ist das Netzwerk gesperrt; öffne die Seite auf GitHub Pages.', true); return null; }
+    if (typeof Peer === 'undefined') { status('The online library could not be loaded. The network may be blocked here; open the game on its own website.', true); return null; }
     const o = { debug: 0 };
     if (qs.get('ph')) { o.host = qs.get('ph'); o.port = +qs.get('pp') || 9000; o.path = '/peerjs'; o.secure = false; }
-    try { return id ? new Peer(id, o) : new Peer(o); } catch (e) { status('Verbindung nicht möglich: ' + e.message, true); return null; }
+    try { return id ? new Peer(id, o) : new Peer(o); } catch (e) { status('Connection not possible: ' + e.message, true); return null; }
   }
   function netError(err) {
     const t = err && err.type;
-    if (t === 'peer-unavailable') status('Raum nicht gefunden. Code prüfen. Der Host muss den Raum offen haben.', true);
-    else if (t === 'network' || t === 'socket-error' || t === 'socket-closed' || t === 'server-error') status('Keine Verbindung zum Vermittlungsserver. Prüfe das Internet. Im Claude-Artifact ist das Netzwerk gesperrt, nutze die GitHub-Pages-Seite.', true);
-    else status('Verbindungsfehler' + (t ? ' (' + t + ')' : '') + '. Manche Mobilfunk- oder Firmennetze blockieren Peer-to-Peer. Probiere dasselbe WLAN.', true);
+    if (t === 'peer-unavailable') status('Room not found. Check the code. The host must keep the room open.', true);
+    else if (t === 'network' || t === 'socket-error' || t === 'socket-closed' || t === 'server-error') status('No connection to the matchmaking server. Check your internet. The network may be blocked here.', true);
+    else status('Connection error' + (t ? ' (' + t + ')' : '') + '. Some mobile or company networks block peer-to-peer. Try the same Wi-Fi.', true);
   }
 
   /* ---------- Codeaustausch ohne Vermittlungsserver (WebRTC von Hand) ----------
@@ -3213,9 +3223,9 @@ const Online = (() => {
     return 'R' + b64(bytes);
   }
   async function decCode(t) {
-    t = String(t || '').replace(/\s+/g, ''); if (t.length < 20) throw new Error('Code zu kurz');
+    t = String(t || '').replace(/\s+/g, ''); if (t.length < 20) throw new Error('Code too short');
     let u = unb64(t.slice(1));
-    if (t[0] === 'Z') { if (!window.DecompressionStream) throw new Error('Dieser Browser kann den Code nicht entpacken'); const ds = new DecompressionStream('deflate-raw'), w = ds.writable.getWriter(); w.write(u); w.close(); u = new Uint8Array(await new Response(ds.readable).arrayBuffer()); }
+    if (t[0] === 'Z') { if (!window.DecompressionStream) throw new Error('This browser cannot unpack the code'); const ds = new DecompressionStream('deflate-raw'), w = ds.writable.getWriter(); w.write(u); w.close(); u = new Uint8Array(await new Response(ds.readable).arrayBuffer()); }
     return JSON.parse(new TextDecoder().decode(u));
   }
   const ICE = { iceServers: [{ urls: 'stun:stun.l.google.com:19302' }] };
@@ -3227,42 +3237,42 @@ const Online = (() => {
     });
   }
   function createLocalRoom() {
-    leave(true); manual = true; code = 'LOKAL'; isHost = true; active = true; myIdx = 0; players = [{ i: 0, name: myName(), drone: settings.drone, look: lookOf() }];
-    showLobby(); status('Raum ohne Server erstellt. Erstelle für jeden Freund eine Einladung.');
+    leave(true); manual = true; code = 'LOCAL'; isHost = true; active = true; myIdx = 0; players = [{ i: 0, name: myName(), drone: settings.drone, look: lookOf() }];
+    showLobby(); status('Room created without a server. Create an invitation for each friend.');
   }
   async function makeInvite() {
-    if (!window.RTCPeerConnection) { status('Dieser Browser unterstützt keine direkte Verbindung (WebRTC).', true); return; }
-    if (players.length >= MAXP) { status('Der Raum ist voll.', true); return; }
+    if (!window.RTCPeerConnection) { status('This browser does not support direct connections (WebRTC).', true); return; }
+    if (players.length >= MAXP) { status('The room is full.', true); return; }
     try {
-      status('Einladung wird erstellt …'); const pc = new RTCPeerConnection(ICE), dc = pc.createDataChannel('fpv'); const conn = new RawConn(pc, dc);
+      status('Creating invitation …'); const pc = new RTCPeerConnection(ICE), dc = pc.createDataChannel('fpv'); const conn = new RawConn(pc, dc);
       await pc.setLocalDescription(await pc.createOffer()); await gathered(pc);
-      const c = await encCode({ t: 'o', sdp: pc.localDescription.sdp }); invites.push(conn); onHostConn(conn); conn.on('open', () => { status('Freund verbunden.'); $('on-inv-out').value = ''; $('on-ans-in').value = ''; });
-      $('on-inv-out').value = c; $('on-ans-in').value = ''; status('Schicke den Einladungscode an deinen Freund. Füge dann seinen Antwortcode unten ein.');
-    } catch (e) { status('Einladung fehlgeschlagen: ' + (e && e.message || 'Fehler'), true); }
+      const c = await encCode({ t: 'o', sdp: pc.localDescription.sdp }); invites.push(conn); onHostConn(conn); conn.on('open', () => { status('Friend connected.'); $('on-inv-out').value = ''; $('on-ans-in').value = ''; });
+      $('on-inv-out').value = c; $('on-ans-in').value = ''; status('Send the invite code to your friend. Then paste their reply code below.');
+    } catch (e) { status('Invitation failed: ' + (e && e.message || 'Error'), true); }
   }
   async function applyAnswer() {
-    const conn = invites[invites.length - 1]; if (!conn) { status('Erst eine Einladung erstellen.', true); return; }
-    try { const a = await decCode($('on-ans-in').value); if (a.t !== 'a') throw new Error('Das ist kein Antwortcode'); await conn.pc.setRemoteDescription({ type: 'answer', sdp: a.sdp }); status('Verbinde mit dem Freund …'); }
-    catch (e) { status('Antwortcode ungültig: ' + (e && e.message || 'Fehler'), true); }
+    const conn = invites[invites.length - 1]; if (!conn) { status('Create an invitation first.', true); return; }
+    try { const a = await decCode($('on-ans-in').value); if (a.t !== 'a') throw new Error('That is not a reply code'); await conn.pc.setRemoteDescription({ type: 'answer', sdp: a.sdp }); status('Connecting to your friend …'); }
+    catch (e) { status('Reply code invalid: ' + (e && e.message || 'Error'), true); }
   }
   async function joinWithInvite() {
-    if (!window.RTCPeerConnection) { status('Dieser Browser unterstützt keine direkte Verbindung (WebRTC).', true); return; }
+    if (!window.RTCPeerConnection) { status('This browser does not support direct connections (WebRTC).', true); return; }
     try {
-      leave(true); const off = await decCode($('on-code-in').value); if (off.t !== 'o') throw new Error('Das ist kein Einladungscode');
-      status('Antwort wird erstellt …'); const pc = new RTCPeerConnection(ICE);
+      leave(true); const off = await decCode($('on-code-in').value); if (off.t !== 'o') throw new Error('That is not an invite code');
+      status('Creating reply …'); const pc = new RTCPeerConnection(ICE);
       pc.ondatachannel = ev => { const conn = new RawConn(pc, ev.channel); attachGuest(conn); manual = true; };
       await pc.setRemoteDescription({ type: 'offer', sdp: off.sdp }); await pc.setLocalDescription(await pc.createAnswer()); await gathered(pc);
       $('on-ans-wrap').hidden = false; $('on-ans-out').value = await encCode({ t: 'a', sdp: pc.localDescription.sdp }); invites.push({ pc, close() { try { pc.close(); } catch (e) { } } });
-      status('Schicke den Antwortcode an den Host und warte, bis er dich verbindet.');
-    } catch (e) { status('Einladungscode ungültig: ' + (e && e.message || 'Fehler'), true); }
+      status('Send the reply code to the host and wait until they connect you.');
+    } catch (e) { status('Invite code invalid: ' + (e && e.message || 'Error'), true); }
   }
   function attachGuest(conn) {
     hostConn = conn; conn.on('open', () => sendTo(hostConn, { t: 'hello', name: myName(), drone: settings.drone, look: lookOf() }));
     conn.on('data', onClientData);
-    conn.on('close', () => { if (active) { status('Der Host hat den Raum verlassen.', true); toLobbyScreen(); leave(true); } });
+    conn.on('close', () => { if (active) { status('The host left the room.', true); toLobbyScreen(); leave(true); } });
     conn.on('error', netError);
   }
-  const copyText = async (el, label) => { try { await navigator.clipboard.writeText(el.value); status(label + ' kopiert.'); } catch (e) { el.focus(); el.select(); status('Zum Kopieren: Text markieren und „Kopieren“ wählen.'); } };
+  const copyText = async (el, label) => { try { await navigator.clipboard.writeText(el.value); status(label + ' copied.'); } catch (e) { el.focus(); el.select(); status('To copy: select the text and choose “Copy”.'); } };
   const shareText = async el => { if (!el.value) return; try { if (navigator.share) { await navigator.share({ text: el.value }); return; } } catch (e) { if (e && e.name === 'AbortError') return; } copyText(el, 'Code'); };
 
   /* ---------- Senden ---------- */
@@ -3276,7 +3286,7 @@ const Online = (() => {
   /* ---------- Raum erstellen / beitreten ---------- */
   function createRoom(tries) {
     leave(true); withPeer(() => {
-    status('Raum wird erstellt …');
+    status('Creating room …');
     code = ''; for (let i = 0; i < 4; i++) code += CH[(Math.random() * CH.length) | 0];
     peer = makePeer(PREFIX + code); if (!peer) return;
     peer.on('open', () => {
@@ -3297,14 +3307,14 @@ const Online = (() => {
   }
   function joinRoom(c0) {
     const cd0 = String(c0 || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
-    if (cd0.length !== 4) { status('Bitte den 4-stelligen Code eingeben.', true); return; }
+    if (cd0.length !== 4) { status('Please enter the 4-character code.', true); return; }
     leave(true); withPeer(() => {
-    status('Verbinde …'); code = cd0;
+    status('Connecting …'); code = cd0;
     peer = makePeer(); if (!peer) return;
     peer.on('error', netError);
     peer.on('open', () => {
       hostConn = peer.connect(PREFIX + code, { reliable: true });
-      clearTimeout(joinTimer); joinTimer = setTimeout(() => { if (!active) { status('Zeitüberschreitung. Prüfe den Code und das Netzwerk. Manche Netze blockieren Peer-to-Peer.', true); } }, 14000);
+      clearTimeout(joinTimer); joinTimer = setTimeout(() => { if (!active) { status('Timed out. Check the code and the network. Some networks block peer-to-peer.', true); } }, 14000);
       attachGuest(hostConn);
     });
     });
@@ -3328,7 +3338,7 @@ const Online = (() => {
     if (!m || typeof m !== 'object') return;
     switch (m.t) {
       case 'welcome': clearTimeout(joinTimer); active = true; isHost = false; myIdx = m.you; players = m.players.map(p => Object.assign({}, p, { look: cleanLook(p.look) })); cfg = m.cfg; showLobby(); status(''); break;
-      case 'full': status('Der Raum ist voll (max. 8 Piloten).', true); leave(true); break;
+      case 'full': status('The room is full (max. 8 pilots).', true); leave(true); break;
       case 'players': players = m.players.map(p => Object.assign({}, p, { look: cleanLook(p.look) })); renderLobby(); pruneRemotes(); break;
       case 'cfg': cfg = m.cfg; renderLobby(); break;
       case 'start': cfg = m.cfg; startRace(); break;
@@ -3355,15 +3365,15 @@ const Online = (() => {
       const row = document.createElement('div'); row.className = 'prow';
       const d = document.createElement('i'); d.className = 'dot'; d.style.background = PAL[p.i % PAL.length];
       const n = document.createElement('b'); n.textContent = p.name + (p.i === myIdx ? ' (du)' : '') + (p.i === 0 ? ' · Host' : '');
-      const s = document.createElement('span'); s.textContent = p.drone === 'custom' ? 'Eigener Copter' : (PROFILES[p.drone] || PROFILES.nazgul).name;
+      const s = document.createElement('span'); s.textContent = p.drone === 'custom' ? 'Custom copter' : (PROFILES[p.drone] || PROFILES.nazgul).name;
       row.append(d, n, s); box.appendChild(row);
     });
     $('on-host-ctl').hidden = !isHost; $('on-wait').hidden = isHost;
-    $('on-wait').textContent = 'Warte, bis der Host das Rennen startet. Karte: ' + (MAPS.find(m => m.id === cfg.map) || MAPS[0]).name + ' · ' + cfg.laps + ' Runden';
+    $('on-wait').textContent = 'Wait until the host starts the race. Map: ' + (MAPS.find(m => m.id === cfg.map) || MAPS[0]).name + ' · ' + cfg.laps + ' laps';
     if (isHost) {
       const m = $('on-map'); if (!m.children.length) MAPS.forEach(mp => { const o = document.createElement('option'); o.value = mp.id; o.textContent = mp.name; m.appendChild(o); });
       m.value = cfg.map; $('on-mode').value = cfg.mode; $('on-laps').value = String(cfg.laps);
-      $('on-go').disabled = players.length < 1; $('on-go').textContent = players.length > 1 ? 'Rennen starten (' + players.length + ' Piloten)' : 'Allein starten (warte auf Freunde)';
+      $('on-go').disabled = players.length < 1; $('on-go').textContent = players.length > 1 ? 'Start race (' + players.length + ' pilots)' : 'Start alone (wait for friends)';
     }
   }
   function hostCfgChanged() { cfg = { map: $('on-map').value, mode: $('on-mode').value, laps: +$('on-laps').value }; emit({ t: 'cfg', cfg }); }
@@ -3420,7 +3430,7 @@ const Online = (() => {
       r.pos.lerp(r.tp, k); r.quat.slerp(r.tq, k); r.model.position.copy(r.pos); r.model.quaternion.copy(r.quat);
       const pr = r.model.userData.props; for (let i = 0; i < 4; i++) { pr[i].pg.rotation.y += pr[i].dir * ((r.armed ? r.u : 0) * 90 + 3) * dt; propState(pr[i], r.armed ? r.u : 0); }
       const v = r.pos.clone().project(camera); if (v.z > 1 || Math.abs(v.x) > 1.05 || Math.abs(v.y) > 1.05) return;
-      const dist = r.pos.distanceTo(camera.position); r.tag.style.display = 'block'; r.ds.textContent = Math.round(dist) + ' m' + (r.crashed ? ' · abgestürzt' : '');
+      const dist = r.pos.distanceTo(camera.position); r.tag.style.display = 'block'; r.ds.textContent = Math.round(dist) + ' m' + (r.crashed ? ' · crashed' : '');
       r.tag.style.transform = 'translate(' + ((v.x * 0.5 + 0.5) * w) + 'px,' + ((-v.y * 0.5 + 0.5) * h - 34) + 'px) translate(-50%,-100%)';
     });
   }
@@ -3433,7 +3443,7 @@ const Online = (() => {
   function onProgress() { if (!active || !inGame) return; sendProg(); }
   function onLap() {
     if (!active || !inGame || finished || cfg.mode !== 'race') return;
-    if (race.lap >= cfg.laps) { finished = true; finTime = simTime - race.t0; sendProg(); const rank = ranking().findIndex(r => r.i === myIdx) + 1; UI.toast('Ziel! Platz ' + rank + ' · ' + fmtTime(finTime), 'go'); Sound.beep(1568, 0.5, 0.3); }
+    if (race.lap >= cfg.laps) { finished = true; finTime = simTime - race.t0; sendProg(); const rank = ranking().findIndex(r => r.i === myIdx) + 1; UI.toast('Finish! Place ' + rank + ' · ' + fmtTime(finTime), 'go'); Sound.beep(1568, 0.5, 0.3); }
     else sendProg();
   }
   function ranking() {
@@ -3478,13 +3488,13 @@ const Online = (() => {
     $('on-leave').addEventListener('click', () => { leave(); UI.show('online'); });
     $('on-go').addEventListener('click', hostStart);
     $('on-local-create').addEventListener('click', createLocalRoom); $('on-inv-new').addEventListener('click', makeInvite); $('on-ans-apply').addEventListener('click', applyAnswer); 
-    $('on-inv-copy').addEventListener('click', () => copyText($('on-inv-out'), 'Einladungscode')); $('on-inv-share').addEventListener('click', () => shareText($('on-inv-out')));
-    $('on-ans-copy').addEventListener('click', () => copyText($('on-ans-out'), 'Antwortcode')); $('on-ans-share').addEventListener('click', () => shareText($('on-ans-out')));
+    $('on-inv-copy').addEventListener('click', () => copyText($('on-inv-out'), 'Invite code')); $('on-inv-share').addEventListener('click', () => shareText($('on-inv-out')));
+    $('on-ans-copy').addEventListener('click', () => copyText($('on-ans-out'), 'Reply code')); $('on-ans-share').addEventListener('click', () => shareText($('on-ans-out')));
     ['on-map', 'on-mode', 'on-laps'].forEach(id => $(id).addEventListener('change', () => { hostCfgChanged(); renderLobby(); }));
     $('on-share').addEventListener('click', async () => {
       const url = CG.invite(code) || (location.origin + location.pathname + '?room=' + code);
-      try { if (navigator.share) { await navigator.share({ title: 'FPV Drohnen-Simulator', text: 'Flieg mit mir! Raumcode: ' + code, url }); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
-      try { await navigator.clipboard.writeText(url); status('Link kopiert: ' + url); } catch (e) { status('Teile den Code ' + code + ' oder diesen Link: ' + url); }
+      try { if (navigator.share) { await navigator.share({ title: 'FPV Drone Simulator', text: 'Fly with me! Room code: ' + code, url }); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
+      try { await navigator.clipboard.writeText(url); status('Link copied: ' + url); } catch (e) { status('Share the code ' + code + ' or this link: ' + url); }
     });
     const room = qs.get('room'); if (room) { $('on-code-in').value = room.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 4); UI.show('online'); }
   }
@@ -3512,11 +3522,11 @@ const GoPro = (() => {
   }
   const freeMin = () => Math.max(0, gp.sd * 1000 - gp.used - (rec ? rec.est : 0)) * 8 / (bitrate() / 1e6) / 60;
   function check() {
-    if (!gp.mounted) return 'Keine GoPro montiert. Einstellungen → GoPro & Aufnahme.';
-    if (!gp.setup) return 'GoPro nicht eingerichtet. Einstellungen → GoPro & Aufnahme: Einrichtung abschließen.';
-    if (!window.MediaRecorder) return 'Dieser Browser kann keine Videos aufnehmen.';
-    if (gp.batt <= 1) return 'GoPro-Akku leer. Unter Einstellungen laden.';
-    if (freeMin() < 0.2) return 'Speicherkarte der GoPro ist voll. Unter Einstellungen formatieren.';
+    if (!gp.mounted) return 'No GoPro mounted. Settings → GoPro & Recording.';
+    if (!gp.setup) return 'GoPro not set up. Settings → GoPro & Recording: finish setup.';
+    if (!window.MediaRecorder) return 'This browser cannot record video.';
+    if (gp.batt <= 1) return 'GoPro battery empty. Charge it in Settings.';
+    if (freeMin() < 0.2) return 'The GoPro memory card is full. Format it in Settings.';
     return null;
   }
   function start() {
@@ -3529,8 +3539,8 @@ const GoPro = (() => {
       const chunks = []; mr.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); }; mr.onstop = () => finish(chunks, mr.mimeType || mt);
       gpCam.fov = VFOV[gp.fov] || 76; gpCam.updateProjectionMatrix(); gpQ.copy(drone.q);
       rec = { mr, cv, ctx, t0: performance.now(), last: 0, est: 0, batt0: gp.batt, mime: mt }; mr.start(1000);
-      Sound.beep(1500, 0.08, 0.18); setTimeout(() => Sound.beep(1500, 0.08, 0.18), 160); UI.toast('GoPro: Aufnahme gestartet', 'go'); ui();
-    } catch (e) { rec = null; UI.toast('Aufnahme nicht möglich: ' + (e && e.message || 'Fehler'), 'bad'); }
+      Sound.beep(1500, 0.08, 0.18); setTimeout(() => Sound.beep(1500, 0.08, 0.18), 160); UI.toast('GoPro: recording started', 'go'); ui();
+    } catch (e) { rec = null; UI.toast('Recording not possible: ' + (e && e.message || 'Error'), 'bad'); }
   }
   function stop(why) {
     if (!rec) return; const r = rec; r.stopped = true; rec = null; r.dur = (performance.now() - r.t0) / 1000;
@@ -3569,7 +3579,7 @@ const GoPro = (() => {
     const bt = $('b-rec'); bt.hidden = !gp.mounted;
     if (rec) {
       const el = (performance.now() - rec.t0) / 1000; rec.est = bitrate() * el / 8e6; gp.batt = Math.max(0, rec.batt0 - el / (70 * 60) * 100);
-      if (gp.batt <= 0.5) { stop('GoPro-Akku leer, Aufnahme beendet'); } else if (freeMin() <= 0.05) stop('Speicherkarte voll, Aufnahme beendet');
+      if (gp.batt <= 0.5) { stop('GoPro battery empty, recording stopped'); } else if (freeMin() <= 0.05) stop('Memory card full, recording stopped');
     }
     ui();
   }
@@ -3588,7 +3598,7 @@ const GoPro = (() => {
     const c = curClip; if (!c) return; const file = new File([c.blob], c.name, { type: c.type });
     try { if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: c.name }); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
     const a = document.createElement('a'); a.href = c.url; a.download = c.name; document.body.appendChild(a); a.click(); a.remove();
-    UI.toast('Falls nichts passiert: Video gedrückt halten und „Sichern“. Im Claude-Artifact sind Downloads gesperrt.', 'warn');
+    UI.toast('If nothing happens: press and hold the video and choose “Save”.', 'warn');
   }
   function closeClip() { $('clip').hidden = true; const v = $('clip-v'); v.pause(); }
   function removeClip() { const c = curClip; if (!c) return; const i = clips.indexOf(c); if (i >= 0) clips.splice(i, 1); URL.revokeObjectURL(c.url); closeClip(); UI.refreshGp && UI.refreshGp(); }
@@ -3606,12 +3616,12 @@ const GoPro = (() => {
    6 Kanäle: 0 vorn rechts, 1 vorn links, 2 hinten links, 3 hinten rechts, 4 Heck, 5 Bug.
    Viele Lichtmodi, viele Farben, Helligkeit, Tempo. Bedienung über ein kleines Handy am Bildschirmrand. */
 const LED_MODES = [
-  ['solid', 'Dauerlicht'], ['blink', 'Blinken'], ['slow', 'Langsam blinken'], ['double', 'Doppelblitz'], ['strobe', 'Stroboskop'],
-  ['pulse', 'Pulsieren'], ['breathe', 'Atmen'], ['heartbeat', 'Herzschlag'], ['rainbow', 'Regenbogen'], ['rainbowfast', 'Regenbogen schnell'],
-  ['wave', 'Regenbogen-Welle'], ['police', 'Polizei'], ['ambulance', 'Rettungswagen'], ['alarm', 'Alarm vorn/hinten'], ['fire', 'Feuer'],
-  ['lava', 'Lava'], ['ocean', 'Ozean'], ['aurora', 'Polarlicht'], ['candle', 'Kerze'], ['lightning', 'Blitze'], ['disco', 'Disco'],
-  ['sparkle', 'Funkeln'], ['matrix', 'Matrix'], ['chase', 'Lauflicht'], ['spin', 'Kreisel'], ['nav', 'Navigationslichter'],
-  ['fade', 'Verlauf (2 Farben)'], ['twocolor', 'Vorn/Hinten (2 Farben)'], ['gradient', 'Armverlauf'], ['neon', 'Neon-Wechsel'], ['rgbcycle', 'RGB-Wechsel'], ['off', 'Aus']
+  ['solid', 'Solid'], ['blink', 'Blink'], ['slow', 'Slow blink'], ['double', 'Double flash'], ['strobe', 'Strobe'],
+  ['pulse', 'Pulse'], ['breathe', 'Breathe'], ['heartbeat', 'Heartbeat'], ['rainbow', 'Rainbow'], ['rainbowfast', 'Rainbow fast'],
+  ['wave', 'Rainbow wave'], ['police', 'Police'], ['ambulance', 'Ambulance'], ['alarm', 'Alarm front/back'], ['fire', 'Fire'],
+  ['lava', 'Lava'], ['ocean', 'Ocean'], ['aurora', 'Aurora'], ['candle', 'Candle'], ['lightning', 'Lightning'], ['disco', 'Disco'],
+  ['sparkle', 'Sparkle'], ['matrix', 'Matrix'], ['chase', 'Chaser'], ['spin', 'Spinner'], ['nav', 'Navigation lights'],
+  ['fade', 'Gradient (2 colours)'], ['twocolor', 'Front/Back (2 colours)'], ['gradient', 'Arm gradient'], ['neon', 'Neon switch'], ['rgbcycle', 'RGB switch'], ['off', 'Off']
 ];
 const LED_PALETTE = [
   '#ff0000', '#ff2020', '#ff4d4d', '#ff6b6b', '#c1121f', '#7a0010', '#ff5a00', '#ff7a1a', '#ff8a1f', '#ffa94d', '#ffc078', '#b35900',
@@ -3693,19 +3703,19 @@ function ledApp(box) {
     for (let i = 0; i < 6; i++) { const c = s.c[i], k = clamp(s.k[i], 0, 1); const g = pc.createRadialGradient(xs[i], ys[i], 0, xs[i], ys[i], rs[i] * 2.4); const rgb = 'rgba(' + ((c.r * 255) | 0) + ',' + ((c.g * 255) | 0) + ',' + ((c.b * 255) | 0) + ','; g.addColorStop(0, rgb + k + ')'); g.addColorStop(0.4, rgb + (k * 0.6) + ')'); g.addColorStop(1, rgb + '0)'); pc.fillStyle = g; pc.beginPath(); pc.arc(xs[i], ys[i], rs[i] * 2.4, 0, 7); pc.fill(); }
   }, 70);
   const h = t => { const d = document.createElement('div'); d.className = 'la-h'; d.textContent = t; box.appendChild(d); };
-  h('Leuchtform');
+  h('Light shape');
   const sty = document.createElement('div'); sty.className = 'seg'; sty.style.alignSelf = 'flex-start'; box.appendChild(sty);
-  [['arms', 'Streifen'], ['rings', 'Ringe (Pavo-Stil)'], ['both', 'Beides']].forEach(o => { const b = document.createElement('button'); b.type = 'button'; b.textContent = o[1]; b.classList.toggle('on', (L.style || 'both') === o[0]); b.addEventListener('click', () => { L.style = o[0]; saveSettings(); sty.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); }); sty.appendChild(b); });
-  h('Lichtmodus');
+  [['arms', 'Strips'], ['rings', 'Rings (Pavo style)'], ['both', 'Both']].forEach(o => { const b = document.createElement('button'); b.type = 'button'; b.textContent = o[1]; b.classList.toggle('on', (L.style || 'both') === o[0]); b.addEventListener('click', () => { L.style = o[0]; saveSettings(); sty.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); }); sty.appendChild(b); });
+  h('Light mode');
   const grid = document.createElement('div'); grid.className = 'la-modes'; box.appendChild(grid);
   LED_MODES.forEach(m => { const b = document.createElement('button'); b.type = 'button'; b.className = 'la-mode' + (L.mode === m[0] ? ' on' : ''); b.textContent = m[1]; b.dataset.m = m[0]; b.addEventListener('click', () => { L.mode = m[0]; saveSettings(); grid.querySelectorAll('.la-mode').forEach(x => x.classList.toggle('on', x === b)); }); grid.appendChild(b); });
-  h('Farbe');
+  h('Colour');
   const tabs = document.createElement('div'); tabs.className = 'seg'; tabs.style.alignSelf = 'flex-start';
-  const t1 = document.createElement('button'), t2 = document.createElement('button'); t1.type = t2.type = 'button'; t1.textContent = 'Farbe 1'; t2.textContent = 'Farbe 2 (Verläufe)'; t1.className = 'on';
+  const t1 = document.createElement('button'), t2 = document.createElement('button'); t1.type = t2.type = 'button'; t1.textContent = 'Colour 1'; t2.textContent = 'Colour 2 (gradients)'; t1.className = 'on';
   tabs.append(t1, t2); box.appendChild(tabs);
   const sw = document.createElement('div'); sw.className = 'la-sw'; box.appendChild(sw);
-  const hue = document.createElement('input'); hue.type = 'range'; hue.min = 0; hue.max = 360; hue.step = 1; hue.className = 'la-hue'; hue.id = 'la-hue-' + ((Math.random() * 1e6) | 0); hue.setAttribute('aria-label', 'Farbton');
-  const cin = document.createElement('input'); cin.type = 'color'; cin.className = 'colorin'; cin.setAttribute('aria-label', 'Eigene Farbe');
+  const hue = document.createElement('input'); hue.type = 'range'; hue.min = 0; hue.max = 360; hue.step = 1; hue.className = 'la-hue'; hue.id = 'la-hue-' + ((Math.random() * 1e6) | 0); hue.setAttribute('aria-label', 'Hue');
+  const cin = document.createElement('input'); cin.type = 'color'; cin.className = 'colorin'; cin.setAttribute('aria-label', 'Custom colour');
   const key = () => editing === 1 ? 'color' : 'color2';
   const setColor = hex => { L[key()] = hex; saveSettings(); cin.value = hex; sw.querySelectorAll('.la-s').forEach(x => x.classList.toggle('on', x.dataset.c === hex)); const hs = new THREE.Color(hex).getHSL({}); hue.value = Math.round(hs.h * 360); };
   LED_PALETTE.forEach(c => { const b = document.createElement('button'); b.type = 'button'; b.className = 'la-s'; b.style.background = c; b.dataset.c = c; b.setAttribute('aria-label', c); b.addEventListener('click', () => { if (L.mode === 'off') { L.mode = 'solid'; grid.querySelectorAll('.la-mode').forEach(x => x.classList.toggle('on', x.dataset.m === 'solid')); } setColor(c); }); sw.appendChild(b); });
@@ -3715,11 +3725,11 @@ function ledApp(box) {
   t1.addEventListener('click', () => { editing = 1; t1.classList.add('on'); t2.classList.remove('on'); sync(); }); t2.addEventListener('click', () => { editing = 2; t2.classList.add('on'); t1.classList.remove('on'); sync(); });
   sync();
   const slider = (label, k, min, max, step, fmt) => { const w = document.createElement('div'); w.className = 'la-sl'; const l = document.createElement('label'); const v = document.createElement('b'); const i = document.createElement('input'); i.type = 'range'; i.min = min; i.max = max; i.step = step; i.value = L[k] == null ? 1 : L[k]; i.id = 'la-' + k + '-' + ((Math.random() * 1e6) | 0); i.setAttribute('aria-label', label); l.htmlFor = i.id; l.textContent = label; const u = () => { v.textContent = fmt(+i.value); }; i.addEventListener('input', () => { L[k] = +i.value; u(); saveSettings(); }); l.appendChild(v); w.append(l, i); box.appendChild(w); u(); };
-  slider('Helligkeit', 'bright', 0.2, 1.5, 0.05, v => Math.round(v * 100) + ' %'); slider('Tempo', 'speed', 0.25, 3, 0.05, v => Math.round(v * 100) + ' %');
+  slider('Brightness', 'bright', 0.2, 1.5, 0.05, v => Math.round(v * 100) + ' %'); slider('Speed', 'speed', 0.25, 3, 0.05, v => Math.round(v * 100) + ' %');
   const row = document.createElement('div'); row.className = 'chiprow'; box.appendChild(row);
   const bt = (t, fn) => { const x = document.createElement('button'); x.type = 'button'; x.className = 'chipbtn'; x.textContent = t; x.addEventListener('click', fn); row.appendChild(x); };
-  bt('Zufälliges Licht', () => { const m = LED_MODES.filter(m => m[0] !== 'off'); L.mode = m[(Math.random() * m.length) | 0][0]; L.color = LED_PALETTE[(Math.random() * LED_PALETTE.length) | 0]; L.color2 = LED_PALETTE[(Math.random() * LED_PALETTE.length) | 0]; saveSettings(); box.innerHTML = ''; ledApp(box); });
-  bt('LEDs aus', () => { L.mode = 'off'; saveSettings(); box.innerHTML = ''; ledApp(box); });
+  bt('Random light', () => { const m = LED_MODES.filter(m => m[0] !== 'off'); L.mode = m[(Math.random() * m.length) | 0][0]; L.color = LED_PALETTE[(Math.random() * LED_PALETTE.length) | 0]; L.color2 = LED_PALETTE[(Math.random() * LED_PALETTE.length) | 0]; saveSettings(); box.innerHTML = ''; ledApp(box); });
+  bt('LEDs off', () => { L.mode = 'off'; saveSettings(); box.innerHTML = ''; ledApp(box); });
 }
 
 /* ---------- Kleines Handy am Rand → großes Handy ---------- */
@@ -3751,54 +3761,54 @@ const Phone = (() => {
 })();
 
 'use strict';
-/* ===== Story-Modus: SkyCourier ===== */
+/* ===== Story mode: SkyCourier ===== */
 const MISSIONS = [
-  { id: 'm1', map: 'meadow', title: 'Lizenzprüfung', time: 0, par: [95, 150],
-    story: 'Willkommen bei SkyCourier! Die Fluglehrerin Mia funkt dich an: „Bevor du Pakete fliegst, zeig mir, dass du den Copter im Griff hast. Hovern, Gates, sauber landen.“',
+  { id: 'm1', map: 'meadow', title: 'Licence test', time: 0, par: [95, 150],
+    story: 'Welcome to SkyCourier! Flight instructor Mia radios you: “Before you fly packages, show me you can handle the copter. Hover, gates, clean landing.”',
     obj: [
-      { t: 'hover', text: 'Steige auf 6 m und halte die Höhe 3 Sekunden', at: c => c.air(c.spawn(), 6), r: 3.5, hold: 3 },
-      { t: 'gate', text: 'Fliege durch das erste Gate', g: 0 }, { t: 'gate', text: 'Weiter durch das zweite Gate', g: 1 }, { t: 'gate', text: 'Und durch das dritte Gate', g: 2 },
-      { t: 'land', text: 'Lande wieder auf der Landeplatte (H)', at: c => c.spawn(), r: 4 }] },
-  { id: 'm2', map: 'meadow', title: 'Ersatzteile für den Bauernhof', time: 260, par: [75, 125], payload: 0.3,
-    story: 'Der Mähdrescher von Landwirt Brandt ist kaputt. „Das Ersatzteil liegt bei euch in der Zentrale. Bring es zur Scheune, bevor es regnet!“ Das Paket wiegt 300 g. Dein Copter fliegt damit spürbar träger.',
+      { t: 'hover', text: 'Climb to 6 m and hold the altitude for 3 seconds', at: c => c.air(c.spawn(), 6), r: 3.5, hold: 3 },
+      { t: 'gate', text: 'Fly through the first gate', g: 0 }, { t: 'gate', text: 'On through the second gate', g: 1 }, { t: 'gate', text: 'And through the third gate', g: 2 },
+      { t: 'land', text: 'Land on the landing pad (H) again', at: c => c.spawn(), r: 4 }] },
+  { id: 'm2', map: 'meadow', title: 'Spare parts for the farm', time: 260, par: [75, 125], payload: 0.3,
+    story: 'Farmer Brandt’s combine harvester is broken. “The spare part is at your depot. Bring it to the barn before it rains!” The package weighs 300 g. Your copter flies noticeably more sluggishly with it.',
     obj: [
-      { t: 'pickup', text: 'Nimm das Paket an der Landeplatte (H) auf: landen und kurz warten', at: c => c.spawn(), r: 4 },
-      { t: 'drop', text: 'Liefere das Paket an der Scheune ab: landen', at: c => c.spot(c.barn().x + 4, c.barn().z + 14), r: 4.5 }] },
-  { id: 'm3', map: 'city', title: 'Dach-Express', time: 170, par: [95, 140], payload: 0.35, fragile: true,
-    story: 'Neon-City, Rushhour. Die Zentrale: „Ein Notfall-Schlüssel muss vom Dach des Bürohauses zu einem Kunden auf einem anderen Dach. Nicht fallen lassen, das Paket ist zerbrechlich!“',
+      { t: 'pickup', text: 'Pick up the package at the landing pad (H): land and wait briefly', at: c => c.spawn(), r: 4 },
+      { t: 'drop', text: 'Deliver the package at the barn: land', at: c => c.spot(c.barn().x + 4, c.barn().z + 14), r: 4.5 }] },
+  { id: 'm3', map: 'city', title: 'Rooftop Express', time: 170, par: [95, 140], payload: 0.35, fragile: true,
+    story: 'Neon City, rush hour. Dispatch: “An emergency key has to get from the office block roof to a customer on another roof. Do not drop it, the package is fragile!”',
     obj: [
-      { t: 'pickup', text: 'Lande auf dem Dach (Abholung) und nimm das Paket auf', at: c => c.roofSpot(-100, -110), r: 5 },
-      { t: 'drop', text: 'Liefere das Paket auf dem Zieldach ab: sanft landen', at: c => c.roofSpot(140, 90), r: 5 }] },
-  { id: 'm4', map: 'forest', title: 'Medikamente für den Förster', time: 230, par: [110, 170], payload: 0.25, fragile: true,
-    story: 'Der Förster hat sich im Wald verletzt und kommt nicht heraus. „Tief fliegen, Bäume meiden. Das Paket muss heil ankommen!“',
+      { t: 'pickup', text: 'Land on the roof (pickup) and pick up the package', at: c => c.roofSpot(-100, -110), r: 5 },
+      { t: 'drop', text: 'Deliver the package on the target roof: land gently', at: c => c.roofSpot(140, 90), r: 5 }] },
+  { id: 'm4', map: 'forest', title: 'Medicine for the forester', time: 230, par: [110, 170], payload: 0.25, fragile: true,
+    story: 'The forester got hurt in the forest and cannot get out. “Fly low, avoid the trees. The package must arrive intact!”',
     obj: [
-      { t: 'pickup', text: 'Nimm das Medikamentenpaket am Startpunkt auf', at: c => c.gspot(0), r: 5 },
-      { t: 'goto', text: 'Fliege durch den Wald zum Wegpunkt', at: c => c.gate(4), r: 6 },
-      { t: 'drop', text: 'Lande beim Förster und liefere ab', at: c => c.gspot(9), r: 5 }] },
-  { id: 'm5', map: 'factory', title: 'Industrie-Inspektion', time: 300, par: [150, 220],
-    story: 'Die Stadt will die verlassene Fabrik abreißen und braucht Fotos. „Fotografiere Schornstein, Kühlturm und die Halle. Halte die Kamera ruhig auf das Ziel.“',
+      { t: 'pickup', text: 'Pick up the medicine package at the start point', at: c => c.gspot(0), r: 5 },
+      { t: 'goto', text: 'Fly through the forest to the waypoint', at: c => c.gate(4), r: 6 },
+      { t: 'drop', text: 'Land at the forester and deliver', at: c => c.gspot(9), r: 5 }] },
+  { id: 'm5', map: 'factory', title: 'Industrial inspection', time: 300, par: [150, 220],
+    story: 'The city wants to demolish the abandoned factory and needs photos. “Photograph the chimney, the cooling tower and the hall. Hold the camera steady on the target.”',
     obj: [
-      { t: 'photo', text: 'Fotografiere die Spitze des Schornsteins (15–55 m Abstand)', at: () => new V3(100, 72, 20), min: 12, max: 55 },
-      { t: 'photo', text: 'Fotografiere den Kühlturm (20–70 m Abstand)', at: () => new V3(120, 45, 135), min: 18, max: 70 },
-      { t: 'photo', text: 'Fotografiere die Halle mit den Dachlöchern (10–45 m)', at: () => new V3(40, 15, 70), min: 10, max: 45 },
-      { t: 'land', text: 'Lande wieder am Startpunkt', at: c => c.spawn(), r: 4 }] },
-  { id: 'm6', map: 'factory', title: 'Wohnviertel-Express', time: 190, par: [110, 160], payload: 0.3, fragile: true,
-    story: 'Zwei Häuser, ein Kanal und ein Viadukt dazwischen. „Familie Weber braucht ihr Paket noch heute. Hole es im Westviertel ab und bring es zum Nordviertel.“',
+      { t: 'photo', text: 'Photograph the top of the chimney (15–55 m distance)', at: () => new V3(100, 72, 20), min: 12, max: 55 },
+      { t: 'photo', text: 'Photograph the cooling tower (20–70 m distance)', at: () => new V3(120, 45, 135), min: 18, max: 70 },
+      { t: 'photo', text: 'Photograph the hall with the roof holes (10–45 m)', at: () => new V3(40, 15, 70), min: 10, max: 45 },
+      { t: 'land', text: 'Land at the start point again', at: c => c.spawn(), r: 4 }] },
+  { id: 'm6', map: 'factory', title: 'Neighbourhood Express', time: 190, par: [110, 160], payload: 0.3, fragile: true,
+    story: 'Two houses, a canal and a viaduct in between. “The Weber family needs their package today. Pick it up in the west district and bring it to the north district.”',
     obj: [
-      { t: 'pickup', text: 'Nimm das Paket am Haus im Westviertel auf', at: c => c.spot(c.house('W', 11).x + 12, c.house('W', 11).z), r: 5 },
-      { t: 'drop', text: 'Liefere das Paket am Haus im Nordviertel ab', at: c => c.spot(c.house('N', 22).x + 13, c.house('N', 22).z), r: 5 }] },
-  { id: 'm7', map: 'hall', title: 'Hochregal-Rettung', time: 150, par: [80, 120], payload: 0.2, fragile: true,
-    story: 'In der Lagerhalle steht ein wichtiger Sensor auf dem Zwischengeschoss. „Hol ihn dort ab und bring ihn zum Ausgang bei der Startposition. Die Halle ist eng, Vorsicht bei den Regalen.“',
+      { t: 'pickup', text: 'Pick up the package at the house in the west district', at: c => c.spot(c.house('W', 11).x + 12, c.house('W', 11).z), r: 5 },
+      { t: 'drop', text: 'Deliver the package at the house in the north district', at: c => c.spot(c.house('N', 22).x + 13, c.house('N', 22).z), r: 5 }] },
+  { id: 'm7', map: 'hall', title: 'High-bay rescue', time: 150, par: [80, 120], payload: 0.2, fragile: true,
+    story: 'In the warehouse an important sensor sits on the mezzanine. “Pick it up there and bring it to the exit by the start position. The hall is tight, watch the shelves.”',
     obj: [
-      { t: 'pickup', text: 'Lande auf dem Zwischengeschoss und nimm den Sensor auf', at: c => c.spotY(52, -26, 6.95), r: 4 },
-      { t: 'drop', text: 'Bringe den Sensor zur Startposition und lande', at: c => c.spawn(), r: 4 }] },
-  { id: 'm8', map: 'canyon', title: 'Schluchtkurier', time: 260, par: [140, 210], payload: 0.3, fragile: true,
-    story: 'Ein Forschungsteam sitzt am Ende der roten Schlucht fest. „Sie brauchen ein Funkgerät. Folge dem Canyon, achte auf Felsen, Brücken und den Wind.“',
+      { t: 'pickup', text: 'Land on the mezzanine and pick up the sensor', at: c => c.spotY(52, -26, 6.95), r: 4 },
+      { t: 'drop', text: 'Bring the sensor to the start position and land', at: c => c.spawn(), r: 4 }] },
+  { id: 'm8', map: 'canyon', title: 'Canyon courier', time: 260, par: [140, 210], payload: 0.3, fragile: true,
+    story: 'A research team is stuck at the end of the red canyon. “They need a radio. Follow the canyon, watch out for rocks, bridges and the wind.”',
     obj: [
-      { t: 'pickup', text: 'Nimm das Funkgerät am Startplatz auf', at: c => c.spawn(), r: 4 },
-      { t: 'goto', text: 'Fliege durch die Schlucht zum ersten Wegpunkt', at: c => c.gate(5), r: 7 },
-      { t: 'goto', text: 'Weiter zum zweiten Wegpunkt', at: c => c.gate(10), r: 7 },
-      { t: 'drop', text: 'Lande beim Forschungsteam und liefere ab', at: c => c.gspot(14), r: 6 }] }
+      { t: 'pickup', text: 'Pick up the radio at the start pad', at: c => c.spawn(), r: 4 },
+      { t: 'goto', text: 'Fly through the canyon to the first waypoint', at: c => c.gate(5), r: 7 },
+      { t: 'goto', text: 'On to the second waypoint', at: c => c.gate(10), r: 7 },
+      { t: 'drop', text: 'Land at the research team and deliver', at: c => c.gspot(14), r: 6 }] }
 ];
 
 const Story = (() => {
@@ -3867,8 +3877,8 @@ const Story = (() => {
   }
   function next() {
     const o = m.obj[idx]; Sound.beep(1100, 0.12, 0.25);
-    if (o.t === 'pickup') { carrying = true; setPayload(m.payload || 0.3); UI.toast('Paket aufgenommen (' + Math.round((m.payload || 0.3) * 1000) + ' g)', 'go'); }
-    else if (o.t === 'drop') { carrying = false; setPayload(0); const d = new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.09, 0.13), new THREE.MeshStandardMaterial({ color: 0xb98a4e })); d.position.copy(targets[idx]).add(new V3(0, 0.05, 0)); scene.add(d); dropped = d; UI.toast('Paket abgeliefert!', 'go'); }
+    if (o.t === 'pickup') { carrying = true; setPayload(m.payload || 0.3); UI.toast('Package picked up (' + Math.round((m.payload || 0.3) * 1000) + ' g)', 'go'); }
+    else if (o.t === 'drop') { carrying = false; setPayload(0); const d = new THREE.Mesh(new THREE.BoxGeometry(0.13, 0.09, 0.13), new THREE.MeshStandardMaterial({ color: 0xb98a4e })); d.position.copy(targets[idx]).add(new V3(0, 0.05, 0)); scene.add(d); dropped = d; UI.toast('Package delivered!', 'go'); }
     else if (o.t === 'gate') map.gates[o.g].setState('done');
     idx++; if (idx >= m.obj.length) { finish(true); return; } setObjective();
   }
@@ -3876,18 +3886,18 @@ const Story = (() => {
     if (done) return; done = true; active = true; if (beacon) beacon.g.visible = false; setPayload(0); carrying = false; if (pkg) pkg.visible = false;
     let stars = 0; if (ok) { stars = t <= m.par[0] ? 3 : t <= m.par[1] ? 2 : 1; if (crashes > 0) stars = Math.max(1, stars - 1); const old = prog[m.id] || {}; prog[m.id] = { stars: Math.max(old.stars || 0, stars), best: old.best ? Math.min(old.best, t) : t }; save(); Sound.beep(1568, 0.4, 0.3); }
     else Sound.beep(300, 0.4, 0.25);
-    $('sr-t').textContent = ok ? 'Mission geschafft!' : 'Mission fehlgeschlagen'; $('sr-t').style.color = ok ? 'var(--go)' : 'var(--bad)';
+    $('sr-t').textContent = ok ? 'Mission complete!' : 'Mission failed'; $('sr-t').style.color = ok ? 'var(--go)' : 'var(--bad)';
     $('sr-s').textContent = ok ? m.title : (reason || ''); $('sr-stars').textContent = ok ? '★'.repeat(stars) + '☆'.repeat(3 - stars) : '';
-    $('sr-i').textContent = ok ? 'Zeit ' + fmtTime(t) + ' · Bestzeit ' + fmtTime(prog[m.id].best) + (crashes ? ' · ' + crashes + ' Absturz' + (crashes > 1 ? 'e' : '') : '') + ' · 3★ unter ' + m.par[0] + ' s' : '';
+    $('sr-i').textContent = ok ? 'Time ' + fmtTime(t) + ' · Best ' + fmtTime(prog[m.id].best) + (crashes ? ' · ' + crashes + ' crash' + (crashes > 1 ? 'e' : '') : '') + ' · 3★ under ' + m.par[0] + ' s' : '';
     const i = MISSIONS.indexOf(m); $('sr-next').hidden = !(ok && i + 1 < MISSIONS.length);
     if (state === 'play') { state = 'pause'; Sound.suspend(); } UI.show('storyres');
   }
   /* Schub-/Massenänderung durch das Paket */
   function update(dt) {
     if (!active || done) return; t += dt; const o = m.obj[idx], tp = targets[idx], d = drone, p = d.pos;
-    if (m.time && t > m.time) { finish(false, 'Zeit abgelaufen.'); return; }
-    if (d.crashed) { if (!crashCounted) { crashCounted = true; crashes++; if (carrying) { finish(false, 'Absturz mit Paket: Das Paket ist zerstört.'); return; } } } else crashCounted = false;
-    if (carrying && m.fragile && d.impact > 3.4 && !d.crashed) { finish(false, 'Das Paket wurde beschädigt: zu harte Landung.'); return; }
+    if (m.time && t > m.time) { finish(false, 'Time is up.'); return; }
+    if (d.crashed) { if (!crashCounted) { crashCounted = true; crashes++; if (carrying) { finish(false, 'Crash with package: the package is destroyed.'); return; } } } else crashCounted = false;
+    if (carrying && m.fragile && d.impact > 3.4 && !d.crashed) { finish(false, 'The package was damaged: landing too hard.'); return; }
     switch (o.t) {
       case 'hover': hold = p.distanceTo(tp) <= o.r ? hold + dt : 0; if (hold >= o.hold) next(); break;
       case 'goto': if (p.distanceTo(tp) <= o.r) next(); break;
@@ -3901,7 +3911,7 @@ const Story = (() => {
         const dist = p.distanceTo(tp); tiltQ.setFromAxisAngle(AXX, settings.tilt * DEG); tq.copy(d.q).multiply(tiltQ); fwd.set(0, 0, -1).applyQuaternion(tq);
         tmp.copy(tp).sub(p).normalize(); const ang = fwd.angleTo(tmp);
         o.ok = dist >= o.min && dist <= o.max && ang < 0.2 && !d.crashed; hold = o.ok ? hold + dt : Math.max(0, hold - dt);
-        if (hold >= 1.1) { photoFlash = 1; UI.toast('Foto aufgenommen!', 'go'); next(); } break; }
+        if (hold >= 1.1) { photoFlash = 1; UI.toast('Photo taken!', 'go'); next(); } break; }
     }
     prev.copy(p);
     if (photoFlash > 0) { photoFlash = Math.max(0, photoFlash - dt * 2.2); $('flash').style.opacity = String(photoFlash); }
@@ -3916,7 +3926,7 @@ const Story = (() => {
     $('obj-t').textContent = m.title + ' · ' + (idx + 1) + '/' + m.obj.length; $('obj-x').textContent = o.text;
     $('obj-d').textContent = tp ? Math.round(drone.pos.distanceTo(tp)) + ' m' : '';
     const rem = m.time ? Math.max(0, m.time - t) : t; $('obj-c').textContent = (m.time ? '⏱ ' : '') + fmtTime(rem); $('obj-c').style.color = m.time && rem < 20 ? 'var(--bad)' : '';
-    $('obj-p').textContent = carrying ? '📦 Paket an Bord (' + Math.round((m.payload || 0.3) * 1000) + ' g)' + (m.fragile ? ' · zerbrechlich' : '') : (o.t === 'photo' ? (o.ok ? '📷 Ziel im Bild: halten …' : '📷 Ziel mittig im Bild halten, Abstand beachten') : '');
+    $('obj-p').textContent = carrying ? '📦 Package on board (' + Math.round((m.payload || 0.3) * 1000) + ' g)' + (m.fragile ? ' · fragile' : '') : (o.t === 'photo' ? (o.ok ? '📷 Target in frame: hold …' : '📷 Keep the target centred in frame, mind the distance') : '');
     $('obj-h').style.width = Math.round(clamp(hold / (o.hold || (o.t === 'photo' ? 1.1 : o.t === 'land' ? 0.8 : 1.3)), 0, 1) * 100) + '%';
   }
   function end() { active = false; done = false; if (beacon) beacon.g.visible = false; if (pkg) pkg.visible = false; if (dropped) { scene.remove(dropped); dropped = null; } setPayload(0); carrying = false; $('obj').hidden = true; $('flash').style.opacity = 0; }
@@ -3926,18 +3936,18 @@ const Story = (() => {
     const box = $('story-list'); box.innerHTML = ''; let total = 0;
     MISSIONS.forEach((mi, i) => {
       const b = document.createElement('button'); b.type = 'button'; b.className = 'card'; const lock = !unlocked(i), s = best(mi.id); total += s;
-      b.innerHTML = '<canvas></canvas><div class="go-tag" style="background:' + (lock ? '#4a505c' : s ? 'var(--go)' : 'var(--accent)') + '">' + (lock ? 'GESPERRT' : s ? 'ERLEDIGT' : 'MISSION ' + (i + 1)) + '</div><div class="meta"><h3></h3><p></p><div class="row"><span class="best"></span><span class="stars"></span></div></div>';
-      b.querySelector('h3').textContent = mi.title; b.querySelector('p').textContent = MAPS.find(x => x.id === mi.map).name + (mi.payload ? ' · Paket ' + Math.round(mi.payload * 1000) + ' g' : '') + (mi.time ? ' · ' + mi.time + ' s' : '');
-      b.querySelector('.best').textContent = prog[mi.id] && prog[mi.id].best ? 'Bestzeit ' + fmtTime(prog[mi.id].best) : (lock ? 'Erst die vorige Mission schaffen' : 'Noch nicht geflogen'); b.querySelector('.stars').textContent = '★'.repeat(s) + '☆'.repeat(3 - s);
+      b.innerHTML = '<canvas></canvas><div class="go-tag" style="background:' + (lock ? '#4a505c' : s ? 'var(--go)' : 'var(--accent)') + '">' + (lock ? 'LOCKED' : s ? 'DONE' : 'MISSION ' + (i + 1)) + '</div><div class="meta"><h3></h3><p></p><div class="row"><span class="best"></span><span class="stars"></span></div></div>';
+      b.querySelector('h3').textContent = mi.title; b.querySelector('p').textContent = MAPS.find(x => x.id === mi.map).name + (mi.payload ? ' · Package ' + Math.round(mi.payload * 1000) + ' g' : '') + (mi.time ? ' · ' + mi.time + ' s' : '');
+      b.querySelector('.best').textContent = prog[mi.id] && prog[mi.id].best ? 'Best ' + fmtTime(prog[mi.id].best) : (lock ? 'Complete the previous mission first' : 'Not flown yet'); b.querySelector('.stars').textContent = '★'.repeat(s) + '☆'.repeat(3 - s);
       drawThumb(b.querySelector('canvas'), MAPS.find(x => x.id === mi.map).kind); if (lock) b.style.opacity = 0.5;
-      b.addEventListener('click', () => { if (!lock) brief(mi); else UI.toast('Gesperrt: Schaffe zuerst die vorige Mission.', 'warn'); }); box.appendChild(b);
+      b.addEventListener('click', () => { if (!lock) brief(mi); else UI.toast('Locked: complete the previous mission first.', 'warn'); }); box.appendChild(b);
     });
-    $('story-sum').textContent = total + ' von ' + MISSIONS.length * 3 + ' Sternen'; UI.show('story');
+    $('story-sum').textContent = total + ' of ' + MISSIONS.length * 3 + ' stars'; UI.show('story');
   }
   function brief(mi) {
     $('br-t').textContent = mi.title; $('br-s').textContent = mi.story; const ul = $('br-o'); ul.innerHTML = '';
     mi.obj.forEach((o, i) => { const li = document.createElement('li'); li.textContent = o.text; ul.appendChild(li); });
-    $('br-i').textContent = (mi.time ? 'Zeitlimit ' + mi.time + ' s · ' : '') + (mi.payload ? 'Paket ' + Math.round(mi.payload * 1000) + ' g' + (mi.fragile ? ' (zerbrechlich)' : '') + ' · ' : '') + '3 Sterne unter ' + mi.par[0] + ' s';
+    $('br-i').textContent = (mi.time ? 'Time limit ' + mi.time + ' s · ' : '') + (mi.payload ? 'Package ' + Math.round(mi.payload * 1000) + ' g' + (mi.fragile ? ' (fragile)' : '') + ' · ' : '') + '3 stars under ' + mi.par[0] + ' s';
     $('br-go').onclick = () => { startMap(mi.map, { story: mi.id, race: false }); }; UI.show('brief');
   }
   function init() {
@@ -3951,12 +3961,12 @@ const Story = (() => {
 })();
 
 'use strict';
-/* ===== Controller-Modus =====
+/* ===== Controller mode =====
    Gamepads (Xbox, PlayStation, 8BitDo …) und Funkfernsteuerungen (RadioMaster, Jumper, FrSky … im USB-/Bluetooth-Joystick-Modus).
    Achsenzuordnung mit „Erkennen“ und Invertierung, Totzone, Gas-Verhalten, frei belegbare Tasten, Vibration, Live-Test. */
 const Pad = (() => {
-  const ACTIONS = [['arm', 'ARM / DISARM'], ['reset', 'Reset / Respawn'], ['cam', 'Kamera wechseln'], ['mode', 'Flugmodus wechseln'], ['phone', 'Handy (LED-App)'], ['rec', 'GoPro Aufnahme'], ['charge', 'Akku laden'], ['pause', 'Pause']];
-  const AXES = [['roll', 'Roll (Querruder)'], ['pitch', 'Nick (Höhenruder)'], ['yaw', 'Gieren (Seitenruder)'], ['thr', 'Gas']];
+  const ACTIONS = [['arm', 'ARM / DISARM'], ['reset', 'Reset / Respawn'], ['cam', 'Change camera'], ['mode', 'Change flight mode'], ['phone', 'Phone (LED app)'], ['rec', 'GoPro recording'], ['charge', 'Charge battery'], ['pause', 'Pause']];
+  const AXES = [['roll', 'Roll (aileron)'], ['pitch', 'Pitch (elevator)'], ['yaw', 'Yaw (rudder)'], ['thr', 'Throttle']];
   let active = false, prevB = [], learn = null, prevA = null, lastId = '', lastSeen = 0;
   const cfg = () => settings.pad;
   function get() {
@@ -4016,8 +4026,8 @@ const Pad = (() => {
     try { if (a.playEffect) a.playEffect('dual-rumble', { duration: ms, strongMagnitude: strong, weakMagnitude: weak }); else if (a.pulse) a.pulse(strong, ms); } catch (e) { }
   }
   const info = () => { const g = get(); return { connected: !!g, id: g ? g.id : '', axes: g ? Array.from(g.axes) : [], buttons: g ? g.buttons.map(x => x.pressed) : [], mapped: g ? axesOf(g) : null }; };
-  addEventListener('gamepadconnected', e => { try { UI.toast('Controller verbunden: ' + String(e.gamepad.id).slice(0, 40), 'go'); } catch (_) { } });
-  addEventListener('gamepaddisconnected', () => { active = false; try { UI.toast('Controller getrennt', 'warn'); } catch (_) { } });
+  addEventListener('gamepadconnected', e => { try { UI.toast('Controller connected: ' + String(e.gamepad.id).slice(0, 40), 'go'); } catch (_) { } });
+  addEventListener('gamepaddisconnected', () => { active = false; try { UI.toast('Controller disconnected', 'warn'); } catch (_) { } });
   return { read, poll, deactivate, learnButton, learnAxis, cancelLearn, rumble, info, ACTIONS, AXES, get active() { return active && !!get(); }, get id() { return lastId; } };
 })();
 
@@ -4034,8 +4044,8 @@ const PhoneApps = (() => {
   const slide = (box, title, min, max, step, get, set, fmt) => { const w = el('div', 'la-sl'), l = el('label'), v = el('b'), i = el('input'); i.type = 'range'; i.min = min; i.max = max; i.step = step; i.value = get(); i.setAttribute('aria-label', title); const u = () => { v.textContent = fmt(+i.value); }; i.addEventListener('input', () => { set(+i.value); u(); saveSettings(); }); l.append(el('span', '', title), v); w.append(l, i); box.appendChild(w); u(); };
 
   const APPS = {
-    led: { name: 'DroneLight', sub: 'Steuere die LEDs deines Copters', icon: '💡', col: '#f5a524', run(b) { ledApp(b); } },
-    map: { name: 'Karte', sub: 'GPS-Position, Startpunkt und Tore', icon: '🗺️', col: '#2fa866', run(b) {
+    led: { name: 'DroneLight', sub: 'Control the LEDs on your copter', icon: '💡', col: '#f5a524', run(b) { ledApp(b); } },
+    map: { name: 'Map', sub: 'GPS position, start point and gates', icon: '🗺️', col: '#2fa866', run(b) {
       let R = 300; const cv = el('canvas', 'pa-map'); cv.width = 340; cv.height = 340; b.appendChild(cv); const c = cv.getContext('2d');
       const row = el('div', 'chiprow'); [150, 300, 800, 2000].forEach(r => { const x = el('button', 'chipbtn' + (r === R ? ' on' : ''), r < 1000 ? r + ' m' : (r / 1000) + ' km'); x.type = 'button'; x.addEventListener('click', () => { R = r; row.querySelectorAll('button').forEach(y => y.classList.toggle('on', y === x)); }); row.appendChild(x); }); b.appendChild(row);
       const info = el('div', 'pa-note'); b.appendChild(info);
@@ -4051,59 +4061,59 @@ const PhoneApps = (() => {
         fwd.set(0, 0, -1).applyQuaternion(drone.q); const a = Math.atan2(fwd.x, -fwd.z);
         c.save(); c.translate(170, 170); c.rotate(a); c.fillStyle = '#36d6ff'; c.beginPath(); c.moveTo(0, -11); c.lineTo(8, 9); c.lineTo(0, 5); c.lineTo(-8, 9); c.closePath(); c.fill(); c.restore();
         c.fillStyle = '#fff'; c.font = '700 12px monospace'; c.fillText('N ↑', 8, 16);
-        info.textContent = 'Entfernung zum Start: ' + Math.round(Math.hypot(d.x - h.x, d.z - h.z)) + ' m · Höhe ' + Math.round(d.y - world.groundHeight(d.x, d.z)) + ' m über Boden';
+        info.textContent = 'Distance to start: ' + Math.round(Math.hypot(d.x - h.x, d.z - h.z)) + ' m · altitude ' + Math.round(d.y - world.groundHeight(d.x, d.z)) + ' m above ground';
       }, 200);
     } },
-    data: { name: 'Flugdaten', sub: 'Akku, Tempo, Signal und Zähler', icon: '📊', col: '#4a7dff', run(b) {
+    data: { name: 'Flight data', sub: 'Battery, speed, signal and counters', icon: '📊', col: '#4a7dff', run(b) {
       const box = el('div'); b.appendChild(box);
       live(() => {
         box.innerHTML = ''; const d = drone;
-        kv(box, [['Akku', d.volt.toFixed(1) + ' V', d.soc > 0.2], ['Ladung', Math.round(d.soc * 100) + ' %', d.soc > 0.2], ['Verbrauch', Math.round(d.mah) + ' mAh'], ['Strom', d.amps.toFixed(1) + ' A'],
-          ['Tempo', Math.round(d.speed * 3.6) + ' km/h'], ['Höhe', (d.pos.y - world.groundHeight(d.pos.x, d.pos.z)).toFixed(1) + ' m'], ['Signal (LQ)', Math.round(sigLQ) + ' %', sigLQ > 40], ['Flugzeit', fmtTime(flightT)],
-          ['Entfernung Start', Math.round(Math.hypot(d.pos.x - hp().x, d.pos.z - hp().z)) + ' m'], ['Motoren', armed ? 'scharf' : 'aus', armed], ['Flugmodus', String(settings.fmode).toUpperCase()], ['Zustand', d.crashed ? 'Absturz' : 'OK', !d.crashed]]);
+        kv(box, [['Battery', d.volt.toFixed(1) + ' V', d.soc > 0.2], ['Charge', Math.round(d.soc * 100) + ' %', d.soc > 0.2], ['Used', Math.round(d.mah) + ' mAh'], ['Current', d.amps.toFixed(1) + ' A'],
+          ['Speed', Math.round(d.speed * 3.6) + ' km/h'], ['Altitude', (d.pos.y - world.groundHeight(d.pos.x, d.pos.z)).toFixed(1) + ' m'], ['Signal (LQ)', Math.round(sigLQ) + ' %', sigLQ > 40], ['Flight time', fmtTime(flightT)],
+          ['Distance to start', Math.round(Math.hypot(d.pos.x - hp().x, d.pos.z - hp().z)) + ' m'], ['Motors', armed ? 'scharf' : 'aus', armed], ['Flight mode', String(settings.fmode).toUpperCase()], ['Status', d.crashed ? 'Crashed' : 'OK', !d.crashed]]);
       }, 300);
     } },
-    wind: { name: 'Wetter', sub: 'Wind live und einstellbar', icon: '🌬️', col: '#38b6d8', run(b) {
+    wind: { name: 'Weather', sub: 'Wind live and adjustable', icon: '🌬️', col: '#38b6d8', run(b) {
       const cv = el('canvas', 'pa-wind'); cv.width = 340; cv.height = 150; b.appendChild(cv); const c = cv.getContext('2d'); const info = el('div', 'pa-note'); b.appendChild(info);
       live(() => {
         const sp = Math.hypot(wind.x, wind.z), a = Math.atan2(wind.x, -wind.z); c.fillStyle = '#0b1a24'; c.fillRect(0, 0, 340, 150);
         c.save(); c.translate(80, 75); c.strokeStyle = 'rgba(255,255,255,.3)'; c.lineWidth = 2; c.beginPath(); c.arc(0, 0, 58, 0, 7); c.stroke(); c.fillStyle = '#9ab'; c.font = '700 12px monospace'; c.textAlign = 'center'; c.fillText('N', 0, -64); c.fillText('S', 0, 74);
         c.rotate(a + Math.PI); c.fillStyle = '#38b6d8'; c.beginPath(); c.moveTo(0, -48); c.lineTo(12, -22); c.lineTo(4, -22); c.lineTo(4, 40); c.lineTo(-4, 40); c.lineTo(-4, -22); c.lineTo(-12, -22); c.closePath(); c.fill(); c.restore();
         c.fillStyle = '#fff'; c.font = '800 34px monospace'; c.textAlign = 'left'; c.fillText(Math.round(sp * 3.6), 170, 80); c.font = '700 14px monospace'; c.fillStyle = '#9ab'; c.fillText('km/h Wind', 170, 102);
-        const rel = new V3().copy(drone.vel).sub(wind); info.textContent = map && map.cfg.wind ? 'Fahrtwind relativ zur Luft: ' + Math.round(rel.length() * 3.6) + ' km/h' : 'Auf dieser Karte weht kein Wind.';
+        const rel = new V3().copy(drone.vel).sub(wind); info.textContent = map && map.cfg.wind ? 'Airspeed relative to the air: ' + Math.round(rel.length() * 3.6) + ' km/h' : 'There is no wind on this map.';
       }, 250);
-      sw(b, 'Windstärke', [[0, 'Windstill'], [1, 'Leicht'], [2, 'Stark']], () => settings.wind, v => { settings.wind = v; });
+      sw(b, 'Wind strength', [[0, 'Calm'], [1, 'Light'], [2, 'Strong']], () => settings.wind, v => { settings.wind = v; });
     } },
-    race: { name: 'Rennen', sub: 'Runden, Bestzeiten, Tore', icon: '🏁', col: '#e5484d', run(b) {
+    race: { name: 'Race', sub: 'Laps, best times, gates', icon: '🏁', col: '#e5484d', run(b) {
       const box = el('div'); b.appendChild(box);
       live(() => {
-        box.innerHTML = ''; kv(box, [['Rennen', race.on ? 'läuft' : 'aus', race.on], ['Nächstes Tor', race.on ? (race.next + 1) + ' / ' + gates.length : '–'], ['Runde', race.on ? String(race.lap + 1) : '–'], ['Letzte Runde', race.last != null ? fmtTime(race.last) : '–'], ['Bestzeit hier', race.best != null ? fmtTime(race.best) : '–']]);
-        const h = el('div', 'la-h', 'Bestzeiten aller Karten'); box.appendChild(h); const rows = [];
+        box.innerHTML = ''; kv(box, [['Race', race.on ? 'running' : 'aus', race.on], ['Next gate', race.on ? (race.next + 1) + ' / ' + gates.length : '–'], ['Lap', race.on ? String(race.lap + 1) : '–'], ['Last lap', race.last != null ? fmtTime(race.last) : '–'], ['Best here', race.best != null ? fmtTime(race.best) : '–']]);
+        const h = el('div', 'la-h', 'Best times on all maps'); box.appendChild(h); const rows = [];
         MAPS.forEach(m => { const t = loadBest(m.id); rows.push([m.name, t != null ? fmtTime(t) : '–']); }); kv(box, rows);
       }, 500);
     } },
-    gallery: { name: 'Galerie', sub: 'Deine GoPro-Aufnahmen', icon: '🎞️', col: '#a35cf0', run(b) {
-      const cl = GoPro.clips; if (!cl.length) { b.appendChild(el('div', 'pa-note', 'Noch keine Aufnahmen. Montiere die GoPro in den Einstellungen und starte REC im Flug.')); return; }
-      cl.forEach(clip => { const r = el('div', 'padrow'); r.innerHTML = '<span>' + clip.name + '</span><b>' + fmtTime(clip.dur) + ' · ' + (clip.size / 1e6).toFixed(1) + ' MB</b>'; const v = el('button', 'chipbtn', 'Ansehen'); v.type = 'button'; v.addEventListener('click', () => { Phone.close(); GoPro.showClip(clip); }); r.appendChild(v); b.appendChild(r); });
+    gallery: { name: 'Gallery', sub: 'Your GoPro recordings', icon: '🎞️', col: '#a35cf0', run(b) {
+      const cl = GoPro.clips; if (!cl.length) { b.appendChild(el('div', 'pa-note', 'No recordings yet. Mount the GoPro in the settings and start REC in flight.')); return; }
+      cl.forEach(clip => { const r = el('div', 'padrow'); r.innerHTML = '<span>' + clip.name + '</span><b>' + fmtTime(clip.dur) + ' · ' + (clip.size / 1e6).toFixed(1) + ' MB</b>'; const v = el('button', 'chipbtn', 'View'); v.type = 'button'; v.addEventListener('click', () => { Phone.close(); GoPro.showClip(clip); }); r.appendChild(v); b.appendChild(r); });
     } },
-    cam: { name: 'Kamera', sub: 'FPV-Kamera live einstellen', icon: '📷', col: '#7c8594', run(b) {
-      slide(b, 'Kamerawinkel (Uptilt)', 0, 60, 1, () => settings.tilt, v => { settings.tilt = v; }, v => v + '°');
-      slide(b, 'Sichtfeld (FOV)', 70, 140, 1, () => settings.fov, v => { settings.fov = v; }, v => v + '°');
-      sw(b, 'Analoges Bild', [[true, 'An'], [false, 'Aus']], () => !!settings.analog, v => { settings.analog = v; });
-      sw(b, 'Künstlicher Horizont', [[true, 'An'], [false, 'Aus']], () => !!settings.ah, v => { settings.ah = v; });
+    cam: { name: 'Camera', sub: 'Adjust the FPV camera live', icon: '📷', col: '#7c8594', run(b) {
+      slide(b, 'Camera angle (uptilt)', 0, 60, 1, () => settings.tilt, v => { settings.tilt = v; }, v => v + '°');
+      slide(b, 'Field of view (FOV)', 70, 140, 1, () => settings.fov, v => { settings.fov = v; }, v => v + '°');
+      sw(b, 'Analog picture', [[true, 'On'], [false, 'Off']], () => !!settings.analog, v => { settings.analog = v; });
+      sw(b, 'Artificial horizon', [[true, 'On'], [false, 'Off']], () => !!settings.ah, v => { settings.ah = v; });
     } },
-    set: { name: 'Einstellungen', sub: 'Schnellzugriff', icon: '⚙️', col: '#8b93a3', run(b) {
-      sw(b, 'Sound', [[true, 'An'], [false, 'Aus']], () => !!settings.sound, v => { settings.sound = v; Sound.setOn(v); });
-      sw(b, 'Propeller im FPV-Bild', [[true, 'An'], [false, 'Aus']], () => !!settings.propfx, v => { settings.propfx = v; });
-      sw(b, 'Auto-ARM beim Start', [[false, 'Aus'], [true, 'An']], () => !!settings.autoarm, v => { settings.autoarm = v; });
-      sw(b, 'Absturzfestigkeit', [[1, 'Normal'], [2, 'Robust'], [3.5, 'Panzer'], [99, 'Unzerstörbar']], () => settings.tough, v => { settings.tough = v; });
-      const r = el('div', 'chiprow'); r.style.marginTop = '8px'; const x = el('button', 'chipbtn', 'Akku laden'); x.type = 'button'; x.addEventListener('click', () => { Phone.close(); chargeBattery(); }); r.appendChild(x); b.appendChild(r);
+    set: { name: 'Settings', sub: 'Quick access', icon: '⚙️', col: '#8b93a3', run(b) {
+      sw(b, 'Sound', [[true, 'On'], [false, 'Off']], () => !!settings.sound, v => { settings.sound = v; Sound.setOn(v); });
+      sw(b, 'Propellers in the FPV view', [[true, 'On'], [false, 'Off']], () => !!settings.propfx, v => { settings.propfx = v; });
+      sw(b, 'Auto-ARM at start', [[false, 'Off'], [true, 'On']], () => !!settings.autoarm, v => { settings.autoarm = v; });
+      sw(b, 'Crash toughness', [[1, 'Normal'], [2, 'Sturdy'], [3.5, 'Tank'], [99, 'Indestructible']], () => settings.tough, v => { settings.tough = v; });
+      const r = el('div', 'chiprow'); r.style.marginTop = '8px'; const x = el('button', 'chipbtn', 'Charge battery'); x.type = 'button'; x.addEventListener('click', () => { Phone.close(); chargeBattery(); }); r.appendChild(x); b.appendChild(r);
     } }
   };
   function home(b) {
-    body = b; cur = null; clearInterval(timer); b.innerHTML = ''; head('Handy', 'Apps');
+    body = b; cur = null; clearInterval(timer); b.innerHTML = ''; head('Phone', 'Apps');
     const st = el('div', 'pa-widget'); const d = drone;
-    st.innerHTML = '<div><small>Akku</small><b>' + Math.round(d.soc * 100) + ' %</b></div><div><small>Signal</small><b>' + Math.round(sigLQ) + ' %</b></div><div><small>Höhe</small><b>' + Math.round(d.pos.y - world.groundHeight(d.pos.x, d.pos.z)) + ' m</b></div>'; b.appendChild(st);
+    st.innerHTML = '<div><small>Battery</small><b>' + Math.round(d.soc * 100) + ' %</b></div><div><small>Signal</small><b>' + Math.round(sigLQ) + ' %</b></div><div><small>Altitude</small><b>' + Math.round(d.pos.y - world.groundHeight(d.pos.x, d.pos.z)) + ' m</b></div>'; b.appendChild(st);
     const g = el('div', 'pa-grid'); b.appendChild(g);
     Object.keys(APPS).forEach(id => { const a = APPS[id], t = el('button', 'pa-app'); t.type = 'button'; t.innerHTML = '<i style="background:' + a.col + '">' + a.icon + '</i><span>' + a.name + '</span>'; t.addEventListener('click', () => open(b, id)); g.appendChild(t); });
   }
@@ -4114,7 +4124,7 @@ const PhoneApps = (() => {
 'use strict';
 /* ===== Bots (bis zu 5 Computer-Piloten) und Mods ===== */
 const BOT_NAMES = ['Falke', 'Blitz', 'Viper', 'Nova', 'Echo'], BOT_COLS = ['#ff4040', '#35d6ff', '#7dff5c', '#ffd23a', '#c26bff'];
-const SKILLS = [['Anfänger', 0.55], ['Fortgeschritten', 0.78], ['Profi', 1.0]];
+const SKILLS = [['Beginner', 0.55], ['Advanced', 0.78], ['Pro', 1.0]];
 const Bots = (() => {
   let list = [], path = null, tagBox = null, lbEl = null, lbT = 0, go = false, trail = null, trailN = 0;
   const _q = new THREE.Quaternion(), _e = new THREE.Euler(0, 0, 0, 'YXZ'), _v = new V3();
@@ -4208,7 +4218,7 @@ const Bots = (() => {
   }
   function board() {
     if (!race.on) { lbEl.innerHTML = ''; return; }
-    const rows = list.map(b => ({ n: b.name, c: b.col, p: b.prog })); rows.push({ n: 'Du', c: '#ffffff', p: playerProg(), me: true });
+    const rows = list.map(b => ({ n: b.name, c: b.col, p: b.prog })); rows.push({ n: 'You', c: '#ffffff', p: playerProg(), me: true });
     rows.sort((a, b) => b.p - a.p); const n = N();
     lbEl.innerHTML = rows.map((r, i) => '<div style="color:' + r.c + (r.me ? ';font-weight:900' : '') + '">' + (i + 1) + '. ' + r.n + (r.p >= 0 ? ' · R' + (Math.floor(r.p / n) + 1) + ' T' + (Math.floor(r.p % n) + 1) : '') + '</div>').join('');
   }
@@ -4252,7 +4262,7 @@ const CG = (() => {
     /* Einladungslink: ?room=CODE wird vom SDK als Parameter geliefert */
     try { const r = sdk.game.getInviteParam && sdk.game.getInviteParam('room'); if (r) { $('on-code-in').value = String(r).toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 4); } } catch (e) { }
   }
-  function loaded() { if (ready) safe(() => sdk.game.loadingStop()); }
+  function loaded() { if (ready) safe(() => sdk.game.loadingStop()); if (ready) { let first = true; try { first = !localStorage.getItem('fpv.coach') && !localStorage.getItem('fpv.settings'); } catch (e) { } if (first) setTimeout(() => { if (state === 'menu') $('m-quick').click(); }, 400); } }
   function invite(code) { if (!ready || !code || !sdk.game.inviteLink) return null; try { return sdk.game.inviteLink({ room: code }); } catch (e) { return null; } }
   function happy() { if (ready) safe(() => sdk.game.happytime()); }
   function ad(done) {
@@ -4272,6 +4282,33 @@ const CG = (() => {
   return { init, loaded, tick, invite, happy, ad, get active() { return ready; } };
 })();
 CG.init().then(CG.loaded);
+
+'use strict';
+/* ===== Einstiegs-Coach: führt neue Spieler in der ersten Minute in 3 Schritten zum Fliegen ===== */
+const Coach = (() => {
+  let el = null, step = -1, t = 0, d0 = 0;
+  const seen = () => { try { return parseInt(localStorage.getItem('fpv.coach') || '0', 10) || 0; } catch (e) { return 0; } };
+  const mark = n => { try { localStorage.setItem('fpv.coach', String(n)); } catch (e) { } };
+  function ensure() { if (el) return; el = document.createElement('div'); el.id = 'coach'; el.className = 'coach'; el.hidden = true; $('hud').appendChild(el); }
+  function ring(on, thrSide) {
+    document.querySelectorAll('.ring.coach').forEach(r => r.classList.remove('coach'));
+    if (!on) return; const rings = document.querySelectorAll('.ring'), left = thrSide === 'thr' ? settings.layout === 2 : settings.layout !== 2; const r = rings[left ? 0 : 1]; if (r) r.classList.add('coach');
+  }
+  function say(html, ringKind) { ensure(); el.innerHTML = html; el.hidden = false; ring(!!ringKind, ringKind); }
+  function begin() { ensure(); if (seen() >= 3) { step = -1; el.hidden = true; return; } step = armed ? 1 : 0; t = 0; d0 = 0; tick(0); }
+  function end(done) { step = -1; if (el) el.hidden = true; ring(false); if (done) mark(seen() + 1); }
+  function tick(dt) {
+    if (step < 0 || state !== 'play') { if (step >= 0 && el) el.hidden = true; return; }
+    if (drone.crashed) { end(false); return; }
+    t += dt;
+    const alt = drone.pos.y - world.groundHeight(drone.pos.x, drone.pos.z), hs = map.spawn.pos, dist = Math.hypot(drone.pos.x - hs.x, drone.pos.z - hs.z);
+    if (step === 0) { if (armed) step = 1; else say('<b>1.</b> Tap <b>ARM</b> (top right) to start the motors', null); }
+    if (step === 1) { if (alt > 1.5) { step = 2; t = 0; } else say('<b>' + (armed ? '1' : '2') + '.</b> Push the <b>throttle stick up</b> to take off ⬆' + (settings.fmode === 'stabil' ? '<small>Centre = hover, up = climb</small>' : '<small>Middle stick = hover</small>'), 'thr'); }
+    if (step === 2) { if (dist > 14 || t > 25) { step = 3; t = 0; } else say('<b>Nice!</b> Now tilt the <b>other stick</b> to fly forward', 'move'); }
+    if (step === 3) { if (t > 6) end(true); else say(race.on ? 'Fly through the <b>glowing gates</b>. Tap <b>RESET</b> any time to start over.' : 'You can fly! Tap <b>PAUSE</b> for settings, modes and the <b>phone</b>.', null); }
+  }
+  return { begin, tick, end, get on() { return step >= 0; } };
+})();
 
 </script>
 </body>
