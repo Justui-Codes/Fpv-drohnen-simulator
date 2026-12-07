@@ -10,6 +10,7 @@
 <meta name="theme-color" content="#090d13">
 <meta name="description" content="Touch-friendly FPV drone simulator with real flight physics and seven maps.">
 <link rel="apple-touch-icon" href="icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
 <title>FPV Drone Simulator</title>
 <style>
 /* Layout: Vollbild-Spiel. Cockpit-Anzeige (OSD) in Monospace, Menüs als ruhige dunkle Panels. */
@@ -720,6 +721,7 @@ body.atelier .replaybar { border-radius: 6px; background: rgba(8, 20, 16, .88); 
         <button class="mode-tile" id="m-ach" type="button"><b>Achievements</b><span id="m-ach-s">Unlock liveries and parts</span></button>
       </div>
       <div class="cards" id="cards"></div>
+      <button class="btn" id="m-install" type="button" hidden>Install as app · works offline</button>
       <p class="menu-foot">Tip: throttle stick on the left, pitch on the right. In <b>Stable</b> mode the drone holds its height and attitude automatically. When you are ready, switch to <b>Angle</b> or <b>Acro</b>.</p>
     </div>
   </section>
@@ -6939,6 +6941,27 @@ const OnModes = (() => {
   return { begin, end, msg, onLap, update, hud, next, camera: camera_, tagged, get hold() { return hold; }, get spec() { return specOn; }, get mode() { return mode; } };
 })();
 
+/* ---------- PWA: offline install (only for the stand-alone web version, not inside the CrazyGames build or an iframe) ---------- */
+const Pwa = (() => {
+  let prompt = null;
+  function init() {
+    const btn = $('m-install'), framed = (() => { try { return window.top !== window.self; } catch (e) { return true; } })();
+    if (!document.querySelector('link[rel="manifest"]') || framed || !('serviceWorker' in navigator)) return;
+    if (!(location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) return;
+    navigator.serviceWorker.register('sw.js').catch(() => { });
+    const standalone = window.matchMedia && matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches || navigator.standalone;
+    if (standalone) return;
+    window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); prompt = e; btn.hidden = false; });
+    window.addEventListener('appinstalled', () => { btn.hidden = true; UI.toast('Installed! Start it from your home screen, even offline.', 'go'); });
+    if (/iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) btn.hidden = false;
+    btn.addEventListener('click', async () => {
+      if (prompt) { prompt.prompt(); try { await prompt.userChoice; } catch (e) { } prompt = null; btn.hidden = true; return; }
+      UI.toast('Tap the Share button in Safari, then “Add to Home Screen”.', 'go');
+    });
+  }
+  return { init };
+})();
+
 const Fx = (() => {
   let fsT = 0, failsafe = false, alertKind = '';
   function alert(text, cls) { const el = $('alert'); if (!text) { if (!el.hidden) el.hidden = true; alertKind = ''; return; } el.hidden = false; if (el.textContent !== text) el.textContent = text; const k = 'osdalert' + (cls ? ' ' + cls : ''); if (el.className !== k) el.className = k; alertKind = cls || 'x'; }
@@ -6975,7 +6998,7 @@ const Fx = (() => {
   function onRespawn() { Train.onRespawn(); Replay.clear(); Tricks.reset(); fsT = 0; failsafe = false; }
   function onCrash() { }
   function init() {
-    Replay.init(); Tracks.init(); Daily.init(); Spectate.init(); Champ.init(); Blackbox.init(); Train.init(); Photo.init();
+    Replay.init(); Tracks.init(); Daily.init(); Spectate.init(); Champ.init(); Blackbox.init(); Train.init(); Photo.init(); Pwa.init();
     $('b-turtle').addEventListener('click', Turtle.toggle);
     $('m-school').addEventListener('click', () => Story.openList('school'));
     $('m-style').addEventListener('click', () => { settings.gm = 'style'; saveSettings(); $('seg-gm').querySelectorAll('button').forEach(x => x.classList.toggle('on', x.dataset.v === 'style')); UI.toast('Freestyle selected: pick a map below', 'go'); const c = $('cards'); if (c && c.scrollIntoView) c.scrollIntoView({ behavior: 'smooth' }); });
