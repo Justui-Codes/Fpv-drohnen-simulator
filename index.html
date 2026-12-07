@@ -575,6 +575,12 @@ body.spectating.specfree #sticks, body.spectating.specfree .zone { display: bloc
 .tag.crashed { border-color: #ff3b3b !important; background: rgba(90, 10, 10, .8); }
 .tag.tgt { box-shadow: 0 0 0 3px rgba(255,255,255,.55); }
 body.spectating #botlb { top: calc(16px + var(--safe-t)) !important; }
+.bbp { max-width: min(980px, 96vw); max-height: 94vh; overflow: auto; }
+#bb-cv { width: 100%; border-radius: 12px; background: #080a0e; }
+.bbsub { margin: 0; color: var(--muted); font: 600 12px var(--mono); }
+.bbrow { display: flex; gap: 12px; align-items: center; } .bbrow input { flex: 1; }
+.bbtip { margin: 0; padding: 10px 12px; border-radius: 10px; background: rgba(255,138,31,.12); font-weight: 600; }
+#bb-tune { grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
 .chevents { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 10px; }
 .chev { display: flex; flex-direction: column; gap: 3px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 10px; background: rgba(255,255,255,.04); }
 .chev b { font-size: 15px; } .chev span { color: var(--muted); font-size: 13px; } .chev em { font-style: normal; font: 700 13px var(--mono); color: var(--accent); min-height: 16px; }
@@ -837,9 +843,24 @@ body.atelier .replaybar { border-radius: 6px; background: rgba(8, 20, 16, .88); 
       <button class="btn primary big" id="p-resume" type="button">Resume</button>
       <button class="btn big" id="p-batt" type="button">Charge battery</button>
       <button class="btn big" id="p-replay" type="button">Replay (last 60 s)</button>
+      <button class="btn big" id="p-bb" type="button">Blackbox (flight log)</button>
       <button class="btn big" id="p-restart" type="button">Restart</button>
       <button class="btn big" id="p-settings" type="button">Settings</button>
       <button class="btn big" id="p-menu" type="button">Main menu</button>
+    </div>
+  </section>
+
+  <section id="bb" class="screen center" hidden style="z-index:12">
+    <div class="panel bbp">
+      <h2>Blackbox</h2>
+      <p id="bb-t" class="bbsub"></p>
+      <canvas id="bb-cv" width="1200" height="760" aria-label="Flight log graph"></canvas>
+      <p class="bbsub"><span style="color:#ff8a1f">■ setpoint (sticks)</span> · <span style="color:#4aa8ff">■ gyro (actual)</span> · white: throttle · colours: motors 1 to 4</p>
+      <div class="bbrow"><div class="seg" id="bb-win"><button type="button" data-v="2">2 s</button><button type="button" data-v="5" class="on">5 s</button><button type="button" data-v="20">20 s</button></div>
+      <input id="bb-pos" type="range" min="0" max="1000" step="1" value="1000" aria-label="Log position"></div>
+      <p id="bb-tip" class="bbtip"></p>
+      <div id="bb-tune" class="rows"></div>
+      <div class="crash-btns"><button class="btn primary big" id="bb-close" type="button">Close</button></div>
     </div>
   </section>
 
@@ -1180,10 +1201,13 @@ const PROFILES = {
 };
 
 /* Eigener Copter: Profil wird aus Bauteilen berechnet (Kalibrierung: Nazgul XL5 ECO = 652 g, 9 A Schweben, 1900 g Schub/Motor) */
-const DEFAULT_CUSTOM = { name: 'My copter', wb: 245, thrust: 1900, cells: 6, cap: 1400, gopro: false, ducts: false, ledOn: true, frameCol: '#242933', accent: '#ff6a1a', propCol: '#1b1d22', led: '#ff2020' };
+const DEFAULT_CUSTOM = { name: 'My copter', wb: 245, thrust: 1900, cells: 6, cap: 1400, gopro: false, ducts: false, kv: 1950, prop: 5, ledOn: true, frameCol: '#242933', accent: '#ff6a1a', propCol: '#1b1d22', led: '#ff2020' };
+/* Static thrust of one motor (g): loaded RPM from KV x battery voltage, thrust ~ rpm^2 x prop^3.3 (calibrated: 1950KV 6S 5" = 1.9 kg) */
+function motorThrust(c) { const rpm = 0.8 * c.kv * c.cells * 3.7 / 1000; return clamp(Math.round(0.00784 * rpm * rpm * Math.pow(c.prop, 3.3) / 10) * 10, 250, 3400); }
 function makeCustomProfile(c) {
-  const arm = c.wb / 2000, pr = 0.53 * arm, Tk = c.thrust / 1000;
-  const motorM = 0.012 + c.thrust * 1.2e-5, batM = c.cells * c.cap * 2.3e-5;
+  const thrust = c.kv ? motorThrust(c) : c.thrust, propF = Math.pow((c.prop || 5) / 5, 0.4);
+  const arm = c.wb / 2000, pr = c.prop ? Math.min(c.prop * 0.0127, 0.62 * arm) : 0.53 * arm, Tk = thrust / 1000;
+  const motorM = 0.012 + thrust * 1.2e-5, batM = c.cells * c.cap * 2.3e-5;
   const mass = 0.05 + 1.35 * arm + 0.10 + 4 * motorM + batM + (c.ducts ? 0.04 + 0.2 * arm : 0) + (c.gopro ? 0.115 : 0);
   const twr = 4 * Tk / mass;
   const hoverAmps = 9 * Math.pow(mass / 0.652, 1.5) * (0.065 / pr) * (22.2 / (c.cells * 3.7));
@@ -1192,12 +1216,12 @@ function makeCustomProfile(c) {
   const name = String(c.name || 'My copter').slice(0, 16);
   return {
     id: 'custom', name, tag: 'Your design', desc: 'Self-built: design and power freely selectable.',
-    mass, arm, pr, twr, tau: 0.014 + 0.0000085 * c.thrust, maxRate: 800, expo: 0.5, maxAngle: 55,
+    mass, arm, pr, twr, tau: (0.014 + 0.0000085 * thrust) * propF, maxRate: 800, expo: 0.5, maxAngle: 55,
     drag: [0.015 * s2, 0.032 * s2, 0.0105 * s2], rotor: 0.05 * arm / 0.1225, cells: c.cells, cap, hoverAmps, peakAmps, rint: 0.005 * c.cells * 1400 / c.cap,
     crashV: 5.2, climb: Math.min(6, 2.5 + twr * 0.25), sink: 3.4, color: c.accent, frameCol: c.frameCol, propCol: c.propCol, ledCol: c.led, ledOn: c.ledOn, gopro: c.gopro, ducts: c.ducts,
     cam: { tilt: 30, fov: 108 }, rt: { rpC: 200, rpM: 800, rpE: 0.3, yC: 180, yM: 600, yE: 0.2 },
     stats: [clamp(twr / 14, 0.08, 1), clamp(1.1 - (arm - 0.07) / 0.17 * 0.65 + clamp(twr / 20, 0, 1) * 0.25, 0.1, 1), clamp(twr / 14 * (c.ducts ? 0.8 : 1), 0.08, 1)],
-    info: { mass, twr, hoverMin: cap * 0.8 / hoverAmps * 60, peakTotal: 4 * Tk * 23.7 > 0 ? peakAmps * 4 : 0, wb: c.wb }
+    info: { mass, twr, hoverMin: cap * 0.8 / hoverAmps * 60, peakTotal: 4 * Tk * 23.7 > 0 ? peakAmps * 4 : 0, wb: c.wb, thrust, propFit: (c.prop || 5) * 25.4 <= c.wb / Math.SQRT2 * 1.02 }
   };
 }
 PROFILES.custom = makeCustomProfile(DEFAULT_CUSTOM);
@@ -1220,6 +1244,7 @@ class Drone {
     this.crashMul = 1; this.crashed = false; this.agl = 0; this.speed = 0; this.impact = 0; this.contact = false; this.grounded = false;
     this.thrFrac = 0; this.sat = false; this.near = []; this.onCrash = null; this.lastImpact = 0;
     this.dmg = new Float32Array(4); this.hitS = new Float32Array(5); this.vibN = new V3(); this.wash = 0; this.washT = 0;
+    this.tune = { p: 1, i: 1, d: 1 }; this.wPrev = new V3(); this.dF = new V3(); this.spv = new V3();
     this.setProfile(PROFILES.nazgul);
   }
   setProfile(P) {
@@ -1240,7 +1265,7 @@ class Drone {
     this.pos.copy(pos); this.vel.set(0, 0, 0); this.w.set(0, 0, 0);
     this.q.setFromAxisAngle(new V3(0, 1, 0), yaw); this.qi.copy(this.q).invert();
     this.heading.set(-Math.sin(yaw), 0, -Math.cos(yaw));
-    this.iRate.set(0, 0, 0); this.iAlt = 0; this.crashed = false;
+    this.iRate.set(0, 0, 0); this.iAlt = 0; this.crashed = false; this.wPrev.set(0, 0, 0); this.dF.set(0, 0, 0);
     this.soc = 1; this.volt = this.P.cells * 4.15; this.vfac = 1; this.amps = 0; this.mah = 0;
     const hu = airborne ? Math.sqrt(1 / this.P.twr) : 0;
     this.u.fill(hu); this.sat = false; this.impact = 0; this.lastImpact = 0; this.dmg.fill(0); this.wash = 0;
@@ -1295,8 +1320,12 @@ class Drone {
         } else { sp.x = ax_; sp.z = az_; }
       }
       /* Rate-PI-Regler (Betaflight-artig) -> Soll-Drehbeschleunigung */
-      const err = T.err.copy(sp).sub(w);
-      const kp = this.kp, kpY = this.kpY, ki = kp * this.kiMul, kiY = kpY * this.kiMul;
+      this.spv.copy(sp);
+      const err = T.err.copy(sp).sub(w), tn = this.tune;
+      const kp = this.kp * tn.p, kpY = this.kpY * tn.p, ki = this.kp * this.kiMul * tn.i, kiY = this.kpY * this.kiMul * tn.i;
+      /* D-Term auf dem Gyro (gefiltert): dämpft Überschwingen, wenn P hoch ist */
+      const dF = this.dF, kd = 0.09 * tn.d, fa = 0.25;
+      dF.x += ((w.x - this.wPrev.x) / dt - dF.x) * fa; dF.y += ((w.y - this.wPrev.y) / dt - dF.y) * fa; dF.z += ((w.z - this.wPrev.z) / dt - dF.z) * fa; this.wPrev.copy(w);
       const idle = this.grounded && inp.thr < -0.9;
       if (idle) this.iRate.set(0, 0, 0);
       else if (!this.sat) {
@@ -1304,7 +1333,7 @@ class Drone {
         this.iRate.y = clamp(this.iRate.y + err.y * kiY * dt, -120, 120);
         this.iRate.z = clamp(this.iRate.z + err.z * ki * dt, -250, 250);
       }
-      const ax = kp * err.x + this.iRate.x, ay = kpY * err.y + this.iRate.y, az = kp * err.z + this.iRate.z;
+      const ax = kp * err.x + this.iRate.x - kd * dF.x, ay = kpY * err.y + this.iRate.y - kd * 0.5 * dF.y, az = kp * err.z + this.iRate.z - kd * dF.z;
       const Iw = T.Iw.set(this.Ix * w.x, this.Iy * w.y, this.Iz * w.z), gy = T.gy.copy(w).cross(Iw);
       tau.set(this.Ix * ax + gy.x, this.Iy * ay + gy.y, this.Iz * az + gy.z);
 
@@ -2772,11 +2801,13 @@ settings.spec = Object.assign({ map: 'track', count: 4, skill: 1, laps: 3 }, set
 settings.real = Object.assign({ propwash: true, damage: true, failsafe: false }, settings.real);
 settings.gyro = Object.assign({ on: false, sens: 1, inv: false }, settings.gyro);
 settings.parts = Object.assign({ antenna: false, props: false, lipo: false }, settings.parts);
+settings.tune = Object.assign({ p: 1, i: 1, d: 1 }, settings.tune);
 settings.pad = Object.assign({ mode: 'auto', thrMode: 'auto', dz: 0.06, rumble: true, custom: false, hideTouch: true }, settings.pad);
 settings.pad.map = Object.assign({ roll: { a: 2, inv: false }, pitch: { a: 3, inv: true }, yaw: { a: 0, inv: false }, thr: { a: 1, inv: true } }, settings.pad.map);
 settings.pad.btn = Object.assign({ arm: 0, reset: 3, cam: 2, mode: 1, phone: null, rec: null, charge: null, pause: 9 }, settings.pad.btn);
 settings.led = Object.assign({ mode: 'solid', color: '#ff2020', color2: '#2a5bff', bright: 1, speed: 1, style: 'both' }, settings.led);
 settings.gp = Object.assign({ mounted: false, setup: false, res: 720, fps: 30, fov: 'wide', stab: 'smooth', tilt: 15, sd: 64, used: 0, batt: 100 }, settings.gp);
+if (settings.custom && settings.custom.thrust && !settings.custom.kv) { const sc = settings.custom, cl = sc.cells || 6; sc.prop = 5; sc.kv = clamp(Math.round(1000 * Math.sqrt(sc.thrust / (0.00784 * Math.pow(5, 3.3))) / (0.8 * cl * 3.7) / 50) * 50, 800, 4000); }
 settings.custom = Object.assign({}, DEFAULT_CUSTOM, settings.custom); settings.custom.gopro = settings.gp.mounted; PROFILES.custom = makeCustomProfile(settings.custom);
 if (!PROFILES[settings.drone]) settings.drone = 'nazgul';
 if (!(settings.ver >= 2)) { settings.ver = 2; settings.fmode = 'acro'; settings.fixed = true; }
@@ -2793,7 +2824,7 @@ function trackKey() { if (!map) return ''; if (curOpts.daily) return 'daily.' + 
 function loadBest(id) { try { const v = parseFloat(localStorage.getItem('fpv.best.' + id)); return isFinite(v) ? v : null; } catch (e) { return null; } }
 function saveBest(id, t) { Store.set('fpv.best.' + id, String(t)); }
 
-const drone = new Drone();
+const drone = new Drone(); drone.tune = settings.tune;
 let model = null, map = null, world = null, gates = [];
 let state = 'menu';            /* menu | loading | play | pause */
 let camMode = 0, simTime = 0, flightT = 0, acc = 0, shake = 0, crashT = 0, crashShown = false, oobT = 0, thudCd = 0, lowBatWarned = 0;
@@ -3020,7 +3051,7 @@ function stepSim(dt) {
   lastInp = inp; updateWind(); Online.tick(dt);
   acc += dt; let n = 0;
   while (acc >= SIM_H && n < 40) {
-    prevPos.copy(drone.pos); drone.step(SIM_H, inp, world, wind); simTime += SIM_H; acc -= SIM_H; n++;
+    prevPos.copy(drone.pos); drone.step(SIM_H, inp, world, wind); simTime += SIM_H; acc -= SIM_H; n++; Blackbox.rec(drone);
     if (settings.real.damage && !drone.crashed) for (let s = 1; s < 5; s++) { const h = drone.hitS[s]; if (h > 3) drone.dmg[s - 1] = Math.min(1, drone.dmg[s - 1] + (h - 3) * 0.07); }
     if (race.on && !drone.crashed) checkGate(prevPos, drone.pos);
     if (drone.survived && thudCd <= 0 && !drone.crashed) { UI.toast('Impact survived: ' + Math.round(drone.survived * 3.6) + ' km/h!', 'warn'); shake = 0.07; UI.vibrate(40); Pad.rumble(0.6, 0.4, 150); thudCd = 0.6; }
@@ -3495,6 +3526,7 @@ const UI = (() => {
     slider(rr, 'Yaw · maximum', 'yM', 150, 1000, 10, v => v + '°/s', '');
     slider(rr, 'Yaw · expo', 'yE', 0, 1, 0.05, v => v.toFixed(2), '');
     Extra.ratesPanel(rr, H);
+    Blackbox.panel(b, H);
     slider(rows, 'Camera angle (uptilt)', 'tilt', 0, 50, 1, v => v + '°', 'The higher, the faster you can fly without staring at the ground.');
     slider(rows, 'Field of view (FOV)', 'fov', 70, 130, 1, v => v + '°', 'Wider = stronger sense of speed.');
     /* Welt & Technik */
@@ -3537,7 +3569,10 @@ const UI = (() => {
       PROFILES.custom = makeCustomProfile(c); saveSettings(); customDirty = true; const I = PROFILES.custom.info; stat.innerHTML = '';
       const add = (k, v, cls) => { const d = document.createElement('div'); if (cls) d.className = cls; const a = document.createElement('span'); a.textContent = k; const bb = document.createElement('b'); bb.textContent = v; d.append(a, bb); stat.appendChild(d); };
       add('Weight', Math.round(I.mass * 1000) + ' g'); add('Thrust / weight', I.twr.toFixed(1) + ' : 1', I.twr < 3 ? 'bad' : (I.twr > 15 ? 'warn' : ''));
-      add('Hover time', I.hoverMin.toFixed(1) + ' min'); add('Max. current', Math.round(I.peakTotal) + ' A');
+      c.thrust = I.thrust; add('Thrust per motor', I.thrust + ' g', I.thrust >= 3400 ? 'warn' : '');
+      add('Hover time', I.hoverMin.toFixed(1) + ' min'); add('Max. current', Math.round(I.peakTotal) + ' A', I.peakTotal > 240 ? 'warn' : '');
+      if (!I.propFit) { const w = document.createElement('div'); w.className = 'wnote'; w.textContent = 'Props too big for this frame: they would hit each other. Use a bigger frame or smaller props.'; stat.appendChild(w); }
+      if (I.peakTotal > 240) { const w = document.createElement('div'); w.className = 'wnote'; w.textContent = 'Very high current: KV, cells and prop size together would burn out real motors.'; stat.appendChild(w); }
       if (I.twr < 3) { const w = document.createElement('div'); w.className = 'wnote'; w.textContent = 'Too weak: the drone barely lifts off. Choose more thrust or less weight.'; stat.appendChild(w); }
       if (PV.r) pvModel();
     };
@@ -3545,7 +3580,8 @@ const UI = (() => {
     let f = cf('Name'); const ni = document.createElement('input'); ni.type = 'text'; ni.className = 'txt'; ni.id = 'cu-name'; ni.maxLength = 16; ni.value = c.name; ni.setAttribute('aria-label', 'Name'); ni.addEventListener('input', () => { c.name = ni.value.replace(/[^\p{L}\p{N} _.\-]/gu, '').slice(0, 16) || 'My copter'; refresh(); }); f.appendChild(ni);
     const cs = (title, key, min, max, step, fmt, hint) => { const f2 = cf(title, hint), v = f2.querySelector('.val'), inp = document.createElement('input'); inp.type = 'range'; inp.min = min; inp.max = max; inp.step = step; inp.value = c[key]; inp.id = 'cu-' + key; inp.setAttribute('aria-label', title); const u = () => { v.textContent = fmt(+inp.value); }; inp.addEventListener('input', () => { c[key] = +inp.value; u(); refresh(); }); f2.insertBefore(inp, f2.querySelector('small')); u(); };
     cs('Wheelbase (frame size)', 'wb', 120, 330, 5, v => v + ' mm', '5 inch is about 220 to 250 mm. Larger frames are sluggish but carry more.');
-    cs('Power: thrust per motor', 'thrust', 400, 2600, 50, v => v + ' g', 'Maximum thrust with a full battery. More power means more weight and more current.');
+    cs('Motor KV', 'kv', 900, 3800, 50, v => v + ' KV', 'RPM per volt. High KV on few cells or low KV on many cells. 5 inch: about 1700 to 2000 KV on 6S, 2400 to 2700 KV on 4S.');
+    cs('Propeller size', 'prop', 2.5, 7.5, 0.5, v => v.toFixed(1) + ' inch', 'Bigger props make more thrust but react slower. They must fit the frame.');
     f = cf('Battery: cell count'); seg(f, [[3, '3S'], [4, '4S'], [5, '5S'], [6, '6S']], c.cells, v => { c.cells = +v; refresh(); });
     cs('Battery: capacity', 'cap', 450, 2200, 50, v => v + ' mAh', 'More capacity gives longer flight time but weighs more.');
     f = cf('Accessories'); const tg = (label, key) => { const bt = document.createElement('button'); bt.type = 'button'; bt.className = 'chipbtn' + (c[key] ? ' on' : ''); bt.textContent = label; bt.addEventListener('click', () => { c[key] = !c[key]; bt.classList.toggle('on', c[key]); refresh(); }); f.appendChild(bt); };
@@ -6292,6 +6328,124 @@ const Movers = (() => {
   return { setup, update, off, get count() { return list.length; }, get list() { return list; } };
 })();
 
+/* ---------- Blackbox: flight log (setpoint vs gyro, throttle, motors) + PID tuning panel ---------- */
+const Blackbox = (() => {
+  const HZ = 120, N = HZ * 20, F = 12, buf = new Float32Array(N * F);
+  let head = 0, len = 0, sub = 0, snap = null, snapLen = 0, win = 5, endOff = 0, open = false;
+  function rec(d) {
+    if (++sub < 480 / HZ) return; sub = 0;
+    const o = head * F, sp = d.spv, w = d.w, R = 1 / DEG;
+    buf[o] = -sp.z * R; buf[o + 1] = -sp.x * R; buf[o + 2] = -sp.y * R;
+    buf[o + 3] = -w.z * R; buf[o + 4] = -w.x * R; buf[o + 5] = -w.y * R;
+    buf[o + 6] = d.crashed ? 0 : d.thrFrac; for (let i = 0; i < 4; i++) buf[o + 7 + i] = d.u[i]; buf[o + 11] = d.volt;
+    head = (head + 1) % N; len = Math.min(N, len + 1);
+  }
+  function clear() { head = 0; len = 0; sub = 0; }
+  /* sample i (0 = oldest) of the frozen snapshot */
+  const at = (i, k) => snap[i * F + k];
+  function analyse(i0, i1) {
+    const res = [];
+    for (let ax = 0; ax < 3; ax++) {
+      let se = 0, n = 0, flips = 0, lastS = 0, big = 0;
+      for (let i = i0; i < i1; i++) {
+        const e = at(i, ax) - at(i, ax + 3); se += e * e; n++;
+        if (Math.abs(e) > 25) { big++; const sg = Math.sign(e); if (lastS && sg !== lastS) flips++; lastS = sg; }
+      }
+      const rms = n ? Math.sqrt(se / n) : 0, dur = Math.max(0.5, (i1 - i0) / HZ);
+      res.push({ rms, osc: flips / dur, big: big / Math.max(1, n) });
+    }
+    return res;
+  }
+  function tip(a) {
+    const t = settings.tune;
+    const osc = Math.max(a[0].osc, a[1].osc), rms = Math.max(a[0].rms, a[1].rms);
+    if (len < HZ) return 'Fly a few seconds with fast flips and rolls, then open the blackbox again.';
+    if (osc > 7) return 'Oscillation: the gyro swings around the setpoint. Lower P' + (t.d < 2 ? ' or raise D.' : '.');
+    if (rms > 60 && t.p < 1.4) return 'Sluggish: the gyro lags behind the setpoint. Raise P a little.';
+    if (rms > 60) return 'Big tracking error: the motors are probably saturated. Lower your rates or use a stronger drone.';
+    if (rms < 18) return 'Very clean: the gyro follows the setpoint closely. Nice tune!';
+    return 'Good: the gyro follows the setpoint. Try small P/D changes and compare the error values.';
+  }
+  function draw() {
+    const cv = $('bb-cv'); if (!cv || !open) return;
+    const c = cv.getContext('2d'), W = cv.width, Hh = cv.height; c.clearRect(0, 0, W, Hh);
+    c.fillStyle = 'rgba(8,10,14,.92)'; c.fillRect(0, 0, W, Hh);
+    const n = Math.min(snapLen, win * HZ), maxOff = Math.max(0, snapLen - n), off = Math.round(endOff * maxOff);
+    const i1 = snapLen - off, i0 = Math.max(0, i1 - n);
+    const L = 70, Rr = 14, lanes = [['Roll', 0], ['Pitch', 1], ['Yaw', 2], ['Throttle & motors', 3]], lh = (Hh - 20) / 4;
+    const X = i => L + (i - i0) / Math.max(1, n - 1) * (W - L - Rr);
+    c.font = '600 20px ui-monospace,monospace';
+    const an = snapLen > 2 ? analyse(i0, i1) : [{ rms: 0 }, { rms: 0 }, { rms: 0 }];
+    lanes.forEach(([name, k], li) => {
+      const y0 = 10 + li * lh, y1 = y0 + lh - 10, mid = (y0 + y1) / 2;
+      c.fillStyle = 'rgba(255,255,255,.04)'; c.fillRect(L, y0, W - L - Rr, y1 - y0);
+      c.strokeStyle = 'rgba(255,255,255,.12)'; c.lineWidth = 1;
+      if (k < 3) {
+        let mx = 200; for (let i = i0; i < i1; i++) mx = Math.max(mx, Math.abs(at(i, k)), Math.abs(at(i, k + 3)));
+        mx = Math.ceil(mx / 200) * 200; const Y = v => mid - v / mx * (y1 - y0) / 2;
+        c.beginPath(); c.moveTo(L, mid); c.lineTo(W - Rr, mid); c.stroke();
+        c.fillStyle = 'rgba(255,255,255,.5)'; c.fillText('+' + mx, 4, y0 + 18); c.fillText('-' + mx, 4, y1 - 2);
+        const line = (kk, col, lw) => { c.strokeStyle = col; c.lineWidth = lw; c.beginPath(); for (let i = i0; i < i1; i++) { const x = X(i), y = Y(at(i, kk)); i === i0 ? c.moveTo(x, y) : c.lineTo(x, y); } c.stroke(); };
+        line(k, '#ff8a1f', 3); line(k + 3, '#4aa8ff', 2);
+        c.fillStyle = '#fff'; c.fillText(name + ' °/s', L + 8, y0 + 22);
+        c.fillStyle = 'rgba(255,255,255,.6)'; c.fillText('error ' + an[k].rms.toFixed(0) + ' °/s', W - Rr - 190, y0 + 22);
+      } else {
+        const Y = v => y1 - v * (y1 - y0);
+        const cols = ['#ff5c5c', '#ffd23f', '#3fe08a', '#c77dff'];
+        for (let m = 0; m < 4; m++) { c.strokeStyle = cols[m]; c.lineWidth = 1.5; c.beginPath(); for (let i = i0; i < i1; i++) { const x = X(i), y = Y(at(i, 7 + m)); i === i0 ? c.moveTo(x, y) : c.lineTo(x, y); } c.stroke(); }
+        c.strokeStyle = '#fff'; c.lineWidth = 3; c.beginPath(); for (let i = i0; i < i1; i++) { const x = X(i), y = Y(at(i, 6)); i === i0 ? c.moveTo(x, y) : c.lineTo(x, y); } c.stroke();
+        c.fillStyle = '#fff'; c.fillText(name, L + 8, y0 + 22);
+        c.fillStyle = 'rgba(255,255,255,.5)'; c.fillText('100%', 4, y0 + 18); c.fillText('0%', 4, y1 - 2);
+        if (i1 > i0) { c.fillStyle = 'rgba(255,255,255,.6)'; c.fillText(at(i1 - 1, 11).toFixed(1) + ' V', W - Rr - 100, y0 + 22); }
+      }
+    });
+    $('bb-tip').textContent = tip(an);
+    $('bb-t').textContent = (snapLen / HZ).toFixed(1) + ' s recorded · window ' + win + ' s';
+  }
+  function show() {
+    snap = new Float32Array(len * F); snapLen = len;
+    const start = (head - len + N) % N;
+    for (let i = 0; i < len; i++) { const s = ((start + i) % N) * F; snap.set(buf.subarray(s, s + F), i * F); }
+    open = true; endOff = 0; $('bb-pos').value = 1000; $('bb').hidden = false; tunePanelInto($('bb-tune'), null, 'bbt-'); draw();
+  }
+  function hide() { open = false; $('bb').hidden = true; }
+  /* P / I / D sliders, shared by the blackbox and the settings */
+  function tunePanelInto(host, onChange, pre) {
+    host.innerHTML = ''; const t = settings.tune;
+    const mk = (k, label, min, max, hint) => {
+      const f = document.createElement('div'); f.className = 'field';
+      const l = document.createElement('div'); l.className = 'lbl'; l.innerHTML = '<span>' + label + '</span><span class="val"></span>'; f.appendChild(l);
+      const inp = document.createElement('input'); inp.type = 'range'; inp.min = min; inp.max = max; inp.step = 0.05; inp.value = t[k]; inp.id = (pre || 'tune-') + k; inp.setAttribute('aria-label', label);
+      const v = l.querySelector('.val'), u = () => { v.textContent = Math.round(t[k] * 100) + '%'; };
+      inp.addEventListener('input', () => { t[k] = +inp.value; u(); saveSettings(); if (onChange) onChange(); });
+      f.appendChild(inp); const s = document.createElement('small'); s.textContent = hint; f.appendChild(s); host.appendChild(f); u();
+    };
+    mk('p', 'P gain', 0.3, 3, 'How hard the copter fights to reach the commanded rotation. Too high: oscillation.');
+    mk('i', 'I gain', 0, 2.5, 'Holds the attitude against wind and an uneven centre of gravity.');
+    mk('d', 'D gain', 0, 3, 'Damps overshoot at the end of flips. Too high: warm, noisy motors on a real quad.');
+    const row = document.createElement('div'); row.className = 'chiprow';
+    [['Stock', 1, 1, 1], ['Locked in', 1.5, 1.2, 1.6], ['Floaty', 0.7, 0.6, 0.8]].forEach(([n, p, i, d]) => {
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'chipbtn'; b.textContent = n;
+      b.addEventListener('click', () => { Object.assign(t, { p, i, d }); saveSettings(); tunePanelInto(host, onChange, pre); if (onChange) onChange(); });
+      row.appendChild(b);
+    });
+    host.appendChild(row);
+  }
+  function panel(b, H) {
+    const g = document.createElement('div'); g.className = 'grp'; g.innerHTML = '<h3>PID tuning</h3>';
+    const rows = document.createElement('div'); rows.className = 'rows'; g.appendChild(rows); b.appendChild(g);
+    tunePanelInto(rows);
+    const s = document.createElement('small'); s.style.gridColumn = '1 / -1';
+    s.textContent = 'The rate controller of the flight controller. The blackbox in the pause menu shows how well the gyro follows your sticks.'; rows.appendChild(s);
+  }
+  function init() {
+    $('p-bb').addEventListener('click', show); $('bb-close').addEventListener('click', hide);
+    $('bb-pos').addEventListener('input', e => { endOff = 1 - e.target.value / 1000; draw(); });
+    document.querySelectorAll('#bb-win button').forEach(b => b.addEventListener('click', () => { win = +b.dataset.v; document.querySelectorAll('#bb-win button').forEach(x => x.classList.toggle('on', x === b)); draw(); }));
+  }
+  return { rec, clear, show, hide, panel, init, get open() { return open; }, get len() { return len; } };
+})();
+
 const Fx = (() => {
   let fsT = 0, failsafe = false, alertKind = '';
   function alert(text, cls) { const el = $('alert'); if (!text) { if (!el.hidden) el.hidden = true; alertKind = ''; return; } el.hidden = false; if (el.textContent !== text) el.textContent = text; const k = 'osdalert' + (cls ? ' ' + cls : ''); if (el.className !== k) el.className = k; alertKind = cls || 'x'; }
@@ -6300,7 +6454,7 @@ const Fx = (() => {
     if (!opts.online && !opts.story && !opts.daily && !opts.edit && !opts.track && opts.race === undefined && settings.gm === 'style') Tricks.startRun();
     if (opts.edit) Editor.begin(opts.edit);
     if (opts.spectate) Spectate.begin();
-    if (opts.champ) Champ.begin();
+    Blackbox.clear(); if (opts.champ) Champ.begin();
     Daily.tile();
   }
   function end() { Movers.off(); Spectate.end(); Editor.end(); Tricks.stopRun(); Turtle.off(); Env.off(); failsafe = false; alert(''); $('split').hidden = true; $('style-box').hidden = true; Ach.save(); Daily.tile(); }
@@ -6328,7 +6482,7 @@ const Fx = (() => {
   function onRespawn() { Replay.clear(); Tricks.reset(); fsT = 0; failsafe = false; }
   function onCrash() { }
   function init() {
-    Replay.init(); Tracks.init(); Daily.init(); Spectate.init(); Champ.init();
+    Replay.init(); Tracks.init(); Daily.init(); Spectate.init(); Champ.init(); Blackbox.init();
     $('b-turtle').addEventListener('click', Turtle.toggle);
     $('m-school').addEventListener('click', () => Story.openList('school'));
     $('m-style').addEventListener('click', () => { settings.gm = 'style'; saveSettings(); $('seg-gm').querySelectorAll('button').forEach(x => x.classList.toggle('on', x.dataset.v === 'style')); UI.toast('Freestyle selected: pick a map below', 'go'); const c = $('cards'); if (c && c.scrollIntoView) c.scrollIntoView({ behavior: 'smooth' }); });
