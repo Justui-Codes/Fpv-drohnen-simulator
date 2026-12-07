@@ -575,6 +575,12 @@ body.spectating.specfree #sticks, body.spectating.specfree .zone { display: bloc
 .tag.crashed { border-color: #ff3b3b !important; background: rgba(90, 10, 10, .8); }
 .tag.tgt { box-shadow: 0 0 0 3px rgba(255,255,255,.55); }
 body.spectating #botlb { top: calc(16px + var(--safe-t)) !important; }
+.chevents { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 10px; }
+.chev { display: flex; flex-direction: column; gap: 3px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 10px; background: rgba(255,255,255,.04); }
+.chev b { font-size: 15px; } .chev span { color: var(--muted); font-size: 13px; } .chev em { font-style: normal; font: 700 13px var(--mono); color: var(--accent); min-height: 16px; }
+.chev.next { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; } .chev.done { opacity: .75; }
+.dcard.locked { opacity: .5; cursor: not-allowed; }
+.mode-tile.champ { border-color: var(--accent); }
 @media (max-width: 700px) { .specbar { flex-wrap: wrap; gap: 6px; } .specbar .sp-who { min-width: 120px; } .specbar .rp-tag { display: none; } }
 .rp-tag { font: 800 12px var(--mono); color: var(--bad); letter-spacing: .1em; animation: blink 1.2s steps(2) infinite; white-space: nowrap; }
 body.atelier .replaybar { border-radius: 6px; background: rgba(8, 20, 16, .88); border-color: var(--accent); }
@@ -688,6 +694,7 @@ body.atelier .replaybar { border-radius: 6px; background: rgba(8, 20, 16, .88); 
         <button class="mode-tile" id="m-school" type="button"><b>Flight school</b><span id="m-school-s">8 lessons: hover to power loop</span></button>
         <button class="mode-tile" id="m-style" type="button"><b>Freestyle</b><span id="m-style-s">Flips, rolls, power loops: score combos in 90 s</span></button>
         <button class="mode-tile" id="m-tracks" type="button"><b>Track builder</b><span>Place your own gates, share the code</span></button>
+        <button class="mode-tile champ" id="m-champ" type="button"><b>Championship</b><span id="m-champ-s">6 races against rivals, points and unlocks</span></button>
         <button class="mode-tile" id="m-spec" type="button"><b>Spectator mode</b><span>Watch the bots race with TV cameras</span></button>
         <button class="mode-tile" id="m-ach" type="button"><b>Achievements</b><span id="m-ach-s">Unlock liveries and parts</span></button>
       </div>
@@ -778,6 +785,16 @@ body.atelier .replaybar { border-radius: 6px; background: rgba(8, 20, 16, .88); 
     <div class="scroll set-body">
       <div class="rows"><div class="field" style="grid-column:1/-1"><div class="lbl"><span id="dy-title">Today</span></div><div id="dy-spec" class="gpstat"></div><button class="btn primary big" id="dy-go" type="button">Fly the challenge</button><small>One lap, everyone gets the same map, drone, time of day and weather today. Mods and upgrades are off. Your best lap of the day counts; your ghost races you on every try.</small></div></div>
       <div class="grp"><h3>Your last days</h3><div id="dy-hist" class="lbtable"></div></div>
+    </div>
+  </section>
+  <section id="champ" class="screen" hidden>
+    <header class="menu-head"><div><h2>Championship</h2><p style="margin:2px 0 0;color:var(--muted)" id="ch-sub"></p></div><button class="btn" id="ch-back" type="button">Back</button></header>
+    <div class="scroll set-body">
+      <div class="grp"><h3>Races</h3><div id="ch-events" class="chevents"></div></div>
+      <button class="btn primary big" id="ch-go" type="button">Start race 1</button>
+      <div class="grp"><h3>Standings</h3><div id="ch-table" class="lbtable"></div><small class="menu-foot">Points per race: 25 · 18 · 15 · 12 · 10 · 8. Mods are off. Crash? You restart at the last gate, the rivals keep going.</small></div>
+      <div class="rows"><div class="field"><div class="lbl"><span>Difficulty of a new season</span></div><div class="seg" id="ch-diff"><button type="button" data-v="rookie">Rookie</button><button type="button" data-v="pro">Pro</button></div><small>Rookie: forgiving rivals. Pro: they push hard and get faster every race. Viper and Blitz are aggressive, Falke and Nova fly clean, Echo is steady.</small></div></div>
+      <button class="btn big" id="ch-new" type="button">Start a new season</button>
     </div>
   </section>
   <section id="spec" class="screen" hidden>
@@ -1150,6 +1167,13 @@ const PROFILES = {
     mass: 0.54, arm: 0.105, pr: 0.063, twr: 13, tau: 0.022, maxRate: 960, expo: 0.55, maxAngle: 58,
     drag: [0.009, 0.020, 0.0065], rotor: 0.04, cells: 4, cap: 1.3, hoverAmps: 9, rint: 0.022, crashV: 5.6, climb: 5.5, sink: 3.8, color: 0xe8365d,
     cam: { tilt: 35, fov: 104 }, rt: { rpC: 220, rpM: 960, rpE: 0.4, yC: 200, yM: 700, yE: 0.2 }, stats: [0.95, 0.95, 1.0]
+  },
+  champ: {
+    id: 'champ', name: 'Apex 5″', tag: 'Champion', lock: 'champion',
+    desc: 'The championship prize: 6S race build, featherweight frame, instant motor response. Unlocked by winning a championship season.',
+    mass: 0.5, arm: 0.105, pr: 0.063, twr: 14.5, tau: 0.019, maxRate: 1000, expo: 0.55, maxAngle: 60,
+    drag: [0.008, 0.018, 0.006], rotor: 0.04, cells: 6, cap: 1.1, hoverAmps: 8, rint: 0.022, crashV: 5.8, climb: 6, sink: 4, color: 0xf5c542,
+    cam: { tilt: 35, fov: 106 }, rt: { rpC: 220, rpM: 1000, rpE: 0.45, yC: 200, yM: 720, yE: 0.2 }, stats: [1.0, 1.0, 1.0]
   }
 };
 
@@ -2759,7 +2783,7 @@ function saveSettings() { Store.set('fpv.settings', JSON.stringify(settings)); }
 /* Options of the running session (story, daily challenge, custom track, editor ...), set by startMap */
 let curOpts = {};
 const NO_MODS = { grav: 1, thr: 1, time: 1, infbat: false, big: false, trail: false };
-function mods() { return curOpts.daily ? NO_MODS : settings.mods; }
+function mods() { return curOpts.daily || curOpts.champ ? NO_MODS : settings.mods; }
 function modsFair() { const M = mods(); return M.grav === 1 && M.thr === 1 && M.time === 1 && !M.infbat && !M.big; }
 function curDroneId() { return (curOpts.daily && curOpts.daily.drone) || settings.drone; }
 /* Key for best times and ghosts: map, custom track on a map, or today's daily challenge */
@@ -2838,12 +2862,12 @@ function startMap(id, opts) {
       windDir = (map.id.length * 1.7) % 6.28;
       resetRace(); respawn(true); obsInit = false; camMode = camMode || 0; onCamChange();
       const solo = !wantOnline && !opts.story && !opts.daily && !opts.edit;
-      if (solo) Bots.spawn(opts.spectate); Bots.restart();
-      if (solo && !opts.spectate) Coach.begin(); else Coach.end(false);
+      if (solo) Bots.spawn(opts.spectate || opts.champBots); Bots.restart();
+      if (solo && !opts.spectate && !opts.champ) Coach.begin(); else Coach.end(false);
       state = 'play'; $('hud').hidden = false; Input.configure({ layout: settings.layout, hold: settings.fmode !== 'stabil', fixed: settings.fixed });
       if (opts.story) Story.begin(opts.story); else Story.end();
       Fx.begin(opts);
-      UI.hudStatic(); if (wantOnline) Online.afterLoad(); else if (!opts.story && !opts.edit && !opts.spectate) UI.showTips();
+      UI.hudStatic(); if (wantOnline) Online.afterLoad(); else if (!opts.story && !opts.edit && !opts.spectate && !opts.champ) UI.showTips();
       console.log('Map', id, 'built in', (performance.now() - t0).toFixed(0), 'ms;', world.items.length, 'collision bodies');
     } catch (err) {
       console.error(err); state = 'menu'; UI.show('menu'); UI.error(String(err && err.stack || err));
@@ -3314,7 +3338,7 @@ function drawThumb(c, kind) {
 
 const UI = (() => {
   let returnTo = 'menu', toastT = 0, tipsT = 0, tipsShown = 0, vibrateOk = !!navigator.vibrate;
-  const show = name => { for (const id of ['menu', 'settings', 'pause', 'online', 'story', 'brief', 'storyres', 'board', 'result', 'tracks', 'ach', 'daily', 'spec']) $(id).hidden = id !== name; };
+  const show = name => { for (const id of ['menu', 'settings', 'pause', 'online', 'story', 'brief', 'storyres', 'board', 'result', 'tracks', 'ach', 'daily', 'spec', 'champ']) $(id).hidden = id !== name; };
   function toast(msg, cls) {
     const t = $('toast'); t.textContent = msg; t.className = 'toast show ' + (cls || '');
     clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 2200);
@@ -3430,6 +3454,7 @@ const UI = (() => {
     let g = document.createElement('div'); g.className = 'grp'; g.innerHTML = '<h3>Drone</h3>'; const dr = document.createElement('div'); dr.className = 'drones'; g.appendChild(dr); b.appendChild(g);
     for (const id of Object.keys(PROFILES)) {
       const P = PROFILES[id], c = document.createElement('button'); c.type = 'button'; c.className = 'dcard' + (settings.drone === id ? ' on' : '');
+      if (P.lock && !achHas(P.lock)) { c.className = 'dcard locked'; c.disabled = true; c.innerHTML = '<h4>' + P.name + '<small>Locked</small></h4><p>Win a championship season to unlock this drone.</p>'; dr.appendChild(c); continue; }
       const lab = ['Thrust', 'Agility', 'Speed'];
       c.innerHTML = '<h4>' + P.name + '<small>' + P.tag + '</small></h4><p>' + P.desc + '</p><div class="bars">' + P.stats.map((v, i) => '<span>' + lab[i] + '</span><div class="bar"><i style="width:' + Math.round(v * 100) + '%"></i></div>').join('') + '</div>';
       c.addEventListener('click', () => { settings.drone = id; settings.tilt = P.cam.tilt; settings.fov = P.cam.fov; settings.angle = P.maxAngle; Object.assign(settings, P.rt); saveSettings(); if (map) { applyDrone(); respawn(true); } buildSettings(); });
@@ -4738,6 +4763,13 @@ const PhoneApps = (() => {
 'use strict';
 /* ===== Bots (bis zu 5 Computer-Piloten) und Mods ===== */
 const BOT_NAMES = ['Falke', 'Blitz', 'Viper', 'Nova', 'Echo'], BOT_COLS = ['#ff4040', '#35d6ff', '#7dff5c', '#ffd23a', '#c26bff'];
+/* pilot personalities: aggressive pilots go faster into corners and take more risk, clean pilots are precise but a bit slower */
+const PERS = {
+  aggressive: { label: 'Aggressive', spd: 1.06, lim: 1.12, miss: 1.7, wob: 1.35 },
+  clean: { label: 'Clean', spd: 0.97, lim: 0.95, miss: 0.35, wob: 0.55 },
+  steady: { label: 'Steady', spd: 1, lim: 1, miss: 1, wob: 1 }
+};
+const BOT_PERS = ['clean', 'aggressive', 'aggressive', 'clean', 'steady'];
 const SKILLS = [['Beginner', 0.55], ['Advanced', 0.78], ['Pro', 1.0]];
 const Bots = (() => {
   let spec = 0, list = [], path = null, tagBox = null, lbEl = null, lbT = 0, go = false, trail = null, trailN = 0, skillIdx = 1;
@@ -4780,6 +4812,31 @@ const Bots = (() => {
     for (let k = 1; k <= n; k++) { _a.copy(a).lerp(b2, k / n); if (solid(_a, r)) { b2.copy(_a); return true; } }
     return false;
   }
+  /* bots bump into each other and into the player: light touches push apart, hard hits crash (like a real mid-air) */
+  const _n = new V3(), _rv = new V3(); let bumpCd = 0;
+  function contacts(dt) {
+    bumpCd -= dt; const live = list.filter(b => !b.crash && b.vel && (b.s >= 0 || b.v > 0.5));
+    for (let i = 0; i < live.length; i++) for (let j = i + 1; j < live.length; j++) {
+      const a = live[i], c = live[j], d = a.cur.distanceTo(c.cur); if (d > 0.65 || d < 1e-4) continue;
+      _n.copy(a.cur).sub(c.cur).divideScalar(d); const rel = _rv.copy(a.vel).sub(c.vel).length();
+      a.cur.addScaledVector(_n, (0.65 - d) / 2); c.cur.addScaledVector(_n, -(0.65 - d) / 2);
+      if (rel > 7) { _res.n.copy(_n); _res.depth = 0; startCrash(a); _res.n.copy(_n).negate(); startCrash(c); }
+      else { const k = _rv.dot(_n); if (k < 0) { a.vel.addScaledVector(_n, -k * 0.6); c.vel.addScaledVector(_n, k * 0.6); } if (bumpCd <= 0) { bumpCd = 0.4; bumpSound(a.cur, rel); } }
+    }
+    if (typeof drone === 'undefined' || drone.crashed || Spectate.on || !armed) return;
+    for (const b of live) {
+      const d = b.cur.distanceTo(drone.pos); if (d > 0.55 || d < 1e-4) continue;
+      _n.copy(b.cur).sub(drone.pos).divideScalar(d); const rel = _rv.copy(b.vel).sub(drone.vel).length();
+      b.cur.addScaledVector(_n, 0.55 - d);
+      const k = _rv.dot(_n); if (k < 0) { drone.vel.addScaledVector(_n, k * 0.7); b.vel.addScaledVector(_n, -k * 0.5); }
+      drone.w.x += (Math.random() - 0.5) * rel * 1.5; drone.w.z += (Math.random() - 0.5) * rel * 1.5;
+      if (rel > 7) { _res.n.copy(_n); _res.depth = 0; startCrash(b); }
+      if (rel > 10) { forceCrash(); UI.toast('Mid-air with ' + b.name + '!', 'warn'); }
+      else { if (settings.real.damage) for (let m = 0; m < 4; m++) drone.dmg[m] = Math.min(1, drone.dmg[m] + rel * 0.012); if (bumpCd <= 0) { bumpCd = 0.4; UI.toast('Bumped into ' + b.name, 'warn'); } }
+      Sound.thud(clamp(rel, 2, 9)); shake = Math.max(shake, Math.min(0.06, rel * 0.006)); UI.vibrate(40); if (!Ach.has('bump')) Ach.unlock('bump');
+    }
+  }
+  function bumpSound(p, rel) { const dc = camera ? p.distanceTo(camera.position) : 99; if (dc < 50) Sound.thud(clamp(rel, 1.5, 6) * clamp(1.1 - dc / 50, 0.15, 1)); }
   function startCrash(b) {
     const n = _res.n; b.crash = { t: 0, ground: 0 }; b.crashes++;
     /* crashed here before? next time fly this part carefully (centre line, precise, slower) */
@@ -4910,13 +4967,14 @@ const Bots = (() => {
     const sp = map.spawn, fx = -Math.sin(sp.yaw), fz = -Math.cos(sp.yaw), rx = Math.cos(sp.yaw), rz = -Math.sin(sp.yaw);
     const base = PROFILES.nazgul; const sk = SKILLS[skillIdx][1];
     for (let i = 0; i < n; i++) {
+      const R = (C.roster && C.roster[i]) || {}, name = R.name || BOT_NAMES[i], col = R.col || BOT_COLS[i], pers = PERS[R.pers || BOT_PERS[i]] || PERS.steady;
       const side = (i % 2 ? 1 : -1) * (1 + Math.floor(i / 2) * 1.0 + 0.4) * 2.4, back = -1.5 - Math.floor(i / 2) * 1.2;
       const x = sp.pos.x + rx * side + fx * back, z = sp.pos.z + rz * side + fz * back;
-      const P = Object.assign({}, base, { color: new THREE.Color(BOT_COLS[i]).getHex(), ledCol: new THREE.Color(BOT_COLS[i]).getHex(), ledOn: true, noEnv: true });
+      const P = Object.assign({}, base, { color: new THREE.Color(col).getHex(), ledCol: new THREE.Color(col).getHex(), ledOn: true, noEnv: true });
       const model = buildDroneModel(P); model.scale.setScalar(2.6); scene.add(model);
-      const tag = document.createElement('div'); tag.className = 'tag'; tag.style.borderColor = BOT_COLS[i]; const nm = document.createElement('b'); nm.textContent = BOT_NAMES[i]; const ds = document.createElement('span'); tag.append(nm, ds); tagBox.appendChild(tag);
+      const tag = document.createElement('div'); tag.className = 'tag'; tag.style.borderColor = col; const nm = document.createElement('b'); nm.textContent = name; const ds = document.createElement('span'); tag.append(nm, ds); tagBox.appendChild(tag);
       const g0 = path.pts[0], app = Math.hypot(g0[0] - x, g0[2] - z) + 4;
-      list.push({ i, name: BOT_NAMES[i], col: BOT_COLS[i], model, tag, ds, sx: x, sz: z, sy: world.groundHeight(x, z) + 0.12, app, s: -app, v: 0, delay: 0.2 + Math.random() * 1.1, skill: sk * (0.93 + Math.random() * 0.1), off: (i % 2 ? 1 : -1) * (0.5 + i * 0.3), yaw: sp.yaw, roll: 0, pitch: 0, cur: new V3(x, world.groundHeight(x, z) + 0.12, z), lastYaw: sp.yaw, prog: -1, ph: Math.random() * 6,
+      list.push({ i, name, col, pers, model, tag, ds, sx: x, sz: z, sy: world.groundHeight(x, z) + 0.12, app, s: -app, v: 0, delay: 0.2 + Math.random() * 1.1, skill: (R.skill || sk) * (0.93 + Math.random() * 0.1), off: (i % 2 ? 1 : -1) * (0.5 + i * 0.3), yaw: sp.yaw, roll: 0, pitch: 0, cur: new V3(x, world.groundHeight(x, z) + 0.12, z), lastYaw: sp.yaw, prog: -1, ph: Math.random() * 6,
         crash: null, crashes: 0, avoid: new V3(), avoidT: new V3(), esc: new V3(), seeing: false, miss: false, err: new V3(), errT: new V3(), errC: 0, spin: new V3(), q: new THREE.Quaternion(), u: 0, p0: new V3() });
       model.position.copy(list[i].cur);
     }
@@ -4947,12 +5005,12 @@ const Bots = (() => {
       let vT = 0;
       if (running) {
         const i = b.s >= 0 ? sample(b.s) : 0, lim = b.s >= 0 ? path.lim[i] : 18;
-        vT = Math.min(34 * b.skill, lim * b.skill) * (0.96 + 0.04 * Math.sin(t * 0.5 + b.ph));
+        vT = Math.min(34 * b.skill * b.pers.spd, lim * b.pers.lim * b.skill) * (0.96 + 0.04 * Math.sin(t * 0.5 + b.ph));
         if (b.seeing && !b.miss) vT = Math.min(vT, 9);
         const careful = b.careS != null && b.s < b.careS; if (careful) vT *= 0.6; else if (b.careS != null) { b.careS = null; b.care = Math.max(0, (b.care || 0) - 1); }
         b.v += clamp(vT - b.v, -22 * dt, 11 * dt); b.s += b.v * dt;
         /* pilot imprecision: a slowly drifting error on the line (beginners wobble more and can clip a gate) */
-        b.errC -= dt; if (b.errC <= 0) { b.errC = 0.8 + Math.random() * 1.4; const A = careful ? 0.05 : WOBBLE[skillIdx]; b.errT.set((Math.random() - 0.5) * 2 * A, (Math.random() - 0.5) * A, (Math.random() - 0.5) * 2 * A); }
+        b.errC -= dt; if (b.errC <= 0) { b.errC = 0.8 + Math.random() * 1.4; const A = careful ? 0.05 : WOBBLE[skillIdx] * b.pers.wob; b.errT.set((Math.random() - 0.5) * 2 * A, (Math.random() - 0.5) * A, (Math.random() - 0.5) * 2 * A); }
         b.err.lerp(b.errT, Math.min(1, dt * 1.2));
       }
       const dtc = Math.min(dt, 0.05);
@@ -4979,7 +5037,7 @@ const Bots = (() => {
            obstacle is passed. Gates are flown through, not dodged. Sometimes a pilot reacts too late (more often for beginners). */
         const hard = velBlocked(b) || (b.s >= 0 && lineBlocked(b, b.avoid));
         if (hard) {
-          if (!b.seeing) { b.seeing = true; b.miss = b.careS == null && Math.random() < MISS[skillIdx]; }
+          if (!b.seeing) { b.seeing = true; b.miss = b.careS == null && Math.random() < MISS[skillIdx] * b.pers.miss; }
           if (!b.miss) {
             if (b.s < 0) { if (b.avoidT.y < 12) b.avoidT.y += 6 * dtc; }
             else if (lineBlocked(b, b.avoidT)) planDodge(b);
@@ -5002,6 +5060,7 @@ const Bots = (() => {
       const u2 = running ? 0.5 + b.v / 70 : (go ? 0.12 : 0); b.u = u2; const pr = b.model.userData.props; for (let k = 0; k < 4; k++) { pr[k].pg.rotation.y += pr[k].dir * (u2 * 90 + 3) * dt; propState(pr[k], u2); }
       b.prog = botProg(b);
     }
+    contacts(dt);
     lbT -= dt; if (lbT <= 0) { lbT = 0.3; board(); }
   }
   function board() {
@@ -5042,7 +5101,7 @@ const Bots = (() => {
     c.quaternion.copy(b.model.quaternion).multiply(_q.setFromAxisAngle(new V3(1, 0, 0), (settings.tilt + 15) * DEG)); return true;
   }
   function at(s, out) { evalPath(s, 0, out, _D); return out; }
-  return { cam, at, rank: botProg, get go() { return go; }, set go(v) { go = v; }, get list() { return list; }, get path() { return path; }, get spec() { return spec; }, set spec(v) { spec = v; }, nameOf: i => (list[i] ? list[i].name : ''), spawn, clear, restart, update, render, trailUpdate, trailClear, get count() { return list.length; } };
+  return { cam, at, contacts, rank: botProg, get go() { return go; }, set go(v) { go = v; }, get list() { return list; }, get path() { return path; }, get spec() { return spec; }, set spec(v) { spec = v; }, nameOf: i => (list[i] ? list[i].name : ''), spawn, clear, restart, update, render, trailUpdate, trailClear, get count() { return list.length; } };
 })();
 
 'use strict';
@@ -5136,7 +5195,8 @@ function liveryList() {
     ['galaxy', 'Galaxy', 'loop', { frameCol: '#1a1033', color: '#8a5cff', propCol: '#2b1a55', ledCol: '#c86bff' }],
     ['lava', 'Lava', 'style5k', { frameCol: '#1a0a06', color: '#ff4a12', propCol: '#ff8a1f', ledCol: '#ff3300' }],
     ['ice', 'Ice', 'night', { frameCol: '#d8eef7', color: '#3fc3ff', propCol: '#a8e4ff', ledCol: '#7fe0ff' }],
-    ['police', 'Interceptor', 'speed120', { frameCol: '#0e1626', color: '#2a6bff', propCol: '#f2f2f2', ledCol: '#ff2a2a' }]
+    ['police', 'Interceptor', 'speed120', { frameCol: '#0e1626', color: '#2a6bff', propCol: '#f2f2f2', ledCol: '#ff2a2a' }],
+    ['champion', 'Champion', 'champion', { frameCol: '#111111', color: '#f5c542', propCol: '#ffffff', ledCol: '#ffd700' }]
   ];
 }
 function liveryApply(P) {
@@ -5191,7 +5251,11 @@ const Ach = (() => {
     ['story24', 'Top courier', 'Earn all 24 story stars'],
     ['school', 'Graduate', 'Finish every flight school lesson'],
     ['builder', 'Track builder', 'Save a custom track with at least 5 gates'],
-    ['share', 'Course designer', 'Share a track code']
+    ['share', 'Course designer', 'Share a track code'],
+    ['bump', 'Rubbing is racing', 'Bump into a bot in mid-air'],
+    ['spectator', 'Director', 'Watch a full bot race in spectator mode'],
+    ['champ1', 'Race winner', 'Win a championship race'],
+    ['champion', 'Champion', 'Win a championship season']
   ];
   const load = (k, d) => { try { return Object.assign(d, JSON.parse(localStorage.getItem(k) || '{}')); } catch (e) { return d; } };
   const stats = load('fpv.stats', { takeoffs: 0, gates: 0, laps: 0, dist: 0, air: 0, maxSpd: 0, night: 0, rain: 0, tricks: 0 });
@@ -5492,8 +5556,8 @@ const Env = (() => {
   let night = false, rainLvl = 0, storm = false, rain = null, rainN = 0, stars = null, moon = null, head = null, boltT = 8, boltF = 0, thunderT = -1, baseHemi = 0, inside = false;
   const tmp = new V3(), cdir = new V3();
   const TOD = [['auto', 'Map default'], ['day', 'Day'], ['sunset', 'Sunset'], ['night', 'Night']], WX = [['clear', 'Clear'], ['fog', 'Fog'], ['rain', 'Rain'], ['storm', 'Storm']];
-  const tod = () => (curOpts.daily && curOpts.daily.tod) || settings.tod || 'auto';
-  const wx = () => (curOpts.daily && curOpts.daily.weather) || settings.weather || 'clear';
+  const tod = () => (curOpts.daily && curOpts.daily.tod) || (curOpts.env && curOpts.env.tod) || settings.tod || 'auto';
+  const wx = () => (curOpts.daily && curOpts.daily.weather) || (curOpts.env && curOpts.env.weather) || settings.weather || 'clear';
   function ensure() {
     if (stars) return;
     const n = 1400, pos = new Float32Array(n * 3), r = mulberry32(99);
@@ -5946,7 +6010,7 @@ const Spectate = (() => {
     if (!shown && res.length && (res.length === L() || raceT - res[0].fin > 30)) { shown = true; setTimeout(result, 1500); }
   }
   function result() {
-    if (!on) return; const R = rankList(), m = map.def ? map.def.name : '';
+    if (!on) return; Ach.unlock('spectator'); const R = rankList(), m = map.def ? map.def.name : '';
     Result.show({ title: 'Race finished', sub: (curOpts.track ? curOpts.track.name + ' · ' : '') + m + ' · ' + laps + ' lap' + (laps === 1 ? '' : 's'), big: 'Winner: ' + R[0].name,
       lines: R.map((b, i) => (i + 1) + '. ' + b.name + ' · ' + (b.fin != null ? fmtTime(b.fin) : 'DNF') + (b.best != null ? ' · best lap ' + fmtTime(b.best) : '') + ' · ' + b.crashes + ' crash' + (b.crashes === 1 ? '' : 'es')),
       buttons: [['Watch again', restart, true], ['Other race', () => { toMenu(); openScreen(); }], ['Menu', toMenu]] });
@@ -5994,6 +6058,98 @@ const Spectate = (() => {
   return { begin, end, frame, key, init, onBotCrash, openScreen, restart, get on() { return on; }, get cockpit() { return on && CAMS[cam] === 'Cockpit'; }, get target() { return tgt; }, get cam() { return CAMS[cam]; }, setCam, setTgt };
 })();
 
+/* ---------- Championship: a season of 6 races against fixed rivals with points, rivals improve from race to race ---------- */
+const Champ = (() => {
+  const EVENTS = [
+    { name: 'Opening Grand Prix', map: 'track', laps: 3 },
+    { name: 'Forest Fog Trophy', map: 'forest', laps: 3, weather: 'fog' },
+    { name: 'Warehouse Sprint', map: 'hall', laps: 5 },
+    { name: 'Canyon Sunset Cup', map: 'canyon', laps: 2, tod: 'sunset' },
+    { name: 'Rainy Factory Run', map: 'factory', laps: 2, weather: 'rain' },
+    { name: 'City Night Final', map: 'city', laps: 3, tod: 'night' }
+  ];
+  const RIV = [
+    { name: 'Viper', col: '#7dff5c', pers: 'aggressive', k: 0.05 }, { name: 'Falke', col: '#ff4040', pers: 'clean', k: 0.03 }, { name: 'Blitz', col: '#35d6ff', pers: 'aggressive', k: 0.01 },
+    { name: 'Nova', col: '#ffd23a', pers: 'clean', k: -0.01 }, { name: 'Echo', col: '#c26bff', pers: 'steady', k: -0.03 }
+  ];
+  const PTS = [25, 18, 15, 12, 10, 8];
+  const load = () => { try { const o = JSON.parse(localStorage.getItem('fpv.champ') || 'null'); if (o && o.pts && Array.isArray(o.res)) return o; } catch (e) { } return null; };
+  let S = load(), clock = 0, running = false, done = false, pending = null, diffSel = (S && S.diff) || 'rookie';
+  const save = () => Store.set('fpv.champ', JSON.stringify(S));
+  const mapName = id => (MAPS.find(m => m.id === id) || { name: id }).name;
+  const cond = e => [e.tod === 'night' ? 'Night' : e.tod === 'sunset' ? 'Sunset' : '', e.weather === 'fog' ? 'Fog' : e.weather === 'rain' ? 'Rain' : ''].filter(Boolean).join(' · ');
+  function fresh(diff) { S = { diff, idx: 0, pts: { You: 0 }, res: [] }; RIV.forEach(r => { S.pts[r.name] = 0; }); save(); }
+  function roster(i) { const base = S.diff === 'pro' ? 0.8 : 0.56, ramp = (S.diff === 'pro' ? 0.035 : 0.03) * i; return RIV.map(r => ({ name: r.name, col: r.col, pers: r.pers, skill: clamp(base + ramp + r.k, 0.45, 1.06) })); }
+  const table = () => Object.keys(S.pts).map(n => ({ n, p: S.pts[n] })).sort((a, b) => b.p - a.p || (a.n === 'You' ? -1 : 1));
+  function start() {
+    if (!S || S.idx >= EVENTS.length) return; const e = EVENTS[S.idx];
+    startMap(e.map, { race: true, champ: { idx: S.idx, laps: e.laps }, env: { tod: e.tod || 'day', weather: e.weather || 'clear' }, champBots: { count: 5, skill: S.diff === 'pro' ? (S.idx >= 3 ? 2 : 1) : 0, roster: roster(S.idx) } });
+  }
+  function begin() { clock = 0; running = false; done = false; pending = null; const e = EVENTS[curOpts.champ.idx]; setTimeout(() => UI.toast('Race ' + (curOpts.champ.idx + 1) + '/' + EVENTS.length + ': ' + e.name + ' · ' + e.laps + ' laps', 'go'), 600); }
+  function update(dt) {
+    if (!curOpts.champ || done) return;
+    if (Bots.go) running = true; else if (running) { running = false; clock = 0; }
+    if (!running) return; clock += dt; const L = Bots.path ? Bots.path.L : 0, laps = curOpts.champ.laps; if (!L) return;
+    for (const b of Bots.list) if (b.fin == null && b.s >= laps * L) { b.fin = clock; if (!Bots.list.some(x => x !== b && x.fin != null)) UI.toast(b.name + ' wins the race!', 'warn'); }
+  }
+  function onLap() { if (curOpts.champ && !done && race.lap >= curOpts.champ.laps) finish(); }
+  function finish() {
+    done = true; const e = EVENTS[curOpts.champ.idx], me = { n: 'You', t: clock, fin: true };
+    const rows = Bots.list.map(b => ({ n: b.name, t: b.fin, fin: b.fin != null && b.fin <= clock, prog: b.prog, pers: b.pers.label }));
+    const order = [...rows.filter(r => r.fin).sort((a, b) => a.t - b.t)]; const pos = order.length + 1; order.push(me); order.push(...rows.filter(r => !r.fin).sort((a, b) => b.prog - a.prog));
+    pending = { order: order.map(r => r.n), pos };
+    const last = curOpts.champ.idx === EVENTS.length - 1, pr = S.pts;
+    const lines = order.map((r, i) => (i + 1) + '. ' + r.n + (r.fin ? ' · ' + fmtTime(r.t) : ' · still racing') + ' · +' + PTS[i] + ' pts');
+    const after = Object.assign({}, pr); order.forEach((r, i) => { after[r.n] = (after[r.n] || 0) + PTS[i]; });
+    const sp = Object.keys(after).sort((a, b) => after[b] - after[a]).indexOf('You') + 1;
+    lines.push('Season after this race: ' + after.You + ' pts · P' + sp);
+    setTimeout(() => Result.show({ title: 'Race ' + (curOpts.champ.idx + 1) + '/' + EVENTS.length + ' · ' + e.name, sub: mapName(e.map) + ' · ' + e.laps + ' laps', big: pos === 1 ? 'You win!' : 'P' + pos,
+      lines, buttons: [last ? ['Final standings', () => { commit(); toMenu(); openScreen(); }, true] : ['Next race', () => { commit(); UI.show(null); start(); }, true], ['Retry race', () => { pending = null; UI.show(null); start(); }], ['Season overview', () => { commit(); toMenu(); openScreen(); }]] }), 900);
+  }
+  function commit() {
+    if (!pending || !S) return; pending.order.forEach((n, i) => { S.pts[n] = (S.pts[n] || 0) + PTS[i]; }); S.res.push({ pos: pending.pos }); S.idx++;
+    if (pending.pos === 1) Ach.unlock('champ1');
+    if (S.idx >= EVENTS.length) { S.won = table()[0].n === 'You'; if (S.won) Ach.unlock('champion'); }
+    pending = null; save(); tile();
+  }
+  function tile() {
+    const el = $('m-champ-s'); if (!el) return;
+    if (!S) el.textContent = '6 races against rivals, points and unlocks';
+    else if (S.idx >= EVENTS.length) el.textContent = (S.won ? 'Champion! ' : 'Season over · ') + 'start a new season';
+    else { const t = table(); el.textContent = 'Race ' + (S.idx + 1) + '/6 · you are P' + (t.findIndex(r => r.n === 'You') + 1) + ' · ' + S.pts.You + ' pts'; }
+  }
+  function openScreen() {
+    const ev = $('ch-events'); ev.innerHTML = '';
+    EVENTS.forEach((e, i) => {
+      const d = document.createElement('div'); d.className = 'chev' + (S && i === S.idx ? ' next' : '') + (S && i < S.idx ? ' done' : '');
+      const b = document.createElement('b'); b.textContent = (i + 1) + '. ' + e.name; const sp = document.createElement('span'); sp.textContent = mapName(e.map) + ' · ' + e.laps + ' laps' + (cond(e) ? ' · ' + cond(e) : '');
+      const r = document.createElement('em'); r.textContent = S && S.res[i] ? 'P' + S.res[i].pos + ' · +' + PTS[S.res[i].pos - 1] + ' pts' : S && i === S.idx ? 'Next' : ''; d.append(b, sp, r); ev.appendChild(d);
+    });
+    const tb = $('ch-table'); tb.innerHTML = '';
+    if (S) table().forEach((r, i) => {
+      const row = document.createElement('div'); row.className = 'lbrow' + (r.n === 'You' ? ' me' : ''); const a = document.createElement('span'); a.className = 'lbpos'; a.textContent = (i + 1) + '.';
+      const rv = RIV.find(x => x.name === r.n), b = document.createElement('span'); b.className = 'lbname'; b.textContent = r.n; if (rv) b.style.color = rv.col;
+      const dd = document.createElement('span'); dd.className = 'lbdrone'; dd.textContent = rv ? PERS[rv.pers].label : 'Pilot';
+      const c = document.createElement('span'); c.className = 'lbtime'; c.textContent = r.p + ' pts'; row.append(a, b, dd, c); tb.appendChild(row);
+    });
+    else { const p = document.createElement('p'); p.className = 'menu-foot'; p.textContent = 'No season started yet. Pick a difficulty and start.'; tb.appendChild(p); }
+    const over = !S || S.idx >= EVENTS.length;
+    $('ch-sub').textContent = !S ? 'Six races, five rivals, one title' : over ? (S.won ? 'You are the champion! Apex 5″ and the Champion livery are unlocked.' : 'Season over. Try again for the title.') : (S.diff === 'pro' ? 'Pro' : 'Rookie') + ' season · race ' + (S.idx + 1) + ' of 6';
+    $('ch-go').hidden = over; if (!over) $('ch-go').textContent = 'Start race ' + (S.idx + 1) + ': ' + EVENTS[S.idx].name;
+    $('ch-new').classList.toggle('primary', over);
+    $('ch-diff').querySelectorAll('button').forEach(x => x.classList.toggle('on', x.dataset.v === diffSel));
+    UI.show('champ');
+  }
+  function init() {
+    $('m-champ').addEventListener('click', openScreen); $('ch-back').addEventListener('click', () => UI.show('menu'));
+    $('ch-go').addEventListener('click', start);
+    $('ch-new').addEventListener('click', () => { if (S && S.idx > 0 && S.idx < EVENTS.length && !confirm('Start a new season? Your current points are lost.')) return; fresh(diffSel); tile(); openScreen(); });
+    $('ch-diff').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; diffSel = b.dataset.v; openScreen(); });
+    tile();
+  }
+  return { init, begin, update, onLap, openScreen, start, get state() { return S; }, EVENTS };
+})();
+
 const Fx = (() => {
   let fsT = 0, failsafe = false, alertKind = '';
   function alert(text, cls) { const el = $('alert'); if (!text) { if (!el.hidden) el.hidden = true; alertKind = ''; return; } el.hidden = false; if (el.textContent !== text) el.textContent = text; const k = 'osdalert' + (cls ? ' ' + cls : ''); if (el.className !== k) el.className = k; alertKind = cls || 'x'; }
@@ -6002,11 +6158,12 @@ const Fx = (() => {
     if (!opts.online && !opts.story && !opts.daily && !opts.edit && !opts.track && opts.race === undefined && settings.gm === 'style') Tricks.startRun();
     if (opts.edit) Editor.begin(opts.edit);
     if (opts.spectate) Spectate.begin();
+    if (opts.champ) Champ.begin();
     Daily.tile();
   }
   function end() { Spectate.end(); Editor.end(); Tricks.stopRun(); Turtle.off(); Env.off(); failsafe = false; alert(''); $('split').hidden = true; $('style-box').hidden = true; Ach.save(); Daily.tile(); }
   function update(dt) {
-    Replay.record(dt); Ghost.update(dt); Tricks.update(dt); Turtle.update(); Editor.update(); Env.update(dt);
+    Replay.record(dt); Champ.update(dt); Ghost.update(dt); Tricks.update(dt); Turtle.update(); Editor.update(); Env.update(dt);
     Ach.tick(dt, { night: Env.night, rain: Env.raining });
     /* failsafe: link lost -> motors off */
     if (settings.real.failsafe && !drone.crashed && (armed || failsafe)) {
@@ -6025,11 +6182,11 @@ const Fx = (() => {
   }
   function hudStatic() { Tricks.hud(); if (Editor.on) $('edbar').hidden = false; }
   function onGate() { Ach.onGate(); }
-  function onLap(lt, best) { Ach.onLap(); if (curOpts.daily && race.lap === 1) Daily.onLap(lt); }
+  function onLap(lt, best) { Ach.onLap(); if (curOpts.daily && race.lap === 1) Daily.onLap(lt); Champ.onLap(); }
   function onRespawn() { Replay.clear(); Tricks.reset(); fsT = 0; failsafe = false; }
   function onCrash() { }
   function init() {
-    Replay.init(); Tracks.init(); Daily.init(); Spectate.init();
+    Replay.init(); Tracks.init(); Daily.init(); Spectate.init(); Champ.init();
     $('b-turtle').addEventListener('click', Turtle.toggle);
     $('m-school').addEventListener('click', () => Story.openList('school'));
     $('m-style').addEventListener('click', () => { settings.gm = 'style'; saveSettings(); $('seg-gm').querySelectorAll('button').forEach(x => x.classList.toggle('on', x.dataset.v === 'style')); UI.toast('Freestyle selected: pick a map below', 'go'); const c = $('cards'); if (c && c.scrollIntoView) c.scrollIntoView({ behavior: 'smooth' }); });
