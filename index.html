@@ -564,6 +564,7 @@ body.atelier .trickpop b { font-family: var(--serif); }
 .edbar .chipbtn { min-height: 38px; padding: 6px 12px; font-size: 13px; } .edbar .edinfo { width: 100%; text-align: center; font: 600 12px var(--mono); color: var(--muted); }
 .replaybar { position: absolute; left: 50%; bottom: calc(14px + var(--safe-b)); transform: translateX(-50%); z-index: 8; display: flex; align-items: center; gap: 8px; padding: 8px 12px; border-radius: 16px; background: rgba(8, 12, 18, .82); border: 1px solid var(--line); width: min(860px, 96vw); }
 .replaybar input[type=range] { flex: 1; min-width: 60px; } .replaybar b { font: 700 14px var(--mono); min-width: 44px; }
+body.onspec #sticks, body.onspec .zone, body.onspec #ah-wrap, body.onspec #afx, body.onspec .osd-tl, body.onspec .osd-r, body.onspec .osd-bc, body.onspec #sk { display: none; }
 body.replaying #sticks, body.replaying .zone, body.replaying #ah-wrap, body.replaying #afx { display: none; }
 body.spectating #hud > *:not(#bottags):not(#botlb):not(#toast) { display: none !important; }
 body.spectating #sticks, body.spectating .zone, body.spectating #afx { display: none; }
@@ -581,6 +582,8 @@ body.spectating #botlb { top: calc(16px + var(--safe-t)) !important; }
 .phs { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 6px 14px; } .phs label { display: flex; flex-direction: column; font: 600 12px var(--mono); color: var(--muted); }
 #ph-filters button.on, #rp-video.rec { background: var(--accent); color: #000; }
 .ptools { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; } .ptools .btn { padding-left: 6px; padding-right: 6px; }
+.onmbox { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); padding: 18px 24px; border-radius: 16px; background: rgba(8,12,18,.88); border: 1px solid var(--accent); font: 600 15px var(--mono); display: flex; flex-direction: column; gap: 6px; pointer-events: none; z-index: 5; }
+.onmbox b { font-size: 20px; color: var(--accent); } .spec-chk { display: flex; gap: 8px; align-items: center; font-weight: 600; margin-top: 6px; }
 .tnrow { display: flex; gap: 12px; align-items: center; justify-content: space-between; text-align: left; padding: 10px 12px; border-radius: 12px; background: rgba(255,255,255,.05); }
 .tnrow small, .trsec small { display: block; color: var(--muted); font-size: 12px; } .tnrow label { display: flex; gap: 8px; align-items: center; font-weight: 600; }
 .trsec { display: flex; flex-direction: column; gap: 8px; text-align: left; padding-top: 6px; border-top: 1px solid rgba(255,255,255,.1); }
@@ -646,6 +649,7 @@ body.atelier .replaybar { border-radius: 6px; background: rgba(8, 20, 16, .88); 
       </div>
       <div id="split" class="split" hidden></div>
       <div id="sec-hud" class="sechud" hidden></div>
+      <div id="onm-box" class="onmbox" hidden></div>
       <div id="style-box" class="stylebox" hidden><div class="sb-row"><span class="sb-l">SCORE</span><b id="sb-score">0</b><span id="sb-time" class="sb-t">1:30</span></div><div id="sb-combo" class="sb-combo"></div></div>
       <div id="edbar" class="edbar" hidden></div>
     </div>
@@ -731,7 +735,7 @@ body.atelier .replaybar { border-radius: 6px; background: rgba(8, 20, 16, .88); 
       <div id="on-start" class="rows">
         <div class="field"><label for="on-name"><span>Your name</span></label><input id="on-name" class="txt" type="text" maxlength="12" autocomplete="off" autocapitalize="words" spellcheck="false"><small>Max. 12 characters. Others see it above your drone.</small></div>
         <div class="field"><div class="lbl"><span>Create room</span></div><small>You get a 4-character code for your friends and pick the map and laps.</small><button class="btn primary big" id="on-create" type="button">Create room</button></div>
-        <div class="field" style="grid-column: 1 / -1"><label for="on-code-in"><span>Join: paste room code or invite code</span></label><textarea id="on-code-in" class="txt codebox" rows="2" placeholder="4-character room code (server) or long invite code (no server)" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea><button class="btn primary big" id="on-join" type="button">Join</button><small>Short code: connects through the matchmaking server. Long code from the host: connects without a server. You then get a reply code here that you send to the host.</small>
+        <div class="field" style="grid-column: 1 / -1"><label for="on-code-in"><span>Join: paste room code or invite code</span></label><textarea id="on-code-in" class="txt codebox" rows="2" placeholder="4-character room code (server) or long invite code (no server)" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea><button class="btn primary big" id="on-join" type="button">Join</button><label class="spec-chk"><input type="checkbox" id="on-spec"> Join as spectator (watch only)</label><small>Short code: connects through the matchmaking server. Long code from the host: connects without a server. You then get a reply code here that you send to the host.</small>
           <div id="on-ans-wrap" hidden style="margin-top:6px;display:flex;flex-direction:column;gap:8px"><label for="on-ans-out"><span>Your reply code (send it to the host)</span></label><textarea id="on-ans-out" class="txt codebox" rows="3" readonly spellcheck="false"></textarea><div class="chiprow"><button class="chipbtn" id="on-ans-copy" type="button">Copy</button><button class="chipbtn" id="on-ans-share" type="button">Share</button></div></div></div>
       </div>
       <div id="on-start2" class="rows" style="margin-top:14px">
@@ -748,7 +752,7 @@ body.atelier .replaybar { border-radius: 6px; background: rgba(8, 20, 16, .88); 
         </div>
         <div class="rows" id="on-host-ctl" style="margin-top:14px">
           <div class="field"><label for="on-map"><span>Map</span></label><select id="on-map" class="txt"></select></div>
-          <div class="field"><label for="on-mode"><span>Mode</span></label><select id="on-mode" class="txt"><option value="race">Race (gates, leaderboard)</option><option value="free">Free flight together</option></select></div>
+          <div class="field"><label for="on-mode"><span>Mode</span></label><select id="on-mode" class="txt"><option value="race">Race (gates, leaderboard)</option><option value="free">Free flight together</option><option value="tag">Tag (catch each other, 3 min)</option><option value="style">Freestyle battle (90 s, best trick score)</option><option value="relay">Team relay (Orange vs Blue)</option></select></div>
           <div class="field"><label for="on-laps"><span>Laps</span></label><select id="on-laps" class="txt"><option value="1">1</option><option value="3">3</option><option value="5">5</option></select></div>
           <div class="field"><button class="btn primary big" id="on-go" type="button">Start race</button></div>
         </div>
@@ -3038,6 +3042,7 @@ function onCamChange() {
 }
 const canWatchBots = () => !armed || drone.crashed || drone.pos.y - world.groundHeight(drone.pos.x, drone.pos.z) < 1.5;
 function cycleCam() {
+  if (OnModes.spec && Online.inGame) { OnModes.next(); return; }
   const nb = Bots.count;
   if (camMode === 2 && nb > 0) { if (canWatchBots()) { camMode = 3; Bots.spec = 0; UI.toast('Bot view: watch from the bots\' cockpit. Tap the camera button for the next bot.'); } else { UI.toast('Land or disarm to watch the bots.', 'warn'); camMode = 0; } }
   else if (camMode === 3) { if (Bots.spec + 1 < nb) Bots.spec++; else camMode = 0; }
@@ -3087,6 +3092,7 @@ function stepSim(dt) {
   const i0 = Input.read(dt);
   const inp = { roll: i0.roll, pitch: i0.pitch, yaw: i0.yaw, thr: i0.thr, mode: settings.fmode, battery: settings.battery, disarm: !armed || Online.locked || Fx.failsafe, angleMax: settings.angle, crashMul: settings.tough, propwash: settings.real.propwash, turtle: Turtle.on,
     rt: { rpC: settings.rpC, rpM: settings.rpM, rpE: settings.rpE, yC: settings.yC, yM: settings.yM, yE: settings.yE } };
+  if (OnModes.hold) inp.disarm = true;
   lastInp = inp; updateWind(); Online.tick(dt);
   acc += dt; let n = 0;
   while (acc >= SIM_H && n < 40) {
@@ -3152,7 +3158,7 @@ function renderFrame(dt) {
   }
   Online.render(dt); Story.render(); Bots.render(); Fx.render(dt);
   { const ls = ledApply(model, performance.now() / 1000, settings.led); ledLight.position.set(d.pos.x, d.pos.y - 0.045, d.pos.z); ledLight.color.copy(ls.c); ledLight.intensity = Math.min(1.5, ls.k) * 1.8; }
-  updateCamera(dt);
+  updateCamera(dt); OnModes.camera(dt);
   sky.position.copy(camera.position);
   if (sun.visible) {
     sun.position.copy(d.pos).addScaledVector(sunDir, 170); sun.target.position.copy(d.pos);
@@ -3929,7 +3935,7 @@ const Online = (() => {
     } catch (e) { status('Invite code invalid: ' + (e && e.message || 'Error'), true); }
   }
   function attachGuest(conn) {
-    hostConn = conn; conn.on('open', () => sendTo(hostConn, { t: 'hello', name: myName(), drone: settings.drone, look: lookOf() }));
+    hostConn = conn; conn.on('open', () => sendTo(hostConn, { t: 'hello', name: myName(), drone: settings.drone, look: lookOf(), spec: !!$('on-spec').checked }));
     conn.on('data', onClientData);
     conn.on('close', () => { if (active) { status('The host left the room.', true); toLobbyScreen(); leave(true); } });
     conn.on('error', netError);
@@ -3942,7 +3948,7 @@ const Online = (() => {
   function emit(m, except) { /* Host: an alle; Client: an den Host (der verteilt) */
     if (isHost) conns.forEach(c => { if (c !== except) sendTo(c, m); }); else sendTo(hostConn, m);
   }
-  const plist = () => players.map(p => ({ i: p.i, name: p.name, drone: p.drone, look: p.look || null }));
+  const plist = () => players.map(p => ({ i: p.i, name: p.name, drone: p.drone, look: p.look || null, spec: !!p.spec }));
   function broadcastPlayers() { emit({ t: 'players', players: plist() }); renderLobby(); }
 
   /* ---------- Raum erstellen / beitreten ---------- */
@@ -3988,7 +3994,7 @@ const Online = (() => {
     if (m.t === 'hello') {
       if (players.length >= MAXP) { sendTo(c, { t: 'full' }); setTimeout(() => c.close(), 200); return; }
       let i = 0; while (players.some(p => p.i === i)) i++;
-      c.pi = i; conns.set(i, c); players.push({ i, name: sanitize(m.name), drone: PROFILES[m.drone] ? m.drone : 'nazgul', look: cleanLook(m.look) });
+      c.pi = i; conns.set(i, c); players.push({ i, name: sanitize(m.name), drone: PROFILES[m.drone] ? m.drone : 'nazgul', look: cleanLook(m.look), spec: !!m.spec });
       sendTo(c, { t: 'welcome', you: i, cfg, players: plist(), inGame }); broadcastPlayers();
       if (inGame) sendTo(c, { t: 'start', cfg, late: true });
       return;
@@ -4012,6 +4018,7 @@ const Online = (() => {
     if (m.t === 's') { const r = getRemote(m.i); if (!r) return; r.tp.set(m.p[0], m.p[1], m.p[2]); r.tq.set(m.q[0], m.q[1], m.q[2], m.q[3]); r.u = m.u; r.armed = m.a; r.crashed = m.c; r.seen = performance.now(); if (!r.init) { r.pos.copy(r.tp); r.quat.copy(r.tq); r.init = true; } }
     else if (m.t === 'prog') { prog.set(m.i, { lap: m.lap, g: m.g, best: m.best, fin: m.fin, ts: Date.now() }); }
     else if (m.t === 'bye') { removeRemote(m.i); prog.delete(m.i); }
+    else OnModes.msg(m);
   }
 
   /* ---------- Lobby-Oberfläche ---------- */
@@ -4027,11 +4034,11 @@ const Online = (() => {
       const row = document.createElement('div'); row.className = 'prow';
       const d = document.createElement('i'); d.className = 'dot'; d.style.background = PAL[p.i % PAL.length];
       const n = document.createElement('b'); n.textContent = p.name + (p.i === myIdx ? ' (du)' : '') + (p.i === 0 ? ' · Host' : '');
-      const s = document.createElement('span'); s.textContent = p.drone === 'custom' ? 'Custom copter' : (PROFILES[p.drone] || PROFILES.nazgul).name;
+      const s = document.createElement('span'); s.textContent = p.spec ? '👁 Spectator' : (p.drone === 'custom' ? 'Custom copter' : (PROFILES[p.drone] || PROFILES.nazgul).name);
       row.append(d, n, s); box.appendChild(row);
     });
     $('on-host-ctl').hidden = !isHost; $('on-wait').hidden = isHost;
-    $('on-wait').textContent = 'Wait until the host starts the race. Map: ' + (MAPS.find(m => m.id === cfg.map) || MAPS[0]).name + (cfg.track ? ' · track “' + String(cfg.track.name || '').slice(0, 24) + '”' : '') + ' · ' + cfg.laps + ' laps';
+    $('on-wait').textContent = 'Wait until the host starts. Mode: ' + ($('on-mode').querySelector('option[value="' + cfg.mode + '"]') || { textContent: cfg.mode }).textContent + ' · Map: ' + (MAPS.find(m => m.id === cfg.map) || MAPS[0]).name + (cfg.track ? ' · track “' + String(cfg.track.name || '').slice(0, 24) + '”' : '') + ' · ' + cfg.laps + ' laps';
     if (isHost) {
       const m = $('on-map'); if (!m.children.length) { MAPS.forEach(mp => { const o = document.createElement('option'); o.value = mp.id; o.textContent = mp.name; m.appendChild(o); }); Tracks.load().forEach(t => { const o = document.createElement('option'); o.value = 'trk:' + t.id; o.textContent = 'Own track: ' + t.name; m.appendChild(o); }); }
       m.value = cfg.track ? 'trk:' + cfg.track.id : cfg.map; $('on-mode').value = cfg.mode; $('on-laps').value = String(cfg.laps);
@@ -4046,7 +4053,7 @@ const Online = (() => {
   function hostStart() { hostCfgChanged(); inGame = true; emit({ t: 'start', cfg }); startRace(); }
   function startRace() {
     inGame = true; finished = false; prog.clear();
-    const tr = cfg.track ? Tracks.clean(cfg.track) : null; startMap(tr ? tr.map : cfg.map, { race: cfg.mode === 'race', online: true, track: tr || undefined });
+    const tr = cfg.track ? Tracks.clean(cfg.track) : null; startMap(tr ? tr.map : cfg.map, { race: cfg.mode === 'race' || cfg.mode === 'relay', online: true, track: tr || undefined });
   }
 
   /* ---------- Fremde Drohnen ---------- */
@@ -4072,7 +4079,7 @@ const Online = (() => {
     players.forEach(p => { if (p.i !== myIdx) getRemote(p.i); });
     locked = true; cd = 3.99; cdShown = -1; sendT = 0; armed = false; UI.armLabel();
     $('lb').hidden = false;
-    sendProg();
+    sendProg(); OnModes.begin();
   }
   function tick(dt) {
     if (!active) return;
@@ -4081,8 +4088,8 @@ const Online = (() => {
       if (cd <= 0) { locked = false; UI.toast('GO!', 'go'); Sound.beep(1320, 0.4, 0.3); armed = true; UI.armLabel(); Sound.armTune(); }
       else if (n !== cdShown) { cdShown = n; UI.toast(String(n), 'warn'); Sound.beep(660, 0.15, 0.25); }
     }
-    sendT += dt;
-    if (sendT >= 1 / 15) {
+    sendT += dt; OnModes.update(dt);
+    if (sendT >= 1 / 15 && !OnModes.spec) {
       sendT = 0; const d = drone, q = d.q, u = (d.u[0] + d.u[1] + d.u[2] + d.u[3]) / 4, r2 = v => Math.round(v * 100) / 100, r3 = v => Math.round(v * 1000) / 1000;
       emit({ t: 's', i: myIdx, p: [r2(d.pos.x), r2(d.pos.y), r2(d.pos.z)], q: [r3(q.x), r3(q.y), r3(q.z), r3(q.w)], u: r2(u), a: armed ? 1 : 0, c: d.crashed ? 1 : 0 });
     }
@@ -4096,7 +4103,8 @@ const Online = (() => {
       r.pos.lerp(r.tp, k); r.quat.slerp(r.tq, k); r.model.position.copy(r.pos); r.model.quaternion.copy(r.quat);
       const pr = r.model.userData.props; for (let i = 0; i < 4; i++) { pr[i].pg.rotation.y += pr[i].dir * ((r.armed ? r.u : 0) * 90 + 3) * dt; propState(pr[i], r.armed ? r.u : 0); }
       const v = r.pos.clone().project(camera); if (v.z > 1 || Math.abs(v.x) > 1.05 || Math.abs(v.y) > 1.05) return;
-      const dist = r.pos.distanceTo(camera.position); r.tag.style.display = 'block'; r.ds.textContent = Math.round(dist) + ' m' + (r.crashed ? ' · crashed' : '');
+      const dist = r.pos.distanceTo(camera.position), itNow = OnModes.tagged(r.i); r.tag.style.display = 'block'; r.ds.textContent = (itNow ? 'IT · ' : '') + Math.round(dist) + ' m' + (r.crashed ? ' · crashed' : '');
+      r.tag.style.borderColor = itNow ? '#ff3b3b' : PAL[r.i % PAL.length];
       r.tag.style.transform = 'translate(' + ((v.x * 0.5 + 0.5) * w) + 'px,' + ((-v.y * 0.5 + 0.5) * h - 34) + 'px) translate(-50%,-100%)';
     });
   }
@@ -4108,6 +4116,7 @@ const Online = (() => {
   let finTime = 0;
   function onProgress() { if (!active || !inGame) return; sendProg(); }
   function onLap() {
+    if (active && inGame && cfg.mode === 'relay') { OnModes.onLap(); sendProg(); return; }
     if (!active || !inGame || finished || cfg.mode !== 'race') return;
     if (race.lap >= cfg.laps) { finished = true; finTime = simTime - race.t0; sendProg(); const rank = ranking().findIndex(r => r.i === myIdx) + 1; UI.toast('Finish! Place ' + rank + ' · ' + fmtTime(finTime), 'go'); Sound.beep(1568, 0.5, 0.3); }
     else sendProg();
@@ -4120,7 +4129,8 @@ const Online = (() => {
   function hudUpdate() {
     if (!active || !inGame) { $('lb').hidden = true; return; }
     $('lb').hidden = false; const box = $('lb'); box.innerHTML = '';
-    ranking().forEach((r, n) => {
+    if (OnModes.hud(box)) return;
+    ranking().filter(r => !(players.find(p => p.i === r.i) || {}).spec).forEach((r, n) => {
       const row = document.createElement('div'); row.className = 'lrow' + (r.i === myIdx ? ' me' : '');
       const dot = document.createElement('i'); dot.className = 'dot'; dot.style.background = PAL[r.i % PAL.length];
       const nm = document.createElement('b'); nm.textContent = (n + 1) + '. ' + r.name;
@@ -4135,7 +4145,7 @@ const Online = (() => {
     try { if (hostConn) hostConn.close(); } catch (e) { }
     try { if (peer) peer.destroy(); } catch (e) { }
     invites.forEach(c => { try { c.close(); } catch (e) { } }); invites.length = 0; manual = false; if ($('on-ans-wrap')) { $('on-ans-wrap').hidden = true; $('on-ans-out').value = ''; }
-    peer = null; hostConn = null; conns.clear(); clearRemotes(); prog.clear(); players = [];
+    peer = null; hostConn = null; conns.clear(); clearRemotes(); prog.clear(); players = []; OnModes.end();
     const was = active; active = false; inGame = false; isHost = false; locked = false; finished = false;
     $('lb').hidden = true; tagBox.innerHTML = '';
     $('on-start').hidden = false; $('on-start2').hidden = false; $('on-lobby').hidden = true;
@@ -4165,7 +4175,7 @@ const Online = (() => {
     const room = qs.get('room'); if (room) { $('on-code-in').value = room.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 4); UI.show('online'); }
   }
   try { init(); } catch (e) { console.error('Online-Init', e); }
-  return { afterLoad, tick, render, hudUpdate, onProgress, onLap, leave, get active() { return active; }, get locked() { return locked; }, get myIdx() { return myIdx; }, get count() { return players.length; }, get cfg() { return cfg; }, get inGame() { return inGame; }, createRoom, joinRoom, hostStart, players: () => players, prog };
+  return { afterLoad, tick, render, hudUpdate, onProgress, onLap, leave, get active() { return active; }, get locked() { return locked; }, get myIdx() { return myIdx; }, get count() { return players.length; }, get cfg() { return cfg; }, get inGame() { return inGame; }, get isHost() { return isHost; }, send: m => emit(m), remote: i => remotes.get(i), createRoom, joinRoom, hostStart, players: () => players, prog };
 })();
 window.__online = Online;
 
@@ -5333,6 +5343,9 @@ const Ach = (() => {
     ['bump', 'Rubbing is racing', 'Bump into a bot in mid-air'],
     ['friendghost', 'Ghost hunter', 'Load a ghost code from a friend'],
     ['photo', 'Shutterbug', 'Take a picture in photo mode'],
+    ['tagger', 'You\'re it!', 'Tag another pilot in online tag'],
+    ['tagwin', 'Untouchable', 'Win a round of online tag'],
+    ['relaywin', 'Team player', 'Win an online team relay'],
     ['director', 'Director', 'Export a replay as a video'],
     ['spectator', 'Director', 'Watch a full bot race in spectator mode'],
     ['champ1', 'Race winner', 'Win a championship race'],
@@ -5662,7 +5675,7 @@ const Tricks = (() => {
     $('sb-time').textContent = run.go ? Math.floor(rem / 60) + ':' + String(Math.floor(rem % 60)).padStart(2, '0') : 'take off to start';
     $('sb-combo').textContent = pending ? 'combo ×' + Math.min(chain, 10) + '  +' + pending : '';
   }
-  return { update, seen, startRun, stopRun, hud, reset: resetAcc, get run() { return run; } };
+  return { update, seen, startRun, stopRun, hud, reset: resetAcc, get run() { return run; }, get score() { return score + pending; } };
 })();
 
 /* ---------- Time of day and weather ---------- */
@@ -6800,6 +6813,130 @@ const Photo = (() => {
     cv.addEventListener('wheel', e => { e.preventDefault(); dist = clamp(dist * Math.exp(e.deltaY * 0.001), 0.6, 30); dirty = true; ui(); }, { passive: false });
   }
   return { place, post, enter, exit, init, fromPause, get on() { return on; }, touch() { dirty = true; } };
+})();
+
+/* ---------- Online game modes: tag, freestyle battle, team relay, watch-only spectators ---------- */
+const OnModes = (() => {
+  const TAG_DUR = 180, TAG_R = 2.4, TEAMS = [{ name: 'Orange', col: '#ff8a1f' }, { name: 'Blue', col: '#4da3ff' }];
+  let mode = 'race', it = -1, itSeq = 0, itT = {}, immune = 0, clock = 0, over = false, scores = {}, scT = 0;
+  let styleDone = false, relay = null, hold = false, specOn = false, specIdx = -1, specPos = new V3(), lastSent = 0;
+  const me = () => Online.myIdx, pilots = () => Online.players().filter(p => !p.spec);
+  const nameOf = i => { const p = Online.players().find(x => x.i === i); return p ? p.name : '?'; };
+  const teamOf = i => { const L = pilots().map(p => p.i).sort((a, b) => a - b); const k = L.indexOf(i); return k < 0 ? -1 : k % 2; };
+  const members = tm => pilots().map(p => p.i).sort((a, b) => a - b).filter(i => teamOf(i) === tm);
+  function begin() {
+    const cfg = Online.cfg; mode = cfg.mode || 'race'; over = false; $('onm-box').hidden = true; clock = 0; scores = {}; scT = 0; itT = {}; it = -1; itSeq = 0; immune = 0; relay = null; hold = false; styleDone = false;
+    specOn = !!(Online.players().find(p => p.i === me()) || {}).spec; specIdx = -1;
+    document.body.classList.toggle('onspec', specOn);
+    if (specOn) { hold = true; UI.toast('Spectator: tap the camera button (C) to switch pilots', 'go'); }
+    if (mode === 'tag' && Online.isHost) { const P = pilots(); if (P.length) setIt(P[(Math.random() * P.length) | 0].i, true); }
+    if (mode === 'style' && !specOn) { Tricks.startRun(); }
+    if (mode === 'relay') {
+      const legs = Online.cfg.laps * Math.max(1, ...[0, 1].map(t => members(t).length));
+      relay = { legs, done: [0, 0], cur: [members(0)[0], members(1)[0]], fin: [null, null] };
+      hold = specOn || (relay.cur[0] !== me() && relay.cur[1] !== me());
+      if (!specOn && hold) UI.toast('Team ' + TEAMS[teamOf(me())].name + ': wait for your turn', 'warn');
+    }
+  }
+  function end() { mode = 'race'; relay = null; hold = false; specOn = false; document.body.classList.remove('onspec'); it = -1; $('onm-box').hidden = true; }
+  /* ----- tag ----- */
+  function setIt(i, local) {
+    itSeq++; it = i; immune = 3;
+    if (local) Online.send({ t: 'tag', it: i, seq: itSeq });
+    if (i === me()) { UI.toast('You are IT! Catch someone', 'bad'); Sound.beep(440, 0.3, 0.3); UI.vibrate(80); } else UI.toast(nameOf(i) + ' is it!', 'warn');
+  }
+  /* ----- messages from other pilots ----- */
+  function msg(m) {
+    if (m.t === 'tag') { if (m.seq >= itSeq) { itSeq = m.seq - 1; setIt(m.it, false); } }
+    else if (m.t === 'sc') scores[m.i] = m.s;
+    else if (m.t === 'relay' && relay) applyRelay(m);
+    else if (m.t === 'mend') finish(m.w);
+  }
+  /* ----- relay ----- */
+  function applyRelay(m) {
+    const tm = m.team; if (m.done <= relay.done[tm]) return;
+    relay.done[tm] = m.done; relay.cur[tm] = m.next; if (m.fin != null) relay.fin[tm] = m.fin;
+    if (relay.fin[tm] != null) UI.toast('Team ' + TEAMS[tm].name + ' finished! ' + fmtTime(relay.fin[tm]), 'go');
+    else if (m.next === me()) { hold = false; resetRace(); respawn(true); armed = true; UI.armLabel(); Sound.armTune(); UI.toast('Your leg! Go go go!', 'go'); }
+    else UI.toast(nameOf(m.next) + ' takes over for team ' + TEAMS[tm].name, '');
+    if (relay.fin[0] != null && relay.fin[1] != null) finish(relay.fin[0] <= relay.fin[1] ? 0 : 1);
+    else if (relay.fin[0] != null && !members(1).length) finish(0);
+  }
+  function onLap() {
+    if (mode !== 'relay' || !relay || hold) return;
+    const tm = teamOf(me()); if (tm < 0 || relay.cur[tm] !== me()) return;
+    const L = members(tm), done = relay.done[tm] + 1, next = L[done % L.length], fin = done >= relay.legs ? Math.round((simTime - relay.t0) * 100) / 100 : null;
+    const m = { t: 'relay', team: tm, done, next, fin };
+    hold = true; armed = false; UI.armLabel(); Online.send(m); applyRelay(m);
+    if (fin == null && next !== me()) UI.toast('Leg done! ' + nameOf(next) + ' flies next', 'go');
+  }
+  function finish(w) {
+    if (over) return; over = true;
+    let title = '', lines = [];
+    if (mode === 'tag') {
+      const R = pilots().map(p => ({ n: p.name, i: p.i, t: itT[p.i] || 0 })).sort((a, b) => a.t - b.t);
+      title = R.length ? R[0].n + ' wins tag!' : 'Tag over'; lines = R.map((r, k) => (k + 1) + '. ' + r.n + ' · it for ' + Math.round(r.t) + ' s');
+      if (R.length && R[0].i === me()) Ach.unlock('tagwin');
+    } else if (mode === 'style') {
+      const R = pilots().map(p => ({ n: p.name, i: p.i, s: scores[p.i] || 0 })).sort((a, b) => b.s - a.s);
+      title = R.length ? R[0].n + ' wins the battle!' : 'Battle over'; lines = R.map((r, k) => (k + 1) + '. ' + r.n + ' · ' + r.s.toLocaleString('en') + ' pts');
+    } else if (mode === 'relay') {
+      title = 'Team ' + TEAMS[w].name + ' wins the relay!'; lines = [0, 1].map(t => TEAMS[t].name + ': ' + (relay && relay.fin[t] != null ? fmtTime(relay.fin[t]) : 'did not finish') + ' · ' + members(t).map(nameOf).join(', '));
+      if (teamOf(me()) === w) Ach.unlock('relaywin');
+    }
+    hold = true; UI.toast(title, 'go'); Sound.beep(1568, 0.5, 0.3);
+    setTimeout(() => { const el = $('onm-box'); el.hidden = false; el.innerHTML = ''; const h = document.createElement('b'); h.textContent = title; el.appendChild(h); lines.forEach(l => { const d = document.createElement('div'); d.textContent = l; el.appendChild(d); }); }, 600);
+  }
+  /* ----- every frame ----- */
+  function update(dt) {
+    if (!Online.active || !Online.inGame || Online.locked) return;
+    if (mode === 'tag' && !over) {
+      clock += dt; if (it >= 0) itT[it] = (itT[it] || 0) + dt; immune = Math.max(0, immune - dt);
+      if (it === me() && immune <= 0 && !drone.crashed) {
+        for (const p of pilots()) { if (p.i === me()) continue; const r = Online.remote(p.i); if (r && r.init && !r.crashed && r.pos.distanceTo(drone.pos) < TAG_R) { setIt(p.i, true); Ach.unlock('tagger'); break; } }
+      }
+      if (clock >= TAG_DUR && Online.isHost) { Online.send({ t: 'mend', w: 0 }); finish(0); }
+    }
+    if (mode === 'style' && !specOn) {
+      scT += dt; const run = Tricks.run;
+      if (scT > 0.5) { scT = 0; scores[me()] = Tricks.score; Online.send({ t: 'sc', s: Tricks.score }); }
+      if (!run && !styleDone) { styleDone = true; scores[me()] = Tricks.score; Online.send({ t: 'sc', s: Tricks.score }); setTimeout(() => finish(0), 3500); } /* own run is over: battle table once the others are done too */
+    }
+    if (mode === 'relay' && relay && relay.t0 == null) relay.t0 = simTime;
+  }
+  /* leaderboard rows for the HUD; returns false when the normal race board should be used */
+  function hud(box) {
+    if (mode === 'race' || mode === 'free') return false;
+    const row = (col, a, b, mine) => { const r = document.createElement('div'); r.className = 'lrow' + (mine ? ' me' : ''); const d = document.createElement('i'); d.className = 'dot'; d.style.background = col; const n = document.createElement('b'); n.textContent = a; const s = document.createElement('span'); s.textContent = b; r.append(d, n, s); box.appendChild(r); };
+    if (mode === 'tag') {
+      const rem = Math.max(0, TAG_DUR - clock); row('#fff', 'TAG', Math.floor(rem / 60) + ':' + String(Math.floor(rem % 60)).padStart(2, '0'), false);
+      pilots().map(p => ({ p, t: itT[p.i] || 0 })).sort((a, b) => a.t - b.t).forEach(({ p, t }) => row(p.i === it ? '#ff3b3b' : '#666', (p.i === it ? '● ' : '') + p.name, Math.round(t) + ' s', p.i === me()));
+    } else if (mode === 'style') {
+      pilots().map(p => ({ p, s: scores[p.i] || 0 })).sort((a, b) => b.s - a.s).forEach(({ p, s }, k) => row('#ffd23f', (k + 1) + '. ' + p.name, s.toLocaleString('en'), p.i === me()));
+    } else if (mode === 'relay' && relay) {
+      [0, 1].forEach(t => { if (!members(t).length) return; row(TEAMS[t].col, TEAMS[t].name, relay.fin[t] != null ? fmtTime(relay.fin[t]) : relay.done[t] + '/' + relay.legs, teamOf(me()) === t); if (relay.fin[t] == null) row(TEAMS[t].col, '  ✈ ' + nameOf(relay.cur[t]), '', relay.cur[t] === me()); });
+    }
+    if (specOn) row('#fff', '👁 spectating', specIdx >= 0 ? nameOf(specIdx) : '', true);
+    return true;
+  }
+  /* ----- spectators: chase camera behind the chosen pilot ----- */
+  function next() { const L = pilots().map(p => p.i); if (!L.length) return; specIdx = L[(L.indexOf(specIdx) + 1) % L.length]; UI.toast('Watching ' + nameOf(specIdx)); }
+  const tmpF = new V3();
+  function camera_(dt) {
+    if (!specOn || !Online.inGame) return false;
+    if (specIdx < 0 || !Online.remote(specIdx)) next();
+    const r = Online.remote(specIdx); if (!r || !r.init) return false;
+    const f = tmpF.set(0, 0, -1).applyQuaternion(r.quat); f.y = 0; if (f.lengthSq() < 0.01) f.set(0, 0, -1); f.normalize();
+    const want = r.pos.clone().addScaledVector(f, -4.5); want.y += 1.6;
+    specPos.lerp(want, specPos.lengthSq() ? 1 - Math.exp(-dt * 5) : 1);
+    const gy = world.groundHeight(specPos.x, specPos.z) + 0.4; if (specPos.y < gy) specPos.y = gy;
+    camera.position.copy(specPos); camera.lookAt(r.pos); model.visible = false;
+    if (Math.abs(camera.fov - 70) > 0.1) { camera.fov = 70; camera.updateProjectionMatrix(); lastFov = -1; }
+    return true;
+  }
+  /* the 'it' drone gets a red halo */
+  function tagged(i) { return mode === 'tag' && i === it; }
+  return { begin, end, msg, onLap, update, hud, next, camera: camera_, tagged, get hold() { return hold; }, get spec() { return specOn; }, get mode() { return mode; } };
 })();
 
 const Fx = (() => {
