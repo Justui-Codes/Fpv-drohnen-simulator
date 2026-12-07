@@ -536,6 +536,49 @@ body.atelier .ring.on { border-color: var(--accent2); background: rgba(201, 164,
 body.atelier .knob { background: rgba(242, 236, 221, .85); } body.atelier .ring.on .knob { background: linear-gradient(180deg, #e6cb8f, #b8924a); box-shadow: 0 0 14px rgba(201, 164, 92, .6); }
 body.atelier .ringcap { color: var(--accent2); }
 
+
+/* ======================= Extras: freestyle, ghost splits, replay, editor, achievements, daily ======================= */
+.modes { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; margin: 0 0 18px; }
+.mode-tile { display: flex; flex-direction: column; gap: 3px; min-height: 76px; padding: 12px 14px; text-align: left; border-radius: 14px; border: 1px solid var(--line); background: rgba(255,255,255,.05); color: var(--ink); cursor: pointer; }
+.mode-tile b { font-size: 17px; } .mode-tile span { font-size: 13px; color: var(--muted); }
+.mode-tile:hover { border-color: var(--accent); } .mode-tile:active { transform: scale(.99); }
+.mode-tile.daily { border-color: var(--accent); background: linear-gradient(120deg, rgba(255,138,31,.16), rgba(255,255,255,.03)); }
+body.atelier .mode-tile { border-radius: 6px; background: linear-gradient(180deg, #11231d, #0c1a15); }
+body.atelier .mode-tile b { font-family: var(--serif); font-weight: 600; font-size: 18px; }
+body.atelier .mode-tile.daily { background: linear-gradient(120deg, rgba(201,164,92,.22), #0c1a15); }
+.split { padding: 4px 14px; border-radius: 10px; background: rgba(8, 12, 18, .7); border: 1px solid var(--line); font: 800 20px var(--mono); }
+.split.ahead { color: var(--go); border-color: var(--go); } .split.behind { color: var(--bad); border-color: var(--bad); }
+.stylebox { min-width: 230px; padding: 6px 14px 8px; border-radius: 14px; background: rgba(8, 12, 18, .66); border: 1px solid var(--line); text-align: center; }
+.sb-row { display: flex; gap: 10px; align-items: baseline; justify-content: center; } .sb-row b { font-size: 24px; } .sb-l { font-size: 10px; letter-spacing: .14em; color: var(--muted); } .sb-t { font-size: 15px; color: var(--muted); }
+.sb-combo { min-height: 18px; font: 700 14px var(--mono); color: var(--warn); }
+body.atelier .stylebox, body.atelier .split { border-radius: 4px; background: rgba(8, 20, 16, .7); }
+.trickpop { position: absolute; left: 50%; top: 40%; transform: translate(-50%, -50%) scale(.8); text-align: center; opacity: 0; pointer-events: none; transition: opacity .2s, transform .2s; }
+.trickpop.show { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+.trickpop b { display: block; font: 900 34px var(--font); color: #fff; letter-spacing: .02em; text-shadow: 0 2px 14px rgba(0,0,0,.8), 0 0 18px var(--accent); }
+.trickpop span { display: block; font: 800 18px var(--mono); color: var(--warn); }
+body.atelier .trickpop b { font-family: var(--serif); }
+.osdalert { position: absolute; left: 50%; bottom: calc(150px + var(--safe-b)); transform: translateX(-50%); padding: 6px 16px; border-radius: 10px; background: rgba(8, 12, 18, .7); border: 1px solid var(--warn); color: var(--warn); font: 800 16px var(--mono); letter-spacing: .08em; white-space: nowrap; }
+.osdalert.bad { border-color: var(--bad); color: var(--bad); animation: blink .7s steps(2) infinite; font-size: 26px; }
+.ibtn.turtle { border-color: var(--warn); color: var(--warn); } .ibtn.turtle.on { background: rgba(255, 210, 63, .25); }
+.edbar { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; max-width: min(620px, 74vw); padding: 6px; border-radius: 14px; background: rgba(8, 12, 18, .72); border: 1px solid var(--accent); font-family: var(--font); pointer-events: auto; }
+.edbar .chipbtn { min-height: 38px; padding: 6px 12px; font-size: 13px; } .edbar .edinfo { width: 100%; text-align: center; font: 600 12px var(--mono); color: var(--muted); }
+.replaybar { position: absolute; left: 50%; bottom: calc(14px + var(--safe-b)); transform: translateX(-50%); z-index: 8; display: flex; align-items: center; gap: 8px; padding: 8px 12px; border-radius: 16px; background: rgba(8, 12, 18, .82); border: 1px solid var(--line); width: min(860px, 96vw); }
+.replaybar input[type=range] { flex: 1; min-width: 60px; } .replaybar b { font: 700 14px var(--mono); min-width: 44px; }
+body.replaying #sticks, body.replaying .zone, body.replaying #ah-wrap, body.replaying #afx { display: none; }
+.rp-tag { font: 800 12px var(--mono); color: var(--bad); letter-spacing: .1em; animation: blink 1.2s steps(2) infinite; white-space: nowrap; }
+body.atelier .replaybar { border-radius: 6px; background: rgba(8, 20, 16, .88); border-color: var(--accent); }
+.rs-big { font: 900 44px var(--mono); color: var(--accent); } body.atelier .rs-big { font-family: var(--serif); color: var(--accent2); }
+.rs-lines { display: flex; flex-direction: column; gap: 4px; color: var(--muted); font: 600 14px var(--mono); max-height: 30vh; overflow: auto; }
+.trlist { display: flex; flex-direction: column; gap: 10px; }
+.trrow { display: grid; grid-template-columns: 1fr auto; gap: 8px 12px; align-items: center; padding: 12px 14px; border-radius: 12px; background: rgba(255,255,255,.05); border: 1px solid var(--line); }
+.trrow input { width: 100%; } .trrow small { color: var(--muted); grid-column: 1 / -1; } .trrow .chiprow { justify-content: flex-end; }
+.achlist { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 10px; margin-top: 14px; }
+.achrow { display: flex; flex-direction: column; gap: 4px; padding: 12px 14px; border-radius: 12px; background: rgba(255,255,255,.04); border: 1px solid var(--line); opacity: .55; }
+.achrow.on { opacity: 1; border-color: var(--accent); background: rgba(255, 138, 31, .08); } .achrow b { font-size: 15px; } .achrow span { font-size: 13px; color: var(--muted); } .achrow i { font-style: normal; font-size: 12px; color: var(--accent); }
+.achrow .bar { height: 4px; } body.atelier .achrow { border-radius: 6px; } body.atelier .achrow.on { background: linear-gradient(90deg, rgba(201,164,92,.16), transparent); }
+.toast.ach { color: var(--warn); border-color: var(--warn); }
+.ratecv { width: 100%; max-width: 420px; height: auto; aspect-ratio: 2 / 1; border-radius: 10px; background: rgba(0,0,0,.3); border: 1px solid var(--line); }
+@media (max-height: 560px) { .trickpop b { font-size: 26px; } .osdalert { bottom: calc(118px + var(--safe-b)); } }
 </style>
 </head>
 <body>
@@ -568,12 +611,16 @@ body.atelier .ringcap { color: var(--accent2); }
         <div class="rb-main"><span class="rb-l">LAP</span><b id="r-lap">1</b></div>
         <div class="rb-time"><b id="r-time">--:--.--</b><span id="r-best">Best --:--.--</span></div>
       </div>
+      <div id="split" class="split" hidden></div>
+      <div id="style-box" class="stylebox" hidden><div class="sb-row"><span class="sb-l">SCORE</span><b id="sb-score">0</b><span id="sb-time" class="sb-t">1:30</span></div><div id="sb-combo" class="sb-combo"></div></div>
+      <div id="edbar" class="edbar" hidden></div>
     </div>
     <div class="hud-tr">
       <button class="ibtn" id="b-batt" type="button" hidden aria-label="Charge battery"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><rect x="3" y="7" width="16" height="10" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><rect x="20" y="10" width="2" height="4" fill="currentColor"/><path d="M11 8l-3 5h3l-1 3 4-5h-3z" fill="currentColor"/></svg><span>Charge battery</span></button>
       <button class="ibtn" id="b-rec" type="button" hidden aria-label="GoPro recording"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><circle cx="12" cy="12" r="7" fill="#ff3b3b"/></svg><span id="rec-l">REC</span></button>
       <button class="ibtn" id="b-arm" type="button" aria-label="Arm motors"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M12 3v9M6.5 6.5a8 8 0 1 0 11 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span id="arm-l">ARM</span></button>
       <button class="ibtn" id="b-cam" type="button" aria-label="Change camera"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M4 8h3l1.5-2h7L17 8h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><circle cx="12" cy="13" r="3.4" fill="none" stroke="currentColor" stroke-width="1.8"/></svg><span id="cam-l">FPV</span></button>
+      <button class="ibtn turtle" id="b-turtle" type="button" hidden aria-label="Turtle mode: flip the copter over"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M4 15c0-4 3.6-7 8-7s8 3 8 7z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M7 15v3M17 15v3M20 13l2-1" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span id="turtle-l">Turtle</span></button>
       <button class="ibtn" id="b-respawn" type="button" aria-label="Restart"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M4 12a8 8 0 1 0 2.6-5.9M4 4v4h4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Reset</span></button>
       <button class="ibtn" id="b-pause" type="button" aria-label="Pause"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1" fill="currentColor"/><rect x="14" y="5" width="4" height="14" rx="1" fill="currentColor"/></svg><span>Pause</span></button>
     </div>
@@ -591,6 +638,8 @@ body.atelier .ringcap { color: var(--accent2); }
     <div id="lb" class="lb" hidden></div>
     <button id="phone-mini" class="phone-mini" type="button" hidden aria-label="Open phone with LED app"><i class="pm-screen"></i><i class="pm-dot"></i></button>
     <div id="warn" class="warn" hidden></div>
+    <div id="alert" class="osdalert" hidden></div>
+    <div id="trick-pop" class="trickpop"><b></b><span></span></div>
     <div id="toast" class="toast"></div>
     <div id="tips" class="tips" hidden></div>
     <div id="home-mk" class="home-mk"><div class="hm-ico">H</div><span class="hm-d"></span></div>
@@ -601,7 +650,7 @@ body.atelier .ringcap { color: var(--accent2); }
     <div class="crash-card">
       <div class="crash-t">CRASHED</div>
       <div class="crash-s" id="crash-s">Signal lost</div>
-      <div class="crash-btns"><button class="btn primary big" id="c-retry" type="button">Try again</button><button class="btn big" id="c-menu" type="button">Menu</button></div>
+      <div class="crash-btns"><button class="btn primary big" id="c-retry" type="button">Try again</button><button class="btn big" id="c-replay" type="button">Replay</button><button class="btn big" id="c-menu" type="button">Menu</button></div>
     </div>
   </div>
 
@@ -612,7 +661,7 @@ body.atelier .ringcap { color: var(--accent2); }
         <div><h1>FPV Drone Simulator</h1><p>Real flight physics · 7 maps · Touch controls</p></div>
       </div>
       <div class="menu-actions">
-        <div class="seg" id="seg-gm" role="group" aria-label="Game mode"><button type="button" data-v="free">Free flight</button><button type="button" data-v="race">Race</button></div>
+        <div class="seg" id="seg-gm" role="group" aria-label="Game mode"><button type="button" data-v="free">Free flight</button><button type="button" data-v="race">Race</button><button type="button" data-v="style">Freestyle</button></div>
         <button class="btn" id="m-lb" type="button">Leaderboard</button>
         <button class="btn" id="m-online" type="button">Play online with friends</button>
         <button class="btn" id="m-settings" type="button">Drone &amp; Settings</button>
@@ -623,6 +672,13 @@ body.atelier .ringcap { color: var(--accent2); }
       <button class="online-banner quick" id="m-quick" type="button"><span class="ob-t">▶ Quick start: fly now</span><span class="ob-s">Summer Meadow · learn the controls in 30 seconds</span><span class="ob-go">Fly</span></button>
       <button class="online-banner story" id="m-story" type="button"><span class="ob-t">Story mode: SkyCourier</span><span class="ob-s">Pick up and deliver packages, take photos, earn stars on missions</span><span class="ob-go">Go</span></button>
       <button class="online-banner" id="m-online2" type="button"><span class="ob-t">Play online with friends</span><span class="ob-s">Create a room or join with a code · Race up to 7 friends</span><span class="ob-go">Play</span></button>
+      <div class="modes">
+        <button class="mode-tile daily" id="m-daily" type="button"><b>Daily challenge</b><span id="m-daily-s">A new time trial every day</span></button>
+        <button class="mode-tile" id="m-school" type="button"><b>Flight school</b><span id="m-school-s">8 lessons: hover to power loop</span></button>
+        <button class="mode-tile" id="m-style" type="button"><b>Freestyle</b><span id="m-style-s">Flips, rolls, power loops: score combos in 90 s</span></button>
+        <button class="mode-tile" id="m-tracks" type="button"><b>Track builder</b><span>Place your own gates, share the code</span></button>
+        <button class="mode-tile" id="m-ach" type="button"><b>Achievements</b><span id="m-ach-s">Unlock liveries and parts</span></button>
+      </div>
       <div class="cards" id="cards"></div>
       <p class="menu-foot">Tip: throttle stick on the left, pitch on the right. In <b>Stable</b> mode the drone holds its height and attitude automatically. When you are ready, switch to <b>Angle</b> or <b>Acro</b>.</p>
     </div>
@@ -679,7 +735,7 @@ body.atelier .ringcap { color: var(--accent2); }
   </section>
 
   <section id="story" class="screen" hidden>
-    <header class="menu-head"><div><h2>Story: SkyCourier</h2><p style="margin:2px 0 0;color:var(--muted)" id="story-sum">0 stars</p></div><button class="btn" id="story-back" type="button">Back</button></header>
+    <header class="menu-head"><div><h2 id="story-h">Story: SkyCourier</h2><p style="margin:2px 0 0;color:var(--muted)" id="story-sum">0 stars</p></div><button class="btn" id="story-back" type="button">Back</button></header>
     <div class="scroll menu-body"><div class="cards" id="story-list"></div></div>
   </section>
   <section id="brief" class="screen center" hidden>
@@ -688,6 +744,39 @@ body.atelier .ringcap { color: var(--accent2); }
   <section id="storyres" class="screen center" hidden>
     <div class="panel"><h2 id="sr-t">Mission</h2><p id="sr-s" style="margin:0"></p><div id="sr-stars" style="font-size:44px;letter-spacing:.1em;color:var(--warn)"></div><p id="sr-i" style="margin:0;color:var(--muted);font:600 13px var(--mono)"></p><button class="btn primary big" id="sr-next" type="button">Next mission</button><button class="btn big" id="sr-retry" type="button">Retry</button><button class="btn big" id="sr-list" type="button">Mission list</button></div>
   </section>
+  <section id="result" class="screen center" hidden>
+    <div class="panel" style="max-width:min(560px,94vw)"><h2 id="rs-t">Result</h2><p id="rs-s" style="margin:0;color:var(--muted)"></p><div id="rs-big" class="rs-big"></div><div id="rs-lines" class="rs-lines"></div><div id="rs-btns" class="crash-btns" style="flex-wrap:wrap"></div></div>
+  </section>
+  <section id="tracks" class="screen" hidden>
+    <header class="menu-head"><div><h2>Track builder</h2><p style="margin:2px 0 0;color:var(--muted)">Build a race course on any map: fly there and place gates</p></div><button class="btn" id="tr-back" type="button">Back</button></header>
+    <div class="scroll set-body">
+      <div class="rows">
+        <div class="field"><label for="tr-map"><span>New track on map</span></label><select id="tr-map" class="txt"></select><button class="btn primary big" id="tr-new" type="button">Build new track</button><small>Fly to a spot, then tap “+ Gate” (or press E). The gate appears where the preview frame is. At least 3 gates.</small></div>
+        <div class="field"><label for="tr-code"><span>Import a track code</span></label><textarea id="tr-code" class="txt codebox" rows="2" placeholder="Paste a track code from a friend (FPVT1.…)" spellcheck="false" autocapitalize="off"></textarea><button class="btn big" id="tr-import" type="button">Import</button></div>
+      </div>
+      <div class="grp"><h3>Your tracks</h3><div id="tr-list" class="trlist"></div></div>
+    </div>
+  </section>
+  <section id="ach" class="screen" hidden>
+    <header class="menu-head"><div><h2>Achievements</h2><p style="margin:2px 0 0;color:var(--muted)" id="ach-sum">0 unlocked</p></div><button class="btn" id="ach-back" type="button">Back</button></header>
+    <div class="scroll set-body"><div id="ach-stats" class="gpstat"></div><div id="ach-list" class="achlist"></div><p class="menu-foot">Some achievements unlock liveries and upgrades. Find them under Drone &amp; Settings.</p></div>
+  </section>
+  <section id="daily" class="screen" hidden>
+    <header class="menu-head"><div><h2>Daily challenge</h2><p style="margin:2px 0 0;color:var(--muted)" id="dy-date"></p></div><button class="btn" id="dy-back" type="button">Back</button></header>
+    <div class="scroll set-body">
+      <div class="rows"><div class="field" style="grid-column:1/-1"><div class="lbl"><span id="dy-title">Today</span></div><div id="dy-spec" class="gpstat"></div><button class="btn primary big" id="dy-go" type="button">Fly the challenge</button><small>One lap, everyone gets the same map, drone, time of day and weather today. Mods and upgrades are off. Your best lap of the day counts; your ghost races you on every try.</small></div></div>
+      <div class="grp"><h3>Your last days</h3><div id="dy-hist" class="lbtable"></div></div>
+    </div>
+  </section>
+  <div id="replay" class="replaybar" hidden>
+    <span class="rp-tag">● REPLAY</span>
+    <button class="chipbtn" id="rp-play" type="button" aria-label="Play or pause">❚❚</button>
+    <button class="chipbtn" id="rp-speed" type="button">1×</button>
+    <button class="chipbtn" id="rp-cam" type="button">Chase</button>
+    <input id="rp-pos" type="range" min="0" max="1000" step="1" value="0" aria-label="Replay position">
+    <b id="rp-time">0:00</b>
+    <button class="chipbtn" id="rp-close" type="button">Close</button>
+  </div>
   <div id="flash" style="position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:6"></div>
 
   <section id="pause" class="screen center" hidden>
@@ -695,6 +784,7 @@ body.atelier .ringcap { color: var(--accent2); }
       <h2>Pause</h2>
       <button class="btn primary big" id="p-resume" type="button">Resume</button>
       <button class="btn big" id="p-batt" type="button">Charge battery</button>
+      <button class="btn big" id="p-replay" type="button">Replay (last 60 s)</button>
       <button class="btn big" id="p-restart" type="button">Restart</button>
       <button class="btn big" id="p-settings" type="button">Settings</button>
       <button class="btn big" id="p-menu" type="button">Main menu</button>
@@ -1068,6 +1158,7 @@ class Drone {
     this.soc = 1; this.volt = 16.6; this.amps = 0; this.vfac = 1; this.mah = 0;
     this.crashMul = 1; this.crashed = false; this.agl = 0; this.speed = 0; this.impact = 0; this.contact = false; this.grounded = false;
     this.thrFrac = 0; this.sat = false; this.near = []; this.onCrash = null; this.lastImpact = 0;
+    this.dmg = new Float32Array(4); this.hitS = new Float32Array(5); this.vibN = new V3(); this.wash = 0; this.washT = 0;
     this.setProfile(PROFILES.nazgul);
   }
   setProfile(P) {
@@ -1091,7 +1182,7 @@ class Drone {
     this.iRate.set(0, 0, 0); this.iAlt = 0; this.crashed = false;
     this.soc = 1; this.volt = this.P.cells * 4.15; this.vfac = 1; this.amps = 0; this.mah = 0;
     const hu = airborne ? Math.sqrt(1 / this.P.twr) : 0;
-    this.u.fill(hu); this.sat = false; this.impact = 0; this.lastImpact = 0;
+    this.u.fill(hu); this.sat = false; this.impact = 0; this.lastImpact = 0; this.dmg.fill(0); this.wash = 0;
   }
   /* Gaskurve für manuelle Modi: Stickmitte = Schwebegas */
   throttleFrac(s01) {
@@ -1109,7 +1200,7 @@ class Drone {
     const fwd = T.fwd.set(0, 0, -1).applyQuaternion(q);
     const hl = Math.hypot(fwd.x, fwd.z);
     if (hl > 0.25) this.heading.set(fwd.x / hl, 0, fwd.z / hl);
-    const cmd = [0, 0, 0, 0];
+    const cmd = [0, 0, 0, 0]; this.turtleTau = 0;
 
     if (!this.crashed) {
       const mode = inp.mode, rt = inp.rt;
@@ -1192,6 +1283,14 @@ class Drone {
         for (let i = 0; i < 4; i++) cmd[i] = clamp(base + d[i], 0, Tcap);
         if (!armed && Ttot === 0) for (let i = 0; i < 4; i++) cmd[i] = Math.min(cmd[i], Tcap * 0.02 + Math.max(0, d[i]));
       } else { this.sat = false; }
+      /* Turtle mode (Betaflight "flip over after crash"): two motors spin backwards and roll/pitch the upside-down copter back over */
+      this.turtleTau = 0; this.turtleAx = 0;
+      if (inp.turtle) {
+        /* torque fades out once the copter is past vertical: gravity lays it on its feet, it does not tumble over */
+        const useRoll = Math.abs(inp.roll) >= Math.abs(inp.pitch), st = useRoll ? inp.roll : inp.pitch, mag = clamp((Math.abs(st) - 0.15) / 0.85, 0, 1) * (upB.y < 0.35 ? 1 : 0);
+        this.turtleTau = -Math.sign(st) * mag; this.turtleAx = useRoll ? 2 : 0;
+        for (let i = 0; i < 4; i++) { const side = (useRoll ? QZ[i] : QX[i]) * Math.sign(st); cmd[i] = side > 0 ? Tcap * 0.3 * mag * mag : 0; }
+      }
     } else {
       this.thrFrac = 0; this.sat = false;
     }
@@ -1202,7 +1301,7 @@ class Drone {
     for (let i = 0; i < 4; i++) {
       const uc = Math.sqrt(clamp(cmd[i] / Tcap, 0, 1));
       this.u[i] += (uc - this.u[i]) * k;
-      const Ti = Tcap * this.u[i] * this.u[i];
+      const Ti = inp.turtle ? 0 : Tcap * this.u[i] * this.u[i] * (1 - 0.35 * this.dmg[i]);
       this.thrust[i] = Ti; Tsum += Ti; Tx += QX[i] * Ti; Tz += QZ[i] * Ti; Ty += YS[i] * Ti;
       amps += this.Imax * Math.pow(this.u[i], this.Iexp);
     }
@@ -1224,6 +1323,11 @@ class Drone {
       -P.drag[0] * vb.x * Math.abs(vb.x) - P.rotor * vb.x,
       Tsum - P.drag[1] * vb.y * Math.abs(vb.y),
       -P.drag[2] * vb.z * Math.abs(vb.z) - P.rotor * vb.z);
+    /* Propwash: sinking into the own rotor wash makes the copter wobble and lose lift; bent props vibrate */
+    this.wash = inp.propwash && !this.crashed ? clamp((-vb.y - 2.2) / 5, 0, 1) * clamp(Tsum / (Tcap * 4) * 3, 0, 1) : 0;
+    const vibK = this.wash * 75 + (this.dmg[0] + this.dmg[1] + this.dmg[2] + this.dmg[3]) * 9 * clamp(Tsum / (Tcap * 2), 0.2, 1);
+    if (vibK > 0) { const n = this.vibN; n.x += ((Math.random() * 2 - 1) - n.x) * 0.16; n.y += ((Math.random() * 2 - 1) - n.y) * 0.16; n.z += ((Math.random() * 2 - 1) - n.z) * 0.16; fb.y *= 1 - 0.18 * this.wash; }
+    if (this.turtleTau) fb.y -= Math.abs(this.turtleTau) * 2 * this.Tmax * 0.35;
     const acc = T.acc.copy(fb).applyQuaternion(q).multiplyScalar(this.invM); acc.y -= GRAV;
     /* Drehmomente */
     const Iw2 = T.Iw.set(this.Ix * w.x, this.Iy * w.y, this.Iz * w.z), gy2 = T.gy.copy(w).cross(Iw2);
@@ -1231,6 +1335,10 @@ class Drone {
       (a * Tx - gy2.x) * this.invI.x - 0.08 * w.x,
       (cq * Ty - gy2.y) * this.invI.y - 0.12 * w.y,
       (a * Tz - gy2.z) * this.invI.z - 0.08 * w.z);
+    if (vibK > 0) { al.x += this.vibN.x * vibK; al.y += this.vibN.y * vibK * 0.3; al.z += this.vibN.z * vibK; }
+    if (this.turtleTau) { /* reversed props push one side up; spin rate limited so the copter rolls over instead of tumbling */
+      const tq = this.turtleTau * 2 * this.Tmax * 0.7 * a, wa = this.turtleAx === 2 ? w.z : w.x, k = clamp((6 - Math.sign(tq) * wa) / 3, 0, 1);
+      if (this.turtleAx === 2) al.z += tq * k * this.invI.z; else al.x += tq * k * this.invI.x; }
     w.addScaledVector(al, dt);
     const wl = w.length(); if (wl > 70) w.multiplyScalar(70 / wl);
     const wl2 = w.length();
@@ -1243,20 +1351,20 @@ class Drone {
 
   /* Kollision: 5 Kugeln (Mitte + 4 Motoren/Props) gegen Welt, Impulsantwort mit Reibung */
   collide(world) {
-    const P = this.P, q = this.q, pr = P.pr; let maxImp = 0, ground = false, any = false;
+    const P = this.P, q = this.q, pr = P.pr; let maxImp = 0, ground = false, any = false; this.hitS.fill(0);
     for (let iter = 0; iter < 2; iter++) {
       world.collect(this.pos, this.rb, this.near);
       for (let s = 0; s < 5; s++) {
         _t.pw.copy(this.offs[s]).applyQuaternion(q).add(this.pos);
         if (world.hf.collide(_t.pw, pr, _res)) {
           const imp = this.resolve(_res, _t.pw, pr); any = true; if (_res.n.y > 0.6) ground = true;
-          if (imp > maxImp) maxImp = imp;
+          if (imp > maxImp) maxImp = imp; if (imp > this.hitS[s]) this.hitS[s] = imp;
         }
         for (let k = 0; k < this.near.length; k++) {
           _t.pw.copy(this.offs[s]).applyQuaternion(q).add(this.pos);
           if (this.near[k].collide(_t.pw, pr, _res)) {
             const imp = this.resolve(_res, _t.pw, pr); any = true; if (_res.n.y > 0.6) ground = true;
-            if (imp > maxImp) maxImp = imp;
+            if (imp > maxImp) maxImp = imp; if (imp > this.hitS[s]) this.hitS[s] = imp;
           }
         }
       }
@@ -1519,11 +1627,11 @@ class MapBuilder {
   }
   addGate(p, yaw, w, h, legs) {
     const t = 0.3, dep = 0.55, c = Math.cos(yaw), s = Math.sin(yaw);
-    const g = { pos: p.clone(), yaw, w, h, f: new V3(-s, 0, -c), r: new V3(c, 0, -s), meshes: [], idx: this.gates.length };
+    const g = { pos: p.clone(), yaw, w, h, f: new V3(-s, 0, -c), r: new V3(c, 0, -s), meshes: [], boxes: [], idx: this.gates.length };
     const bars = [[0, h / 2 + t / 2, w / 2 + t, t / 2], [0, -h / 2 - t / 2, w / 2 + t, t / 2], [-(w / 2 + t / 2), 0, t / 2, h / 2], [w / 2 + t / 2, 0, t / 2, h / 2]];
     for (const b of bars) {
       const wx = p.x + b[0] * c, wz = p.z - b[0] * s, wy = p.y + b[1];
-      this.world.addBox(wx, wy, wz, b[2], b[3], dep / 2, yaw);
+      g.boxes.push(this.world.addBox(wx, wy, wz, b[2], b[3], dep / 2, yaw));
       const m = new THREE.Mesh(new THREE.BoxGeometry(b[2] * 2, b[3] * 2, dep), this.gateMats.idle);
       m.position.set(wx, wy, wz); m.rotation.y = yaw; m.castShadow = true; this.group.add(m); g.meshes.push(m);
     }
@@ -1532,7 +1640,11 @@ class MapBuilder {
     g.setState = st => { g.state = st; for (const m of g.meshes) m.material = this.gateMats[st]; portal.material.opacity = st === 'next' ? 0.05 : 0; };
     if (legs) {
       const gh = this.world.groundHeight(p.x, p.z), yb = p.y - h / 2 - t;
-      if (yb - gh > 0.35) this.addBox(p.x, gh, p.z, 0.14, yb - gh, 0.14, yaw, [0.3, 0.32, 0.36]);
+      if (yb - gh > 0.35) { /* own mesh + body, so a custom track can remove the gate completely */
+        const lh = yb - gh; g.boxes.push(this.world.addBox(p.x, gh + lh / 2, p.z, 0.07, lh / 2, 0.07, yaw));
+        if (!MapBuilder.legMat) MapBuilder.legMat = new THREE.MeshStandardMaterial({ color: 0x4d5158, roughness: 0.8 });
+        const lm = new THREE.Mesh(new THREE.BoxGeometry(0.14, lh, 0.14), MapBuilder.legMat); lm.position.set(p.x, gh + lh / 2, p.z); lm.rotation.y = yaw; lm.castShadow = true; this.group.add(lm); g.legMesh = lm;
+      }
     }
     this.gates.push(g); return g;
   }
@@ -2236,6 +2348,7 @@ const Input = (() => {
     const kr = (keys.ArrowRight ? 1 : 0) - (keys.ArrowLeft ? 1 : 0), kp = (keys.ArrowUp ? 1 : 0) - (keys.ArrowDown ? 1 : 0);
     const ky = (keys.KeyD ? 1 : 0) - (keys.KeyA ? 1 : 0), kt = (keys.KeyW ? 1 : 0) - (keys.KeyS ? 1 : 0);
     roll += kr; pitch += kp; yaw += ky;
+    if (typeof Gyro !== 'undefined' && Gyro.on) { const g = Gyro.read(); roll += g.roll; pitch += g.pitch; }
     if (kt) {
       if (cfg.hold) st.thr = thr = clamp(st.thr + kt * 1.1 * dt, -1, 1);
       else thr = clamp(thr + kt, -1, 1);
@@ -2256,7 +2369,7 @@ const Input = (() => {
    Alles läuft über einen Bus, der auch die GoPro-Aufnahme speist. */
 const Sound = (() => {
   let ctx = null, master = null, bus = null, comp = null, verbSend = null, recDest = null, motors = [], windG = null, windBp = null, whoosh = null, on = true, ready = false;
-  let pitchScale = 1;
+  let pitchScale = 1, rainG = null;
   function noiseBuf(sec) {
     const b = ctx.createBuffer(1, ctx.sampleRate * sec, ctx.sampleRate), d = b.getChannelData(0); let last = 0;
     for (let i = 0; i < d.length; i++) { const w = Math.random() * 2 - 1; last = (last + 0.04 * w) / 1.04; d[i] = (w * 0.6 + last * 6 * 0.4); }
@@ -2291,6 +2404,10 @@ const Sound = (() => {
       const wn = ctx.createBufferSource(); wn.buffer = nb; wn.loop = true; wn.playbackRate.value = 0.6;
       windBp = ctx.createBiquadFilter(); windBp.type = 'bandpass'; windBp.frequency.value = 700; windBp.Q.value = 0.35; windG = ctx.createGain(); windG.gain.value = 0;
       wn.connect(windBp); windBp.connect(windG); windG.connect(bus); wn.start();
+      /* Rain: bright filtered noise, level set by the weather */
+      const rn = ctx.createBufferSource(); rn.buffer = nb; rn.loop = true; rn.playbackRate.value = 1.3;
+      const rhp = ctx.createBiquadFilter(); rhp.type = 'highpass'; rhp.frequency.value = 1800; rainG = ctx.createGain(); rainG.gain.value = 0;
+      rn.connect(rhp); rhp.connect(rainG); rainG.connect(bus); rn.start();
       ready = true;
     } catch (e) { ready = false; }
   }
@@ -2343,9 +2460,16 @@ const Sound = (() => {
     if (!recDest) { recDest = ctx.createMediaStreamDestination(); const g = ctx.createGain(); g.gain.value = 0.9; bus.connect(g); g.connect(recDest); }
     return recDest.stream;
   }
+  function rain(level) { if (ready && rainG) rainG.gain.setTargetAtTime(level * 0.22, ctx.currentTime, 0.4); }
+  function thunder(power) {
+    if (!ready || !on) return; const t = ctx.currentTime, s = ctx.createBufferSource(); s.buffer = noiseBuf(3);
+    const f = ctx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.setValueAtTime(900, t); f.frequency.exponentialRampToValueAtTime(90, t + 2.6);
+    const g = ctx.createGain(); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.9 * power, t + 0.08); g.gain.exponentialRampToValueAtTime(0.001, t + 2.9);
+    s.connect(f); f.connect(g); g.connect(comp); s.start(t);
+  }
   function suspend() { if (ctx && ctx.state === 'running') ctx.suspend(); }
   function resume() { if (ctx && ctx.state === 'suspended') ctx.resume(); }
-  return { init, setOn, setIndoor, setDrone, update, beep, armTune, disarmTune, buzzer, crash, thud, recStream, suspend, resume };
+  return { init, setOn, setIndoor, setDrone, update, beep, armTune, disarmTune, buzzer, crash, thud, recStream, suspend, resume, rain, thunder };
 })();
 
 'use strict';
@@ -2573,15 +2697,19 @@ function applyEnvironment(map) {
     u.sunDir.value.copy(sunDir); u.sunCol.value.set(c.sun.color);
     sun.color.set(c.sun.color); sun.intensity = c.sun.intensity;
   }
+  Env.apply(map);
 }
 
 'use strict';
 /* ===== Spiel-Logik ===== */
 const settings = Object.assign({
-  ver: 2, tough: 3.5, propfx: true, fixed: true, drone: 'nazgul', fmode: 'acro', fov: 108, tilt: 30, analog: false, theme: 'atelier', ah: true, autoarm: true, angle: 55, rpC: 200, rpM: 800, rpE: 0.3, yC: 180, yM: 600, yE: 0.2, quality: 1, sound: true, battery: true, wind: 1, layout: 2, gm: 'free'
+  ver: 2, tough: 3.5, propfx: true, fixed: true, drone: 'nazgul', fmode: 'acro', fov: 108, tilt: 30, analog: false, theme: 'atelier', ah: true, autoarm: true, angle: 55, rpC: 200, rpM: 800, rpE: 0.3, yC: 180, yM: 600, yE: 0.2, quality: 1, sound: true, battery: true, wind: 1, layout: 2, gm: 'free', tod: 'auto', weather: 'clear', ghost: true, livery: 'stock'
 }, (() => { try { return JSON.parse(localStorage.getItem('fpv.settings') || '{}'); } catch (e) { return {}; } })());
 settings.mods = Object.assign({ grav: 1, thr: 1, time: 1, infbat: false, big: false, trail: false }, settings.mods);
 settings.bots = Object.assign({ count: 0, skill: 1 }, settings.bots);
+settings.real = Object.assign({ propwash: true, damage: true, failsafe: false }, settings.real);
+settings.gyro = Object.assign({ on: false, sens: 1, inv: false }, settings.gyro);
+settings.parts = Object.assign({ antenna: false, props: false, lipo: false }, settings.parts);
 settings.pad = Object.assign({ mode: 'auto', thrMode: 'auto', dz: 0.06, rumble: true, custom: false, hideTouch: true }, settings.pad);
 settings.pad.map = Object.assign({ roll: { a: 2, inv: false }, pitch: { a: 3, inv: true }, yaw: { a: 0, inv: false }, thr: { a: 1, inv: true } }, settings.pad.map);
 settings.pad.btn = Object.assign({ arm: 0, reset: 3, cam: 2, mode: 1, phone: null, rec: null, charge: null, pause: 9 }, settings.pad.btn);
@@ -2592,6 +2720,14 @@ if (!PROFILES[settings.drone]) settings.drone = 'nazgul';
 if (!(settings.ver >= 2)) { settings.ver = 2; settings.fmode = 'acro'; settings.fixed = true; }
 function applyTheme() { try { const T = ['atelier', 'studio', 'neon', 'premium'], t = T.indexOf(settings.theme) >= 0 ? settings.theme : 'atelier'; T.forEach(n => document.body.classList.toggle(n, t === n)); } catch (e) { } }
 function saveSettings() { Store.set('fpv.settings', JSON.stringify(settings)); }
+/* Options of the running session (story, daily challenge, custom track, editor ...), set by startMap */
+let curOpts = {};
+const NO_MODS = { grav: 1, thr: 1, time: 1, infbat: false, big: false, trail: false };
+function mods() { return curOpts.daily ? NO_MODS : settings.mods; }
+function modsFair() { const M = mods(); return M.grav === 1 && M.thr === 1 && M.time === 1 && !M.infbat && !M.big; }
+function curDroneId() { return (curOpts.daily && curOpts.daily.drone) || settings.drone; }
+/* Key for best times and ghosts: map, custom track on a map, or today's daily challenge */
+function trackKey() { if (!map) return ''; if (curOpts.daily) return 'daily.' + curOpts.daily.date; return map.trackId ? map.id + '~' + map.trackId : map.id; }
 function loadBest(id) { try { const v = parseFloat(localStorage.getItem('fpv.best.' + id)); return isFinite(v) ? v : null; } catch (e) { return null; } }
 function saveBest(id, t) { Store.set('fpv.best.' + id, String(t)); }
 
@@ -2627,19 +2763,22 @@ addEventListener('orientationchange', () => setTimeout(resize, 250));
 /* ---------- Drohne ---------- */
 function rebuildModel() {
   if (model) { scene.remove(model); disposeObject(model); }
-  model = buildDroneModel(drone.P); scene.add(model);
+  model = buildDroneModel(liveryApply(drone.P)); scene.add(model);
 }
 /* GoPro-Montage macht jede Drohne 115 g schwerer */
 let payloadKg = 0;
 function effectiveProfile(P) {
-  const goproExtra = (P.gopro || !settings.gp.mounted) ? 0 : 0.115, extra = goproExtra + payloadKg;
+  const pa = curParts();
+  if (pa.props) P = Object.assign({}, P, { twr: P.twr * 1.06, hoverAmps: P.hoverAmps * 1.03 });
+  if (pa.lipo) P = Object.assign({}, P, { cap: P.cap * 1.3 });
+  const goproExtra = (P.gopro || !settings.gp.mounted) ? 0 : 0.115, extra = goproExtra + payloadKg + (pa.lipo ? 0.045 : 0);
   if (extra <= 0) return P;
   const m = P.mass + extra;
   return Object.assign({}, P, { mass: m, twr: P.twr * P.mass / m, hoverAmps: P.hoverAmps * Math.pow(m / P.mass, 1.5), gopro: P.gopro || !!settings.gp.mounted });
 }
-function setPayload(kg) { payloadKg = kg; drone.setProfile(effectiveProfile(PROFILES[settings.drone])); }
+function setPayload(kg) { payloadKg = kg; drone.setProfile(effectiveProfile(PROFILES[curDroneId()])); }
 function applyDrone() {
-  drone.setProfile(effectiveProfile(PROFILES[settings.drone])); Sound.setDrone(drone.P);
+  drone.setProfile(effectiveProfile(PROFILES[curDroneId()] || PROFILES.nazgul)); Sound.setDrone(drone.P);
   rebuildModel();
 }
 
@@ -2648,7 +2787,7 @@ function unloadMap() {
   Bots.clear(); if (!map) return; scene.remove(map.group); disposeObject(map.group); map = null; world = null; gates = [];
 }
 function startMap(id, opts) {
-  opts = opts || {}; modeOverride = opts.race === undefined ? null : (opts.race ? 'race' : 'free'); const wantOnline = !!opts.online;
+  opts = opts || {}; modeOverride = opts.race === undefined ? null : (opts.race ? 'race' : 'free'); const wantOnline = !!opts.online; curOpts = opts;
   Sound.init(); Sound.setOn(settings.sound);
   UI.show(null); $('loading').hidden = false; $('hud').hidden = true; state = 'loading';
   setTimeout(() => {
@@ -2659,13 +2798,16 @@ function startMap(id, opts) {
       map = def.build(); map.def = def; world = map.world; gates = map.gates;
       scene.add(map.group); applyEnvironment(map); applyQuality(); applyDrone(); Sound.setIndoor(!!map.cfg.indoor); buildHomeBeacon(); sigLQ = sigTarget = 100;
       world.indoor = !!map.cfg.indoor;
+      if (opts.track) Tracks.apply(opts.track);
       windDir = (map.id.length * 1.7) % 6.28;
       resetRace(); respawn(true); obsInit = false; camMode = camMode || 0; onCamChange();
-      if (!wantOnline && !opts.story) Bots.spawn(); Bots.restart();
-      if (!wantOnline && !opts.story) Coach.begin(); else Coach.end(false);
+      const solo = !wantOnline && !opts.story && !opts.daily && !opts.edit;
+      if (solo) Bots.spawn(); Bots.restart();
+      if (solo) Coach.begin(); else Coach.end(false);
       state = 'play'; $('hud').hidden = false; Input.configure({ layout: settings.layout, hold: settings.fmode !== 'stabil', fixed: settings.fixed });
       if (opts.story) Story.begin(opts.story); else Story.end();
-      UI.hudStatic(); if (wantOnline) Online.afterLoad(); else if (!opts.story) UI.showTips();
+      Fx.begin(opts);
+      UI.hudStatic(); if (wantOnline) Online.afterLoad(); else if (!opts.story && !opts.edit) UI.showTips();
       console.log('Map', id, 'built in', (performance.now() - t0).toFixed(0), 'ms;', world.items.length, 'collision bodies');
     } catch (err) {
       console.error(err); state = 'menu'; UI.show('menu'); UI.error(String(err && err.stack || err));
@@ -2674,33 +2816,34 @@ function startMap(id, opts) {
   }, 60);
 }
 function toMenu() {
-  Online.leave(true); Story.end(); modeOverride = null;
+  Online.leave(true); Story.end(); Fx.end(); modeOverride = null; curOpts = {};
   Bots.clear(); state = 'menu'; $('hud').hidden = true; $('crash').hidden = true; Sound.update(drone, 0, false); UI.show('menu'); UI.refreshBest();
 }
 
 /* ---------- Rennen ---------- */
 function resetRace() {
   race.on = (modeOverride || settings.gm) === 'race' && gates.length > 0; race.next = 0; race.started = false; race.lap = 0; race.lastGate = -1;
-  race.best = loadBest(map.id); race.last = null;
+  race.best = loadBest(trackKey()); race.last = null;
   gates.forEach(g => g.setState('idle'));
   if (race.on) gates[0].setState('next');
-  Bots.restart(); Bots.trailClear();
+  Bots.restart(); Bots.trailClear(); Ghost.reset();
 }
 function passGate() {
   const N = gates.length, g = gates[race.next];
   Sound.beep(880, 0.12, 0.22);
+  Fx.onGate();
   if (race.next === 0) {
-    if (!race.started) { race.started = true; race.t0 = simTime; race.lapStart = simTime; UI.toast('Go! Lap 1'); }
+    if (!race.started) { race.started = true; race.t0 = simTime; race.lapStart = simTime; UI.toast('Go! Lap 1'); Ghost.lapStart(); }
     else {
       const lt = simTime - race.lapStart; race.lap++; race.last = lt;
-      const best = race.best == null || lt < race.best;
-      if (best) { race.best = lt; if (settings.mods.grav === 1 && settings.mods.thr === 1 && settings.mods.time === 1 && !settings.mods.infbat && !settings.mods.big) saveBest(map.id, lt); }
-      const Mm = settings.mods, fair = Mm.grav === 1 && Mm.thr === 1 && Mm.time === 1 && !Mm.infbat && !Mm.big;
-      const rank = fair ? Board.add(map.id, lt, (PROFILES[settings.drone] || {}).name) : 0;
+      const prevBest = race.best, best = race.best == null || lt < race.best, fair = modsFair(), key = trackKey();
+      if (best) { race.best = lt; if (fair) saveBest(key, lt); }
+      const rank = fair && key === map.id ? Board.add(map.id, lt, (PROFILES[curDroneId()] || {}).name) : 0;
       UI.toast('Lap ' + race.lap + ': ' + fmtTime(lt) + (best ? '  ·  Best time!' : '') + (rank ? '  ·  Leaderboard #' + rank : '') + (fair ? '' : '  ·  (mods on: not ranked)'), best || rank === 1 ? 'go' : '');
+      Ghost.lapDone(lt, best && fair, prevBest); Fx.onLap(lt, best);
       race.lapStart = simTime; Sound.beep(1320, 0.28, 0.25);
     }
-  }
+  } else if (race.started) Ghost.split(race.next);
   if (race.next === 0 && race.lap > 0) Online.onLap();
   race.lastGate = race.next;
   if (race.next === N - 1) gates.forEach(x => x.setState('idle')); else g.setState('done');
@@ -2713,7 +2856,7 @@ function checkGate(a, b) {
   if (d0 < 0 && d1 >= 0) {
     const t = d0 / (d0 - d1), ix = a.x + (b.x - a.x) * t, iy = a.y + (b.y - a.y) * t, iz = a.z + (b.z - a.z) * t;
     const rel = (ix - g.pos.x) * g.r.x + (iz - g.pos.z) * g.r.z, ry = iy - g.pos.y;
-    const bk = settings.mods.big ? 2.2 : 1; if (Math.abs(rel) < g.w * bk / 2 && Math.abs(ry) < g.h * bk / 2) passGate();
+    const bk = mods().big ? 2.2 : 1; if (Math.abs(rel) < g.w * bk / 2 && Math.abs(ry) < g.h * bk / 2) passGate();
   }
 }
 
@@ -2729,11 +2872,11 @@ function respawn(initial) {
   if (!air && Online.active) { const off = (Online.myIdx - 3) * 1.4; pos.x += Math.cos(yaw) * off; pos.z += -Math.sin(yaw) * off; pos.y = world.groundHeight(pos.x, pos.z) + 0.09; drone.pos.copy(pos); }
   armed = air || settings.autoarm; UI.armLabel();
   acc = 0; crashT = 0; crashShown = false; oobT = 0; flightT = 0; shake = 0; lowBatWarned = 0;
-  $('crash').hidden = true; $('noise').hidden = true; UI.warn(''); Story.onRespawn();
+  $('crash').hidden = true; $('noise').hidden = true; UI.warn(''); Story.onRespawn(); Fx.onRespawn();
   chasePos.copy(pos).addScaledVector(chaseHead.set(-Math.sin(yaw), 0, -Math.cos(yaw)), -3.6); chasePos.y += 1.3;
 }
 drone.onCrash = imp => {
-  crashSpeed = imp; armed = false; UI.armLabel(); Sound.crash(imp); shake = 0.06; crashT = 0; UI.vibrate(60); Pad.rumble(1, 0.8, 350);
+  crashSpeed = imp; armed = false; UI.armLabel(); Sound.crash(imp); shake = 0.06; crashT = 0; UI.vibrate(60); Pad.rumble(1, 0.8, 350); Fx.onCrash();
 };
 function toggleArm() {
   if (drone.crashed || state !== 'play') return;
@@ -2750,8 +2893,8 @@ function canCharge() { return !armed && !drone.crashed && drone.speed < 1.2 && (
 function chargeBattery(fromMenu) {
   if (!canCharge()) { UI.toast('To charge, land first and disarm (DISARM).', 'warn'); return false; }
   if (drone.soc > 0.97) { UI.toast('The battery is already full.', ''); return false; }
-  drone.soc = 1; drone.mah = 0; drone.volt = drone.P.cells * 4.15; drone.vfac = 1; lowBatWarned = 0; buzzT = 0;
-  UI.toast('Battery charged: 100 %', 'go'); Sound.beep(1200, 0.12, 0.2); setTimeout(() => Sound.beep(1600, 0.12, 0.2), 140); return true;
+  const props = drone.dmg.some(v => v > 0.05); drone.soc = 1; drone.mah = 0; drone.volt = drone.P.cells * 4.15; drone.vfac = 1; lowBatWarned = 0; buzzT = 0; drone.dmg.fill(0);
+  UI.toast('Battery charged: 100 %' + (props ? ' · new props fitted' : ''), 'go'); Sound.beep(1200, 0.12, 0.2); setTimeout(() => Sound.beep(1600, 0.12, 0.2), 140); return true;
 }
 function forceCrash() { if (!drone.crashed) { drone.crashed = true; armed = false; UI.armLabel(); Sound.crash(6); crashT = 0; } }
 
@@ -2801,20 +2944,21 @@ function updateCamera(dt) {
 
 /* ---------- Simulation ---------- */
 function updateWind() {
-  const k = settings.wind === 0 || !map.cfg.wind ? 0 : (settings.wind === 1 ? 1.8 : 5);
+  const k = !map.cfg.wind ? 0 : (settings.wind === 0 ? 0 : settings.wind === 1 ? 1.8 : 5) + Env.windAdd();
   if (!k) { wind.set(0, 0, 0); return; }
-  const t = simTime, g = 0.7 + 0.35 * Math.sin(t * 0.31) + 0.25 * Math.sin(t * 1.07 + 1.7) + 0.12 * Math.sin(t * 3.3 + 0.4);
+  const t = simTime, g = 0.7 + 0.35 * Math.sin(t * 0.31) + 0.25 * Math.sin(t * 1.07 + 1.7) + 0.12 * Math.sin(t * 3.3 + 0.4) + Env.gust(t);
   wind.set(Math.cos(windDir) * k * g, 0.18 * k * Math.sin(t * 0.7 + 2), Math.sin(windDir) * k * g);
 }
 function stepSim(dt) {
-  const M = settings.mods; dt *= M.time; GRAV = G * M.grav; drone.Tmax = drone.P.twr * drone.P.mass * G / 4 * M.thr;
+  const M = mods(); dt *= M.time; GRAV = G * M.grav; drone.Tmax = drone.P.twr * drone.P.mass * G / 4 * M.thr;
   const i0 = Input.read(dt);
-  const inp = { roll: i0.roll, pitch: i0.pitch, yaw: i0.yaw, thr: i0.thr, mode: settings.fmode, battery: settings.battery, disarm: !armed || Online.locked, angleMax: settings.angle, crashMul: settings.tough,
+  const inp = { roll: i0.roll, pitch: i0.pitch, yaw: i0.yaw, thr: i0.thr, mode: settings.fmode, battery: settings.battery, disarm: !armed || Online.locked || Fx.failsafe, angleMax: settings.angle, crashMul: settings.tough, propwash: settings.real.propwash, turtle: Turtle.on,
     rt: { rpC: settings.rpC, rpM: settings.rpM, rpE: settings.rpE, yC: settings.yC, yM: settings.yM, yE: settings.yE } };
   lastInp = inp; updateWind(); Online.tick(dt);
   acc += dt; let n = 0;
   while (acc >= SIM_H && n < 40) {
     prevPos.copy(drone.pos); drone.step(SIM_H, inp, world, wind); simTime += SIM_H; acc -= SIM_H; n++;
+    if (settings.real.damage && !drone.crashed) for (let s = 1; s < 5; s++) { const h = drone.hitS[s]; if (h > 3) drone.dmg[s - 1] = Math.min(1, drone.dmg[s - 1] + (h - 3) * 0.07); }
     if (race.on && !drone.crashed) checkGate(prevPos, drone.pos);
     if (drone.survived && thudCd <= 0 && !drone.crashed) { UI.toast('Impact survived: ' + Math.round(drone.survived * 3.6) + ' km/h!', 'warn'); shake = 0.07; UI.vibrate(40); Pad.rumble(0.6, 0.4, 150); thudCd = 0.6; }
     if (drone.impact > 1.3 && thudCd <= 0 && !drone.crashed) { Sound.thud(drone.impact); thudCd = 0.18; shake = Math.max(shake, Math.min(0.05, drone.impact * 0.006)); }
@@ -2835,7 +2979,7 @@ function stepSim(dt) {
     if (drone.soc < 0.15) { buzzT -= dt; if (buzzT <= 0) { buzzT = 3; Sound.buzzer(); } }
     if (drone.soc <= 0.001 && lowBatWarned < 2) { lowBatWarned = 2; UI.toast('Battery empty · emergency landing!', 'bad'); }
   }
-  Story.update(dt);
+  Story.update(dt); Fx.update(dt);
   /* Crash-Overlay */
   if (drone.crashed) {
     crashT += dt;
@@ -2873,7 +3017,7 @@ function renderFrame(dt) {
     const pr = model.userData.props;
     for (let i = 0; i < 4; i++) { const u = d.u[i]; pr[i].pg.rotation.y += pr[i].dir * (u * 90 + 4) * dt; propState(pr[i], u); }
   }
-  Online.render(dt); Story.render(); Bots.render();
+  Online.render(dt); Story.render(); Bots.render(); Fx.render(dt);
   { const ls = ledApply(model, performance.now() / 1000, settings.led); ledLight.position.set(d.pos.x, d.pos.y - 0.045, d.pos.z); ledLight.color.copy(ls.c); ledLight.intensity = Math.min(1.5, ls.k) * 1.8; }
   updateCamera(dt);
   sky.position.copy(camera.position);
@@ -2989,7 +3133,8 @@ function drawPropFx() { }
 let sigLQ = 100, sigTarget = 100, sigT = 0, sigBlocked = 0; const _sv = new V3();
 function sampleSignal() {
   const hp = map.spawn.pos, d = drone.pos, ay = hp.y + 1.2, dx = d.x - hp.x, dy = d.y - ay, dz = d.z - hp.z, dist = Math.hypot(dx, dy, dz);
-  let lq = map.cfg.indoor ? 100 - clamp(dist - 60, 0, 200) * 0.35 : clamp(100 - (dist - (map.cfg.lqStart || 170)) * 0.55, 10, 100);
+  const ant = curParts().antenna ? 1.6 : 1;
+  let lq = map.cfg.indoor ? 100 - clamp(dist - 60 * ant, 0, 200) * 0.35 : clamp(100 - (dist - (map.cfg.lqStart || 170) * ant) * 0.55 / ant, 10, 100);
   let blocked = 0; const steps = Math.min(140, Math.max(2, Math.ceil(dist / 2.5))), seg = dist / steps;
   for (let i = 1; i < steps; i++) { const t = i / steps; if (i * seg < 2.5 || (dist - i * seg) < 2.5) continue; _sv.set(hp.x + dx * t, ay + dy * t, hp.z + dz * t); if (world.pointBlocked(_sv, 0.3)) blocked += seg; }
   sigBlocked = blocked; if (blocked > 0) lq -= clamp(18 + blocked * 1.4, 0, 85);
@@ -3062,7 +3207,8 @@ function frame(now) {
         else if (fps > 57 && dynScale < 1) { dynScale = Math.min(1, dynScale + 0.06); renderer.setPixelRatio(basePR * dynScale); resize(); }
       }
     }
-  } else if (state === 'pause' && renderer && map) { renderFrame(0); }
+  } else if (state === 'replay' && renderer && map) { Replay.frame(dt); }
+  else if (state === 'pause' && renderer && map) { renderFrame(0); }
 }
 
 'use strict';
@@ -3131,7 +3277,7 @@ function drawThumb(c, kind) {
 
 const UI = (() => {
   let returnTo = 'menu', toastT = 0, tipsT = 0, tipsShown = 0, vibrateOk = !!navigator.vibrate;
-  const show = name => { for (const id of ['menu', 'settings', 'pause', 'online', 'story', 'brief', 'storyres', 'board']) $(id).hidden = id !== name; };
+  const show = name => { for (const id of ['menu', 'settings', 'pause', 'online', 'story', 'brief', 'storyres', 'board', 'result', 'tracks', 'ach', 'daily']) $(id).hidden = id !== name; };
   function toast(msg, cls) {
     const t = $('toast'); t.textContent = msg; t.className = 'toast show ' + (cls || '');
     clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 2200);
@@ -3140,7 +3286,7 @@ const UI = (() => {
   function vibrate(ms) { if (vibrateOk) try { navigator.vibrate(ms); } catch (e) { } }
   function error(msg) { const e = $('err'); e.hidden = false; e.textContent = 'Error: ' + msg; }
   const modeName = { stabil: 'STABLE', angle: 'ANGLE', horizon: 'HORIZON', acro: 'ACRO' }, MODES = ['stabil', 'angle', 'horizon', 'acro'];
-  function hudStatic() { $('b-mode').textContent = modeName[settings.fmode]; $('h-race').hidden = !race.on; camLabel(camMode === 3 ? 'BOT ' + Bots.nameOf(Bots.spec).toUpperCase() : ['FPV', 'Chase', 'Observer'][camMode]); }
+  function hudStatic() { $('b-mode').textContent = modeName[settings.fmode]; $('h-race').hidden = !race.on; Fx.hudStatic(); camLabel(camMode === 3 ? 'BOT ' + Bots.nameOf(Bots.spec).toUpperCase() : ['FPV', 'Chase', 'Observer'][camMode]); }
   function camLabel(t) { $('cam-l').textContent = t; }
   function armLabel() {
     const a = $('o-arm'); a.textContent = armed ? 'ARMED' : 'DISARMED'; a.className = armed ? 'on' : 'off';
@@ -3166,7 +3312,7 @@ const UI = (() => {
     grainCv.style.opacity = String(0.09 + (1 - lq / 100) * 0.55);
     $('o-name').textContent = P.name.toUpperCase() + ' · ' + modeName[settings.fmode];
     $('b-batt').hidden = !(settings.battery && d.soc < 0.97 && canCharge());
-    Online.hudUpdate(); GoPro.hudUpdate(0.1); Story.hud();
+    Online.hudUpdate(); GoPro.hudUpdate(0.1); Story.hud(); Fx.hud();
     if (race.on) {
       const N = gates.length;
       $('r-gate').textContent = (race.started ? (race.next === 0 ? N : race.next) : 0) + '/' + N;
@@ -3252,11 +3398,14 @@ const UI = (() => {
       c.addEventListener('click', () => { settings.drone = id; settings.tilt = P.cam.tilt; settings.fov = P.cam.fov; settings.angle = P.maxAngle; Object.assign(settings, P.rt); saveSettings(); if (map) { applyDrone(); respawn(true); } buildSettings(); });
       dr.appendChild(c);
     }
+    const H = { field, seg, slider, toast, rebuild: buildSettings };
+    Extra.dronePanel(b, H);
     if (settings.drone === 'custom') customEditor(b);
     ledPanel(b);
     gpPanel(b);
     padPanel(b);
     modsPanel(b);
+    Extra.envPanel(b, H); Extra.realPanel(b, H);
     /* Flug & Steuerung */
     g = document.createElement('div'); g.className = 'grp'; g.innerHTML = '<h3>Flight &amp; Controls</h3>'; const rows = document.createElement('div'); rows.className = 'rows'; g.appendChild(rows); b.appendChild(g);
     let f = field('Flight mode', rows);
@@ -3272,6 +3421,7 @@ const UI = (() => {
     f = field('Arming (motor switch)', rows); seg(f, [[0, 'Manual (real)'], [1, 'Automatic']], settings.autoarm ? 1 : 0, v => { settings.autoarm = +v === 1; saveSettings(); });
     const arh = document.createElement('small'); arh.textContent = 'Manual: like on a real transmitter, tap ARM first with the throttle stick down.'; f.appendChild(arh);
     f = field('Artificial horizon (OSD)', rows); seg(f, [[1, 'On'], [0, 'Off']], settings.ah ? 1 : 0, v => { settings.ah = +v === 1; saveSettings(); });
+    Extra.gyroPanel(rows, H);
     g = document.createElement('div'); g.className = 'grp'; g.innerHTML = '<h3>Rates (Betaflight “Actual”)</h3>'; const rr = document.createElement('div'); rr.className = 'rows'; g.appendChild(rr); b.appendChild(g);
     slider(rr, 'Roll/Pitch · centre', 'rpC', 50, 400, 5, v => v + '°/s', 'Sensitivity at stick centre (center sensitivity).');
     slider(rr, 'Roll/Pitch · maximum', 'rpM', 200, 1200, 10, v => v + '°/s', 'Rate at full stick deflection.');
@@ -3279,6 +3429,7 @@ const UI = (() => {
     slider(rr, 'Yaw · centre', 'yC', 50, 400, 5, v => v + '°/s', '');
     slider(rr, 'Yaw · maximum', 'yM', 150, 1000, 10, v => v + '°/s', '');
     slider(rr, 'Yaw · expo', 'yE', 0, 1, 0.05, v => v.toFixed(2), '');
+    Extra.ratesPanel(rr, H);
     slider(rows, 'Camera angle (uptilt)', 'tilt', 0, 50, 1, v => v + '°', 'The higher, the faster you can fly without staring at the ground.');
     slider(rows, 'Field of view (FOV)', 'fov', 70, 130, 1, v => v + '°', 'Wider = stronger sense of speed.');
     /* Welt & Technik */
@@ -3494,12 +3645,16 @@ const UI = (() => {
     $('b-cam').addEventListener('click', cycleCam);
     $('b-mode').addEventListener('click', () => { const v = MODES[(MODES.indexOf(settings.fmode) + 1) % 4]; setFlightMode(v); toast('Mode: ' + modeName[v], ''); });
     $('c-retry').addEventListener('click', () => respawn());
+    $('c-replay').addEventListener('click', () => Replay.open());
+    $('p-replay').addEventListener('click', () => Replay.open());
     $('c-menu').addEventListener('click', toMenu);
     addEventListener('keydown', e => {
       if (e.repeat) return;
       if (state === 'play') {
         if (e.code === 'KeyR') respawn(); else if (e.code === 'KeyC') cycleCam(); else if (e.code === 'KeyP' || e.code === 'Escape') pause();
         else if (e.code === 'KeyM') $('b-mode').click(); else if (e.code === 'KeyB') chargeBattery(); else if (e.code === 'KeyX') toggleArm();
+        else if (e.code === 'KeyT') Turtle.toggle(); else if (e.code === 'KeyV') Replay.open(); else if (e.code === 'KeyE' && Editor.on) Editor.place(); else if (e.code === 'Backspace' && Editor.on) Editor.undo();
+      } else if (state === 'replay') { if (e.code === 'Escape' || e.code === 'KeyV') Replay.close(); else if (e.code === 'Space') Replay.toggle(); else if (e.code === 'KeyC') Replay.nextCam();
       } else if (state === 'pause' && (e.code === 'KeyP' || e.code === 'Escape')) resume();
     });
     document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); });
@@ -3507,7 +3662,7 @@ const UI = (() => {
     ['gesturestart', 'gesturechange', 'gestureend', 'dblclick', 'contextmenu'].forEach(ev => document.addEventListener(ev, e => e.preventDefault()));
     buildCards();
   }
-  return { show, toast, warn, vibrate, error, hudStatic, hudUpdate, camLabel, showCrash, showTips, refreshBest, init, pause, resume, armLabel };
+  return { show, toast, warn, vibrate, error, hudStatic, hudUpdate, camLabel, showCrash, showTips, refreshBest, init, pause, resume, armLabel, setFlightMode, openSettings };
 })();
 
 /* ---------- Start ---------- */
@@ -3735,18 +3890,22 @@ const Online = (() => {
       row.append(d, n, s); box.appendChild(row);
     });
     $('on-host-ctl').hidden = !isHost; $('on-wait').hidden = isHost;
-    $('on-wait').textContent = 'Wait until the host starts the race. Map: ' + (MAPS.find(m => m.id === cfg.map) || MAPS[0]).name + ' · ' + cfg.laps + ' laps';
+    $('on-wait').textContent = 'Wait until the host starts the race. Map: ' + (MAPS.find(m => m.id === cfg.map) || MAPS[0]).name + (cfg.track ? ' · track “' + String(cfg.track.name || '').slice(0, 24) + '”' : '') + ' · ' + cfg.laps + ' laps';
     if (isHost) {
-      const m = $('on-map'); if (!m.children.length) MAPS.forEach(mp => { const o = document.createElement('option'); o.value = mp.id; o.textContent = mp.name; m.appendChild(o); });
-      m.value = cfg.map; $('on-mode').value = cfg.mode; $('on-laps').value = String(cfg.laps);
+      const m = $('on-map'); if (!m.children.length) { MAPS.forEach(mp => { const o = document.createElement('option'); o.value = mp.id; o.textContent = mp.name; m.appendChild(o); }); Tracks.load().forEach(t => { const o = document.createElement('option'); o.value = 'trk:' + t.id; o.textContent = 'Own track: ' + t.name; m.appendChild(o); }); }
+      m.value = cfg.track ? 'trk:' + cfg.track.id : cfg.map; $('on-mode').value = cfg.mode; $('on-laps').value = String(cfg.laps);
       $('on-go').disabled = players.length < 1; $('on-go').textContent = players.length > 1 ? 'Start race (' + players.length + ' pilots)' : 'Start alone (wait for friends)';
     }
   }
-  function hostCfgChanged() { cfg = { map: $('on-map').value, mode: $('on-mode').value, laps: +$('on-laps').value }; emit({ t: 'cfg', cfg }); }
+  function hostCfgChanged() {
+    const v = $('on-map').value, tr = v.indexOf('trk:') === 0 ? Tracks.load().find(t => 'trk:' + t.id === v) : null;
+    cfg = { map: tr ? tr.map : v, mode: $('on-mode').value, laps: +$('on-laps').value }; if (tr) cfg.track = { id: tr.id, name: tr.name, map: tr.map, g: tr.g };
+    emit({ t: 'cfg', cfg });
+  }
   function hostStart() { hostCfgChanged(); inGame = true; emit({ t: 'start', cfg }); startRace(); }
   function startRace() {
     inGame = true; finished = false; prog.clear();
-    startMap(cfg.map, { race: cfg.mode === 'race', online: true });
+    const tr = cfg.track ? Tracks.clean(cfg.track) : null; startMap(tr ? tr.map : cfg.map, { race: cfg.mode === 'race', online: true, track: tr || undefined });
   }
 
   /* ---------- Fremde Drohnen ---------- */
@@ -4182,8 +4341,48 @@ const MISSIONS = [
       { t: 'drop', text: 'Land at the research team and deliver', at: c => c.gspot(14), r: 6 }] }
 ];
 
+/* Flight school: short lessons from the first hover to the first power loop (same engine as the story) */
+const SCHOOL = [
+  { id: 's1', map: 'meadow', school: true, mode: 'stabil', title: 'Take off & hover', time: 0, par: [35, 70],
+    story: 'Stable mode holds height and attitude for you. Left stick up = climb, centre = hover, down = sink. Arm first with the throttle stick down.',
+    obj: [
+      { t: 'hover', text: 'Climb to 4 m above the H pad and hold it for 3 seconds', at: c => c.air(c.spawn(), 4), r: 3, hold: 3 },
+      { t: 'land', text: 'Pull the throttle down and land on the H pad', at: c => c.spawn(), r: 4 }] },
+  { id: 's2', map: 'meadow', school: true, mode: 'stabil', title: 'Forward and back', time: 0, par: [40, 80],
+    story: 'The right stick tilts the copter. Push it forward to fly forward, pull it back to brake and fly backwards. Release it and Stable mode stops the copter.',
+    obj: [
+      { t: 'goto', text: 'Fly forward to the marker 25 m ahead', at: c => c.ahead(25, 4), r: 4 },
+      { t: 'goto', text: 'Now fly back to the start', at: c => c.ahead(0, 4), r: 4 },
+      { t: 'land', text: 'Land on the H pad', at: c => c.spawn(), r: 4 }] },
+  { id: 's3', map: 'meadow', school: true, mode: 'stabil', title: 'Yaw & turns', time: 0, par: [50, 100],
+    story: 'Left stick sideways turns the nose (yaw). Turn first, then fly forward: that is how pilots steer. Visit both markers.',
+    obj: [
+      { t: 'goto', text: 'Turn left and fly to the marker on the left', at: c => c.ahead(18, 5, -22), r: 4 },
+      { t: 'goto', text: 'Turn and fly to the marker on the right', at: c => c.ahead(18, 5, 22), r: 4 },
+      { t: 'land', text: 'Come home and land on the H pad', at: c => c.spawn(), r: 4 }] },
+  { id: 's4', map: 'track', school: true, mode: 'angle', title: 'Gates in Angle mode', time: 0, par: [45, 90],
+    story: 'Angle mode: the copter levels itself, but the throttle is now yours. Middle stick = hover. Fly smoothly through the first three gates.',
+    obj: [{ t: 'gate', text: 'Fly through the first gate', g: 0 }, { t: 'gate', text: 'On through the second gate', g: 1 }, { t: 'gate', text: 'And through the third gate', g: 2 }] },
+  { id: 's5', map: 'meadow', school: true, mode: 'acro', title: 'First Acro flight', time: 0, par: [50, 110],
+    story: 'Acro mode: no self-levelling. The right stick sets a rotation speed; centre the stick and the copter keeps its angle. Tilt a little, then centre. Throttle up to climb.',
+    obj: [
+      { t: 'alt', text: 'Climb to 8 m', h: 8 },
+      { t: 'goto', text: 'Fly to the marker 40 m ahead', at: c => c.ahead(40, 8), r: 6 },
+      { t: 'land', text: 'Fly back and land on the H pad (level the copter before touchdown)', at: c => c.spawn(), r: 5 }] },
+  { id: 's6', map: 'meadow', school: true, mode: 'acro', title: 'Your first roll', time: 0, par: [40, 90],
+    story: 'Climb high, give a short burst of throttle, then push the right stick fully sideways and hold it until the copter has turned once. Centre it and catch the drop with throttle.',
+    obj: [{ t: 'alt', text: 'Climb to 15 m for safety', h: 15 }, { t: 'trick', text: 'Do a roll: right stick fully left or right', name: 'Roll' }, { t: 'land', text: 'Land on the H pad', at: c => c.spawn(), r: 5 }] },
+  { id: 's7', map: 'meadow', school: true, mode: 'acro', title: 'Flip', time: 0, par: [40, 90],
+    story: 'Same as the roll, but on the pitch axis: push the right stick fully forward (front flip) or back (back flip) and hold it for one full turn.',
+    obj: [{ t: 'alt', text: 'Climb to 15 m', h: 15 }, { t: 'trick', text: 'Do a flip: right stick fully forward or back', name: 'Flip' }, { t: 'land', text: 'Land on the H pad', at: c => c.spawn(), r: 5 }] },
+  { id: 's8', map: 'meadow', school: true, mode: 'acro', title: 'Power loop', time: 0, par: [60, 140],
+    story: 'Fly forward with speed, pull the right stick back and add throttle: the copter climbs in a big loop over the top and comes back down behind. Keep the throttle up during the loop.',
+    obj: [{ t: 'alt', text: 'Climb to 10 m', h: 10 }, { t: 'trick', text: 'Fly a power loop: speed, then pull back with throttle', name: 'Power Loop' }, { t: 'land', text: 'Land on the H pad', at: c => c.spawn(), r: 5 }] }
+];
+const ALL_MISSIONS = () => MISSIONS.concat(SCHOOL);
+
 const Story = (() => {
-  let active = false, m = null, idx = 0, t = 0, hold = 0, carrying = false, crashes = 0, done = false, crashCounted = false, targets = [], beacon = null, pkg = null, dropped = null, photoFlash = 0;
+  let active = false, m = null, idx = 0, t = 0, hold = 0, carrying = false, crashes = 0, done = false, crashCounted = false, targets = [], beacon = null, pkg = null, dropped = null, photoFlash = 0, objT0 = 0, listKind = 'story';
   const prev = new V3(), tmp = new V3(), fwd = new V3(), tq = new Q4(), tiltQ = new Q4(), AXX = new V3(1, 0, 0);
   const load = () => { try { return JSON.parse(localStorage.getItem('fpv.story') || '{}'); } catch (e) { return {}; } };
   const save = () => Store.set('fpv.story', JSON.stringify(prog));
@@ -4204,12 +4403,14 @@ const Story = (() => {
   const C = {
     spawn: () => map.spawn.pos.clone(), air: (v, h) => new V3(v.x, gnd(v.x, v.z) + h, v.z), spot: (x, z) => findSpot(x, z), spotY: (x, z, y) => findSpot(x, z, y),
     gate: i => map.gates[i % map.gates.length].pos.clone(),
+    ahead: (d, h, side) => { const sp = map.spawn, fx = -Math.sin(sp.yaw), fz = -Math.cos(sp.yaw), x = sp.pos.x + fx * d + fz * -(side || 0), z = sp.pos.z + fz * d + fx * (side || 0); return new V3(x, gnd(x, z) + h, z); },
     gspot: i => { const g = map.gates[i % map.gates.length].pos; return findSpot(g.x, g.z, null, map.id === 'canyon' ? 1.6 : null); },
     barn: () => map.anchors.barn, house: (blk, i) => { const a = map.houses.filter(h => h.blk === blk); return a[i % a.length]; },
     roofSpot: (x, z) => { const a = map.roofs.filter(r => r.y >= 22 && r.y <= 46); let b = a[0], bd = 1e9; for (const r of a) { const d = Math.hypot(r.x - x, r.z - z); if (d < bd) { bd = d; b = r; } } return findSpot(b.x, b.z, b.y); }
   };
   const best = id => (prog[id] && prog[id].stars) || 0;
-  const unlocked = i => i === 0 || best(MISSIONS[i - 1].id) > 0;
+  const listOf = mi => (mi && mi.school) ? SCHOOL : MISSIONS;
+  const unlocked = (i, L) => i === 0 || best((L || MISSIONS)[i - 1].id) > 0;
 
   function makeBeacon() {
     if (beacon) { scene.remove(beacon.g); }
@@ -4239,11 +4440,11 @@ const Story = (() => {
     if (!active) return; const o = m.obj[idx]; hold = 0;
     if (map.gates) map.gates.forEach(g => g.setState('idle'));
     if (o.t === 'gate') map.gates[o.g].setState('next');
-    setBeacon(); UI.toast(o.text, '');
+    objT0 = simTime; setBeacon(); UI.toast(o.text, '');
   }
   function begin(id) {
-    m = MISSIONS.find(x => x.id === id); if (!m) return; active = true; done = false; idx = 0; t = 0; hold = 0; carrying = false; crashes = 0; crashCounted = false;
-    targets = m.obj.map(o => o.t === 'gate' ? map.gates[o.g].pos.clone() : o.at(C)); makePkg(); makeBeacon(); setPayload(0);
+    m = ALL_MISSIONS().find(x => x.id === id); if (!m) return; if (m.mode) UI.setFlightMode(m.mode); active = true; done = false; idx = 0; t = 0; hold = 0; carrying = false; crashes = 0; crashCounted = false;
+    targets = m.obj.map(o => o.t === 'gate' ? map.gates[o.g].pos.clone() : o.at ? o.at(C) : null); makePkg(); makeBeacon(); setPayload(0);
     if (dropped) { scene.remove(dropped); dropped = null; } prev.copy(drone.pos); setObjective(); $('obj').hidden = false;
   }
   function next() {
@@ -4255,12 +4456,12 @@ const Story = (() => {
   }
   function finish(ok, reason) {
     if (done) return; done = true; active = true; if (beacon) beacon.g.visible = false; setPayload(0); carrying = false; if (pkg) pkg.visible = false;
-    let stars = 0; if (ok) { stars = t <= m.par[0] ? 3 : t <= m.par[1] ? 2 : 1; if (crashes > 0) stars = Math.max(1, stars - 1); const old = prog[m.id] || {}; prog[m.id] = { stars: Math.max(old.stars || 0, stars), best: old.best ? Math.min(old.best, t) : t }; save(); Sound.beep(1568, 0.4, 0.3); }
+    let stars = 0; if (ok) { stars = t <= m.par[0] ? 3 : t <= m.par[1] ? 2 : 1; if (crashes > 0) stars = Math.max(1, stars - 1); const old = prog[m.id] || {}; prog[m.id] = { stars: Math.max(old.stars || 0, stars), best: old.best ? Math.min(old.best, t) : t }; save(); Sound.beep(1568, 0.4, 0.3); Ach.onStory(); }
     else Sound.beep(300, 0.4, 0.25);
-    $('sr-t').textContent = ok ? 'Mission complete!' : 'Mission failed'; $('sr-t').style.color = ok ? 'var(--go)' : 'var(--bad)';
+    $('sr-t').textContent = ok ? (m.school ? 'Lesson complete!' : 'Mission complete!') : (m.school ? 'Lesson failed' : 'Mission failed'); $('sr-t').style.color = ok ? 'var(--go)' : 'var(--bad)';
     $('sr-s').textContent = ok ? m.title : (reason || ''); $('sr-stars').textContent = ok ? '★'.repeat(stars) + '☆'.repeat(3 - stars) : '';
     $('sr-i').textContent = ok ? 'Time ' + fmtTime(t) + ' · Best ' + fmtTime(prog[m.id].best) + (crashes ? ' · ' + crashes + ' crash' + (crashes > 1 ? 'e' : '') : '') + ' · 3★ under ' + m.par[0] + ' s' : '';
-    const i = MISSIONS.indexOf(m); $('sr-next').hidden = !(ok && i + 1 < MISSIONS.length);
+    const L = listOf(m), i = L.indexOf(m); $('sr-next').hidden = !(ok && i + 1 < L.length); $('sr-next').textContent = m.school ? 'Next lesson' : 'Next mission'; $('sr-list').textContent = m.school ? 'Lesson list' : 'Mission list';
     if (state === 'play') { state = 'pause'; Sound.suspend(); } UI.show('storyres');
   }
   /* Schub-/Massenänderung durch das Paket */
@@ -4272,6 +4473,8 @@ const Story = (() => {
     switch (o.t) {
       case 'hover': hold = p.distanceTo(tp) <= o.r ? hold + dt : 0; if (hold >= o.hold) next(); break;
       case 'goto': if (p.distanceTo(tp) <= o.r) next(); break;
+      case 'alt': if (d.agl >= o.h && !d.crashed) next(); break;
+      case 'trick': if (Tricks.seen(o.name, objT0)) { UI.toast('Well done: ' + o.name + '!', 'go'); next(); } break;
       case 'gate': { const g = map.gates[o.g], d0 = (prev.x - g.pos.x) * g.f.x + (prev.z - g.pos.z) * g.f.z, d1 = (p.x - g.pos.x) * g.f.x + (p.z - g.pos.z) * g.f.z;
         if (d0 < 0 && d1 >= 0) { const k = d0 / (d0 - d1), ix = prev.x + (p.x - prev.x) * k, iy = prev.y + (p.y - prev.y) * k, iz = prev.z + (p.z - prev.z) * k; if (Math.abs((ix - g.pos.x) * g.r.x + (iz - g.pos.z) * g.r.z) < g.w / 2 && Math.abs(iy - g.pos.y) < g.h / 2) next(); } break; }
       case 'land': case 'pickup': case 'drop': {
@@ -4303,29 +4506,31 @@ const Story = (() => {
   function end() { active = false; done = false; if (beacon) beacon.g.visible = false; if (pkg) pkg.visible = false; if (dropped) { scene.remove(dropped); dropped = null; } setPayload(0); carrying = false; $('obj').hidden = true; $('flash').style.opacity = 0; }
   function onRespawn() { hold = 0; prev.copy(drone.pos); crashCounted = false; }
   /* ---------- Oberfläche ---------- */
-  function openList() {
+  function openList(kind) {
+    if (kind === 'school' || kind === 'story') listKind = kind; const L = listKind === 'school' ? SCHOOL : MISSIONS, sch = listKind === 'school';
+    $('story-h').textContent = sch ? 'Flight school' : 'Story: SkyCourier';
     const box = $('story-list'); box.innerHTML = ''; let total = 0;
-    MISSIONS.forEach((mi, i) => {
-      const b = document.createElement('button'); b.type = 'button'; b.className = 'card'; const lock = !unlocked(i), s = best(mi.id); total += s;
-      b.innerHTML = '<canvas></canvas><div class="go-tag" style="background:' + (lock ? '#4a505c' : s ? 'var(--go)' : 'var(--accent)') + '">' + (lock ? 'LOCKED' : s ? 'DONE' : 'MISSION ' + (i + 1)) + '</div><div class="meta"><h3></h3><p></p><div class="row"><span class="best"></span><span class="stars"></span></div></div>';
-      b.querySelector('h3').textContent = mi.title; b.querySelector('p').textContent = MAPS.find(x => x.id === mi.map).name + (mi.payload ? ' · Package ' + Math.round(mi.payload * 1000) + ' g' : '') + (mi.time ? ' · ' + mi.time + ' s' : '');
-      b.querySelector('.best').textContent = prog[mi.id] && prog[mi.id].best ? 'Best ' + fmtTime(prog[mi.id].best) : (lock ? 'Complete the previous mission first' : 'Not flown yet'); b.querySelector('.stars').textContent = '★'.repeat(s) + '☆'.repeat(3 - s);
+    L.forEach((mi, i) => {
+      const b = document.createElement('button'); b.type = 'button'; b.className = 'card'; const lock = !unlocked(i, L), s = best(mi.id); total += s;
+      b.innerHTML = '<canvas></canvas><div class="go-tag" style="background:' + (lock ? '#4a505c' : s ? 'var(--go)' : 'var(--accent)') + '">' + (lock ? 'LOCKED' : s ? 'DONE' : (sch ? 'LESSON ' : 'MISSION ') + (i + 1)) + '</div><div class="meta"><h3></h3><p></p><div class="row"><span class="best"></span><span class="stars"></span></div></div>';
+      b.querySelector('h3').textContent = (sch ? (i + 1) + '. ' : '') + mi.title; b.querySelector('p').textContent = sch ? MAPS.find(x => x.id === mi.map).name + ' · ' + ({ stabil: 'Stable', angle: 'Angle', acro: 'Acro' }[mi.mode] || '') + ' mode' : MAPS.find(x => x.id === mi.map).name + (mi.payload ? ' · Package ' + Math.round(mi.payload * 1000) + ' g' : '') + (mi.time ? ' · ' + mi.time + ' s' : '');
+      b.querySelector('.best').textContent = prog[mi.id] && prog[mi.id].best ? 'Best ' + fmtTime(prog[mi.id].best) : (lock ? 'Complete the previous ' + (sch ? 'lesson' : 'mission') + ' first' : 'Not flown yet'); b.querySelector('.stars').textContent = '★'.repeat(s) + '☆'.repeat(3 - s);
       drawThumb(b.querySelector('canvas'), MAPS.find(x => x.id === mi.map).kind); if (lock) b.style.opacity = 0.5;
-      b.addEventListener('click', () => { if (!lock) brief(mi); else UI.toast('Locked: complete the previous mission first.', 'warn'); }); box.appendChild(b);
+      b.addEventListener('click', () => { if (!lock) brief(mi); else UI.toast('Locked: complete the previous ' + (sch ? 'lesson' : 'mission') + ' first.', 'warn'); }); box.appendChild(b);
     });
-    $('story-sum').textContent = total + ' of ' + MISSIONS.length * 3 + ' stars'; UI.show('story');
+    $('story-sum').textContent = total + ' of ' + L.length * 3 + ' stars'; UI.show('story');
   }
   function brief(mi) {
-    $('br-t').textContent = mi.title; $('br-s').textContent = mi.story; const ul = $('br-o'); ul.innerHTML = '';
+    $('br-t').textContent = (mi.school ? 'Lesson: ' : '') + mi.title; $('br-s').textContent = mi.story; $('br-go').textContent = mi.school ? 'Start lesson' : 'Start mission'; const ul = $('br-o'); ul.innerHTML = '';
     mi.obj.forEach((o, i) => { const li = document.createElement('li'); li.textContent = o.text; ul.appendChild(li); });
     $('br-i').textContent = (mi.time ? 'Time limit ' + mi.time + ' s · ' : '') + (mi.payload ? 'Package ' + Math.round(mi.payload * 1000) + ' g' + (mi.fragile ? ' (fragile)' : '') + ' · ' : '') + '3 stars under ' + mi.par[0] + ' s';
     $('br-go').onclick = () => { startMap(mi.map, { story: mi.id, race: false }); }; UI.show('brief');
   }
   function init() {
-    $('m-story').addEventListener('click', openList); $('story-back').addEventListener('click', () => UI.show('menu')); $('br-back').addEventListener('click', openList);
+    $('m-story').addEventListener('click', () => openList('story')); $('story-back').addEventListener('click', () => UI.show('menu')); $('br-back').addEventListener('click', () => openList());
     $('sr-retry').addEventListener('click', () => { const id = m.id; end(); startMap(m.map, { story: id, race: false }); });
-    $('sr-next').addEventListener('click', () => { const i = MISSIONS.indexOf(m); end(); brief(MISSIONS[i + 1]); });
-    $('sr-list').addEventListener('click', () => { end(); toMenu(); openList(); });
+    $('sr-next').addEventListener('click', () => { const L = listOf(m), i = L.indexOf(m); end(); brief(L[i + 1]); });
+    $('sr-list').addEventListener('click', () => { const k = m && m.school ? 'school' : 'story'; end(); toMenu(); openList(k); });
   }
   init();
   return { begin, update, render, hud, end, onRespawn, openList, targetPos, get active() { return active; }, get done() { return done; }, get carrying() { return carrying; }, get idx() { return idx; }, get mission() { return m; }, findSpot, C, targets: () => targets, prog };
@@ -4751,6 +4956,782 @@ const Coach = (() => {
   }
   return { begin, tick, end, get on() { return step >= 0; } };
 })();
+
+'use strict';
+/* ===== Extras: achievements, liveries & upgrades, ghost + split times, replay, freestyle tricks, time of day & weather,
+   turtle mode, failsafe, track builder, daily challenge, gyro steering, extra settings panels ===== */
+
+/* ---------- Achievements: hoisted helpers (used at startup before the modules below exist) ---------- */
+function achHas(id) { try { const a = JSON.parse(localStorage.getItem('fpv.ach') || '{}'); return !!(a && a[id]); } catch (e) { return false; } }
+/* Liveries: colour schemes for every drone, unlocked by achievements. [id, name, achievement, colours] */
+function liveryList() {
+  return [
+    ['stock', 'Stock', null, null],
+    ['courier', 'SkyCourier', 'story3', { frameCol: '#20262e', color: '#ffb000', propCol: '#1b1d22', ledCol: '#ffb000' }],
+    ['chrome', 'Chrome', 'gate100', { frameCol: '#9aa3ad', color: '#e8edf2', propCol: '#c0c7cf', ledCol: '#bfe6ff' }],
+    ['camo', 'Camo', 'dist10', { frameCol: '#3b4a2a', color: '#8a7a4a', propCol: '#2c3520', ledCol: '#9fd36b' }],
+    ['gold', 'Gold rush', 'ghost', { frameCol: '#2a2312', color: '#e6b422', propCol: '#d4a017', ledCol: '#ffcc33' }],
+    ['galaxy', 'Galaxy', 'loop', { frameCol: '#1a1033', color: '#8a5cff', propCol: '#2b1a55', ledCol: '#c86bff' }],
+    ['lava', 'Lava', 'style5k', { frameCol: '#1a0a06', color: '#ff4a12', propCol: '#ff8a1f', ledCol: '#ff3300' }],
+    ['ice', 'Ice', 'night', { frameCol: '#d8eef7', color: '#3fc3ff', propCol: '#a8e4ff', ledCol: '#7fe0ff' }],
+    ['police', 'Interceptor', 'speed120', { frameCol: '#0e1626', color: '#2a6bff', propCol: '#f2f2f2', ledCol: '#ff2a2a' }]
+  ];
+}
+function liveryApply(P) {
+  const id = settings.livery; if (!id || id === 'stock' || P.id === 'custom') return P;
+  const L = liveryList().find(l => l[0] === id); if (!L || !L[3] || !achHas(L[2])) return P;
+  return Object.assign({}, P, L[3]);
+}
+/* Upgrades (parts): [id, name, achievement, description] */
+function partList() {
+  return [
+    ['antenna', 'Long-range antenna', 'dist10', 'Signal (LQ) reaches 60 % further.'],
+    ['props', 'Racing props', 'lap10', '+6 % thrust, slightly more current.'],
+    ['lipo', 'High-capacity LiPo', 'story3', '+30 % capacity, +45 g weight.']
+  ];
+}
+function curParts() {
+  if (curOpts.daily) return {};
+  const o = {}; for (const p of partList()) o[p[0]] = !!settings.parts[p[0]] && achHas(p[2]); return o;
+}
+
+const Ach = (() => {
+  const LIST = [
+    ['takeoff', 'First flight', 'Take off for the first time', s => s.takeoffs >= 1],
+    ['gate1', 'Through the hoop', 'Fly through your first race gate', s => s.gates >= 1],
+    ['gate100', 'Gate keeper', 'Fly through 100 race gates', s => s.gates >= 100, s => s.gates / 100],
+    ['gate1000', 'Gate master', 'Fly through 1,000 race gates', s => s.gates >= 1000, s => s.gates / 1000],
+    ['lap1', 'First lap', 'Finish a race lap', s => s.laps >= 1],
+    ['lap10', 'Racer', 'Finish 10 race laps', s => s.laps >= 10, s => s.laps / 10],
+    ['lap50', 'Marathon', 'Finish 50 race laps', s => s.laps >= 50, s => s.laps / 50],
+    ['ghost', 'Beat yourself', 'Beat your own ghost with a new best lap'],
+    ['daily', 'Daily pilot', 'Complete a daily challenge'],
+    ['streak3', 'On a streak', 'Fly the daily challenge 3 days in a row'],
+    ['roll', 'Barrel roller', 'Do a roll'],
+    ['flip', 'Flipper', 'Do a flip'],
+    ['loop', 'Power looper', 'Fly a power loop'],
+    ['splits', 'Split-S', 'Fly a Split-S: half roll, then pull through'],
+    ['dive', 'Diver', 'Dive at least 30 m and pull out'],
+    ['gap', 'Threading the needle', 'Fly through a tight gap'],
+    ['inverted', 'Upside down', 'Hang inverted for over a second'],
+    ['combo5', 'Combo x5', 'Chain 5 tricks in a freestyle combo'],
+    ['style5k', 'Freestyler', 'Score 5,000 points in one freestyle run'],
+    ['style20k', 'Freestyle legend', 'Score 20,000 points in one freestyle run'],
+    ['speed120', 'Speed demon', 'Reach 120 km/h', s => s.maxSpd >= 120 / 3.6],
+    ['dist10', '10 kilometres', 'Fly 10 km in total', s => s.dist >= 10000, s => s.dist / 10000],
+    ['dist100', 'Long hauler', 'Fly 100 km in total', s => s.dist >= 100000, s => s.dist / 100000],
+    ['hour', 'Hour in the air', 'Fly 60 minutes in total', s => s.air >= 3600, s => s.air / 3600],
+    ['survive', 'Built tough', 'Survive an impact above 50 km/h'],
+    ['turtle', 'Turtle power', 'Flip your copter back over with turtle mode'],
+    ['night', 'Night owl', 'Fly 2 minutes at night', s => s.night >= 120, s => s.night / 120],
+    ['rain', 'Singing in the rain', 'Fly 2 minutes in rain or storm', s => s.rain >= 120, s => s.rain / 120],
+    ['story3', 'Courier', 'Earn 3 stars in a story mission'],
+    ['story24', 'Top courier', 'Earn all 24 story stars'],
+    ['school', 'Graduate', 'Finish every flight school lesson'],
+    ['builder', 'Track builder', 'Save a custom track with at least 5 gates'],
+    ['share', 'Course designer', 'Share a track code']
+  ];
+  const load = (k, d) => { try { return Object.assign(d, JSON.parse(localStorage.getItem(k) || '{}')); } catch (e) { return d; } };
+  const stats = load('fpv.stats', { takeoffs: 0, gates: 0, laps: 0, dist: 0, air: 0, maxSpd: 0, night: 0, rain: 0, tricks: 0 });
+  const got = load('fpv.ach', {});
+  let saveT = 0, checkT = 0, wasAir = false;
+  const saveStats = () => Store.set('fpv.stats', JSON.stringify(stats));
+  function unlock(id) {
+    if (got[id]) return; const a = LIST.find(x => x[0] === id); if (!a) return;
+    got[id] = Date.now(); Store.set('fpv.ach', JSON.stringify(got));
+    const rw = liveryList().filter(l => l[2] === id).map(l => 'livery “' + l[1] + '”').concat(partList().filter(p => p[2] === id).map(p => p[1]));
+    UI.toast('🏆 ' + a[1] + (rw.length ? '  ·  Unlocked: ' + rw.join(', ') : ''), 'ach'); Sound.beep(1319, 0.12, 0.2); setTimeout(() => Sound.beep(1760, 0.2, 0.2), 130);
+  }
+  function check() { for (const a of LIST) if (a[3] && !got[a[0]] && a[3](stats)) unlock(a[0]); }
+  function tick(dt, env) {
+    const d = drone, air = armed && !d.crashed && d.agl > 0.8;
+    if (air && !wasAir) stats.takeoffs++; wasAir = air;
+    if (air) { stats.air += dt; stats.dist += d.speed * dt; if (env.night) stats.night += dt; if (env.rain) stats.rain += dt; }
+    if (!d.crashed && d.speed > stats.maxSpd) stats.maxSpd = d.speed;
+    if (!d.crashed && d.lastImpact > 50 / 3.6) unlock('survive');
+    checkT += dt; if (checkT > 1) { checkT = 0; check(); }
+    saveT += dt; if (saveT > 15) { saveT = 0; saveStats(); }
+  }
+  function onGate() { stats.gates++; }
+  function onLap() { stats.laps++; check(); saveStats(); }
+  function onStory() {
+    const p = Story.prog; let tot = 0, any3 = false; for (const m of MISSIONS) { const st = (p[m.id] && p[m.id].stars) || 0; tot += st; if (st >= 3) any3 = true; }
+    if (any3) unlock('story3'); if (tot >= MISSIONS.length * 3) unlock('story24');
+    if (SCHOOL.every(m => p[m.id] && p[m.id].stars > 0)) unlock('school');
+  }
+  function openScreen() {
+    check(); saveStats(); const box = $('ach-list'); box.innerHTML = ''; let n = 0;
+    for (const a of LIST) {
+      const on = !!got[a[0]]; if (on) n++;
+      const r = document.createElement('div'); r.className = 'achrow' + (on ? ' on' : '');
+      const b = document.createElement('b'); b.textContent = (on ? '🏆 ' : '🔒 ') + a[1]; const sp = document.createElement('span'); sp.textContent = a[2]; r.append(b, sp);
+      if (!on && a[4]) { const bar = document.createElement('div'); bar.className = 'bar'; const i = document.createElement('i'); i.style.width = Math.round(clamp(a[4](stats), 0, 1) * 100) + '%'; bar.appendChild(i); r.appendChild(bar); }
+      const rw = liveryList().filter(l => l[2] === a[0]).map(l => 'Livery: ' + l[1]).concat(partList().filter(p => p[2] === a[0]).map(p => 'Upgrade: ' + p[1]));
+      if (rw.length) { const i = document.createElement('i'); i.textContent = rw.join(' · '); r.appendChild(i); }
+      box.appendChild(r);
+    }
+    $('ach-sum').textContent = n + ' of ' + LIST.length + ' unlocked';
+    const st = $('ach-stats'); st.innerHTML = '';
+    [['Distance flown', (stats.dist / 1000).toFixed(1) + ' km'], ['Time in the air', Math.floor(stats.air / 60) + ' min'], ['Gates', String(stats.gates)], ['Laps', String(stats.laps)], ['Top speed', Math.round(stats.maxSpd * 3.6) + ' km/h'], ['Tricks', String(stats.tricks)]].forEach(([k, v]) => { const d = document.createElement('div'); const a = document.createElement('span'); a.textContent = k; const b = document.createElement('b'); b.textContent = v; d.append(a, b); st.appendChild(d); });
+    UI.show('ach');
+  }
+  const count = () => Object.keys(got).length;
+  const name = id => { const a = LIST.find(x => x[0] === id); return a ? a[1] : id; };
+  return { unlock, tick, onGate, onLap, onStory, openScreen, stats, has: id => !!got[id], count, total: LIST.length, save: saveStats, check, name };
+})();
+
+/* ---------- Generic result card ---------- */
+const Result = (() => {
+  let onClose = null;
+  function show(o) {
+    if (state === 'play') { state = 'pause'; Sound.suspend(); }
+    $('rs-t').textContent = o.title || ''; $('rs-s').textContent = o.sub || ''; $('rs-big').textContent = o.big || '';
+    const L = $('rs-lines'); L.innerHTML = ''; (o.lines || []).forEach(t => { const d = document.createElement('div'); d.textContent = t; L.appendChild(d); });
+    const B = $('rs-btns'); B.innerHTML = '';
+    (o.buttons || []).forEach(([label, fn, primary]) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'btn big' + (primary ? ' primary' : ''); b.textContent = label; b.addEventListener('click', fn); B.appendChild(b); });
+    UI.show('result');
+  }
+  return { show };
+})();
+
+/* ---------- Ghost of the best lap + split times at every gate ---------- */
+const Ghost = (() => {
+  const HZ = 15; let rec = [], recT = 0, splits = [], data = null, mdl = null, dataKey = '', splitT = 0;
+  const key = () => 'fpv.ghost.' + trackKey();
+  function load() {
+    dataKey = key(); data = null;
+    try { const o = JSON.parse(localStorage.getItem(dataKey) || 'null'); if (o && Array.isArray(o.f) && o.f.length >= 14 && isFinite(o.lap)) data = o; } catch (e) { data = null; }
+  }
+  function ensureModel() {
+    if (mdl) return mdl;
+    mdl = buildDroneModel(Object.assign({}, PROFILES.nazgul, { noEnv: true, color: '#7fe8ff', ledCol: '#7fe8ff', frameCol: '#d8f6ff', propCol: '#bfefff', name: 'GHOST' }));
+    mdl.traverse(o => { if (o.material) { o.material = o.material.clone(); o.material.transparent = true; o.material.opacity = 0.32; o.material.depthWrite = false; } });
+    const halo = new THREE.Sprite(new THREE.SpriteMaterial({ map: haloTex(), color: 0x7fe8ff, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true, opacity: 0.55 })); halo.scale.setScalar(0.9); mdl.add(halo);
+    mdl.scale.setScalar(2.2); mdl.visible = false; scene.add(mdl); return mdl;
+  }
+  function reset() { rec = []; recT = 0; splits = []; load(); if (mdl) mdl.visible = false; $('split').hidden = true; }
+  function lapStart() { rec = []; recT = 0; splits = []; }
+  function showDelta(dt, label) {
+    const el = $('split'); el.hidden = false; el.className = 'split ' + (dt <= 0 ? 'ahead' : 'behind');
+    el.textContent = (label ? label + ' ' : '') + (dt <= 0 ? '−' : '+') + Math.abs(dt).toFixed(2) + ' s'; splitT = 2.4;
+  }
+  function split(i) {
+    const t = simTime - race.lapStart; splits[i] = Math.round(t * 1000) / 1000;
+    if (data && data.s && data.s[i] != null) showDelta(t - data.s[i], 'GATE ' + i);
+  }
+  function lapDone(lt, newBest, prevBest) {
+    if (data) showDelta(lt - data.lap, 'LAP'); else if (prevBest != null) showDelta(lt - prevBest, 'LAP');
+    if ((newBest || (!data && modsFair())) && rec.length >= 14) {
+      data = { lap: Math.round(lt * 1000) / 1000, s: splits.slice(), f: rec.slice(), d: curDroneId() };
+      try { localStorage.setItem(dataKey || key(), JSON.stringify(data)); } catch (e) { /* storage full: keep in memory */ }
+      if (prevBest != null) Ach.unlock('ghost');
+    }
+    lapStart();
+  }
+  function update(dt) {
+    if (splitT > 0) { splitT -= dt; if (splitT <= 0) $('split').hidden = true; }
+    if (!race.on || !race.started || Online.active) return;
+    recT += dt; if (recT < 1 / HZ && rec.length) return; recT = 0;
+    if (rec.length > 7 * HZ * 600) return;
+    const p = drone.pos, q = drone.q, r2 = v => Math.round(v * 100) / 100, r3 = v => Math.round(v * 1000) / 1000;
+    rec.push(r2(p.x), r2(p.y), r2(p.z), r3(q.x), r3(q.y), r3(q.z), r3(q.w));
+  }
+  const qa = new Q4(), qb = new Q4();
+  function render() {
+    const on = settings.ghost && data && race.on && race.started && !Online.active && state !== 'replay';
+    if (!on) { if (mdl) mdl.visible = false; return; }
+    const m = ensureModel(), t = simTime - race.lapStart, n = data.f.length / 7;
+    if (t > data.lap + 0.5) { m.visible = false; return; }
+    const ft = clamp(t * HZ, 0, n - 1.001), i = ft | 0, k = ft - i, A = i * 7, B = Math.min(n - 1, i + 1) * 7, f = data.f;
+    m.position.set(lerp(f[A], f[B], k), lerp(f[A + 1], f[B + 1], k), lerp(f[A + 2], f[B + 2], k));
+    qa.set(f[A + 3], f[A + 4], f[A + 5], f[A + 6]).normalize(); qb.set(f[B + 3], f[B + 4], f[B + 5], f[B + 6]).normalize(); m.quaternion.copy(qa).slerp(qb, k);
+    m.visible = m.position.distanceTo(camera.position) > 0.6;
+    const pr = m.userData.props; for (let j = 0; j < 4; j++) pr[j].pg.rotation.y += pr[j].dir * 0.9;
+  }
+  return { reset, lapStart, split, lapDone, update, render, get has() { return !!data; }, get lap() { return data ? data.lap : null; } };
+})();
+
+/* ---------- Replay: the last 60 seconds, with chase, cinema, orbit and FPV cameras ---------- */
+const Replay = (() => {
+  const HZ = 30, N = HZ * 60, S = 9, buf = new Float32Array(N * S); let head = 0, count = 0, acc = 0;
+  let t = 0, t0 = 0, t1 = 0, playing = true, speed = 1, cam = 0, back = null, cineT = 99, orbitA = 0;
+  const CAMS = ['Chase', 'Cinema', 'Orbit', 'FPV'], SPEEDS = [0.25, 0.5, 1, 2];
+  const P = new V3(), Pq = new Q4(), Pv = new V3(), tq = new Q4(), cpos = new V3(), anchor = new V3(), tmp = new V3(), tmp2 = new V3(), qa = new Q4(), qb = new Q4();
+  function clear() { head = 0; count = 0; acc = 0; }
+  function record(dt) {
+    acc += dt; if (acc < 1 / HZ) return; acc = 0;
+    const o = head * S, d = drone; buf[o] = simTime; buf[o + 1] = d.pos.x; buf[o + 2] = d.pos.y; buf[o + 3] = d.pos.z;
+    buf[o + 4] = d.q.x; buf[o + 5] = d.q.y; buf[o + 6] = d.q.z; buf[o + 7] = d.q.w; buf[o + 8] = (d.u[0] + d.u[1] + d.u[2] + d.u[3]) / 4;
+    head = (head + 1) % N; if (count < N) count++;
+  }
+  const at = i => ((head - count + i) % N + N) % N * S;
+  function sample(tt, outP, outQ) {
+    let lo = 0, hi = count - 1; if (tt <= buf[at(0)]) hi = 0; else if (tt >= buf[at(count - 1)]) lo = hi = count - 1;
+    else while (hi - lo > 1) { const m = (lo + hi) >> 1; if (buf[at(m)] <= tt) lo = m; else hi = m; }
+    const a = at(lo), b = at(hi), ta = buf[a], tb = buf[b], k = tb > ta ? clamp((tt - ta) / (tb - ta), 0, 1) : 0;
+    outP.set(lerp(buf[a + 1], buf[b + 1], k), lerp(buf[a + 2], buf[b + 2], k), lerp(buf[a + 3], buf[b + 3], k));
+    if (outQ) { qa.set(buf[a + 4], buf[a + 5], buf[a + 6], buf[a + 7]); qb.set(buf[b + 4], buf[b + 5], buf[b + 6], buf[b + 7]); outQ.copy(qa).slerp(qb, k); }
+    return lerp(buf[a + 8], buf[b + 8], k);
+  }
+  function open() {
+    if (state === 'replay') return;
+    if (count < HZ) { UI.toast('Nothing to replay yet: fly a little first.', 'warn'); return; }
+    back = { state, screen: ['pause', 'result'].find(id => !$(id).hidden) || null, crash: !$('crash').hidden };
+    t0 = buf[at(0)]; t1 = buf[at(count - 1)]; t = t0; playing = true; speed = 1; cineT = 99;
+    state = 'replay'; UI.show(null); $('crash').hidden = true; $('hud').hidden = true; $('replay').hidden = false; fpvProps.visible = false; document.body.classList.add('replaying');
+    Sound.resume(); ui();
+  }
+  function close() {
+    if (state !== 'replay') return; $('replay').hidden = true; $('hud').hidden = false; document.body.classList.remove('replaying');
+    state = back.state; if (back.crash) $('crash').hidden = false;
+    if (back.screen) { UI.show(back.screen); Sound.suspend(); } else if (state === 'pause') { UI.show('pause'); Sound.suspend(); }
+    last = performance.now();
+  }
+  function ui() {
+    $('rp-play').textContent = playing ? '❚❚' : '▶'; $('rp-speed').textContent = speed + '×'; $('rp-cam').textContent = CAMS[cam];
+    $('rp-pos').value = String(Math.round((t - t0) / Math.max(t1 - t0, 0.01) * 1000)); const s = Math.max(0, t - t0); $('rp-time').textContent = Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
+  }
+  function frame(dt) {
+    if (playing) { t += dt * speed; if (t >= t1) { t = t1; playing = false; } }
+    const u = sample(t, P, Pq); sample(t - 0.25, Pv, null); const vel = tmp.copy(P).sub(Pv).multiplyScalar(4);
+    model.position.copy(P); model.quaternion.copy(Pq); model.visible = cam !== 3;
+    const pr = model.userData.props; for (let i = 0; i < 4; i++) { pr[i].pg.rotation.y += pr[i].dir * (u * 90 + 4) * dt * speed; propState(pr[i], u); }
+    ledApply(model, performance.now() / 1000, settings.led); ledLight.position.copy(P);
+    let fov = 68; const gh = world.groundHeight;
+    if (cam === 0) {
+      const h = tmp2.set(vel.x, 0, vel.z); if (h.lengthSq() < 0.5) h.set(0, 0, -1).applyQuaternion(Pq).setY(0); h.normalize();
+      const want = anchor.copy(P).addScaledVector(h, -3.2); want.y += 1.1; cpos.lerp(want, cineT > 50 ? 1 : 1 - Math.exp(-dt * 6)); cineT = 0;
+      camera.position.copy(cpos); camera.lookAt(P.x, P.y + 0.15, P.z); model.scale.setScalar(1.8);
+    } else if (cam === 1) {
+      cineT += dt * speed;
+      if (cineT > 3.2) { cineT = 0; const ahead = Math.min(t + 1.6, t1); sample(ahead, anchor, null); const side = (Math.random() < 0.5 ? -1 : 1) * (6 + Math.random() * 6); tmp2.set(vel.z, 0, -vel.x).normalize(); if (!isFinite(tmp2.x)) tmp2.set(1, 0, 0); anchor.addScaledVector(tmp2, side); anchor.y += 1 + Math.random() * 3; anchor.y = Math.max(anchor.y, world.groundHeight(anchor.x, anchor.z) + 0.6); }
+      camera.position.copy(anchor); camera.lookAt(P); const dist = Math.max(2, P.distanceTo(anchor)); fov = clamp(2 * Math.atan(2.6 / dist) / DEG, 18, 70); model.scale.setScalar(clamp(dist / 9, 1.4, 5));
+    } else if (cam === 2) {
+      orbitA += dt * 0.45; camera.position.set(P.x + Math.cos(orbitA) * 4.2, P.y + 1.4, P.z + Math.sin(orbitA) * 4.2); camera.position.y = Math.max(camera.position.y, world.groundHeight(camera.position.x, camera.position.z) + 0.4); camera.lookAt(P); model.scale.setScalar(1.6); cineT = 99;
+    } else {
+      fov = fpvVFov(); tq.setFromAxisAngle(AX, settings.tilt * DEG); camera.position.copy(P).add(tmp2.set(0, 0.025, -0.075).applyQuaternion(Pq)); camera.quaternion.copy(Pq).multiply(tq); cineT = 99;
+    }
+    if (cam !== 3 && camera.position.y < gh.call(world, camera.position.x, camera.position.z) + 0.3) camera.position.y = gh.call(world, camera.position.x, camera.position.z) + 0.3;
+    if (Math.abs(fov - camera.fov) > 0.05) { camera.fov = fov; camera.updateProjectionMatrix(); } lastFov = -1;
+    sky.position.copy(camera.position); if (sun.visible) { sun.position.copy(P).addScaledVector(sunDir, 170); sun.target.position.copy(P); }
+    Env.render(dt); camera.updateMatrixWorld(); renderer.render(scene, camera);
+    Sound.update({ u: [u, u, u, u] }, vel.length(), true, cam === 3 ? { dist: 0, away: 0 } : { dist: P.distanceTo(camera.position), away: 0 });
+    ui();
+  }
+  function init() {
+    $('rp-play').addEventListener('click', toggle); $('rp-close').addEventListener('click', close); $('rp-cam').addEventListener('click', nextCam);
+    $('rp-speed').addEventListener('click', () => { speed = SPEEDS[(SPEEDS.indexOf(speed) + 1) % SPEEDS.length]; ui(); });
+    $('rp-pos').addEventListener('input', e => { t = t0 + (+e.target.value / 1000) * (t1 - t0); cineT = 99; });
+  }
+  function toggle() { if (!playing && t >= t1 - 0.01) t = t0; playing = !playing; ui(); }
+  function nextCam() { cam = (cam + 1) % CAMS.length; cineT = 99; ui(); }
+  return { clear, record, open, close, frame, init, toggle, nextCam, get count() { return count; } };
+})();
+
+/* ---------- Freestyle: trick detection, combos and a 90-second scoring run ---------- */
+const Tricks = (() => {
+  const TAU = Math.PI * 2, FULL = TAU * 0.88;
+  let aP = 0, aR = 0, aY = 0, qP = 0, qR = 0, qY = 0, pY0 = 0, pYmax = 0, pSpd = 0, pN = 0, pHalf = false, rHalf = null;
+  let events = [], lastT = -99, chain = 0, pending = 0, score = 0, run = null, best = [], popT = 0, inv = 0, invDone = false, skim = 0, skimDone = false;
+  let peakY = 0, diving = false, gapT = 0, gapCd = 0, scanT = 0, inGap = false, sameBase = '', sameN = 0, sameT = -99;
+  const v0 = new V3(), up = new V3(), R = new V3(), tp = new V3();
+  const BASE = { Flip: 300, Roll: 300, 'Power Loop': 800, 'Split-S': 700, 'Yaw Spin': 250, Gap: 600, Inverted: 400, Skim: 350 };
+  const scoring = () => !!run || (Story.active && Story.mission && Story.mission.school);
+  function resetAcc() { aP = aR = aY = 0; qP = qR = qY = 0; pHalf = false; rHalf = null; pY0 = pYmax = drone.pos.y; pSpd = 0; pN = 0; }
+  function popup(a, b) { const el = $('trick-pop'); el.firstElementChild.textContent = a; el.lastElementChild.textContent = b || ''; el.classList.add('show'); popT = 1.4; }
+  function emit(base, name, pts) {
+    const now = simTime;
+    if (base === sameBase && now - sameT < 1.2 && (base === 'Flip' || base === 'Roll' || base === 'Yaw Spin')) { sameN++; name = ['', 'Double ', 'Triple ', 'Quad ', 'Mega '][Math.min(sameN, 4)] + name; pts *= sameN + 1; } else sameN = 0;
+    sameBase = base; sameT = now;
+    events.push({ base, name, t: now }); if (events.length > 60) events.shift();
+    Ach.stats.tricks++;
+    const ach = { Roll: 'roll', Flip: 'flip', 'Power Loop': 'loop', 'Split-S': 'splits', Gap: 'gap', Inverted: 'inverted' }[base]; if (ach) Ach.unlock(ach);
+    if (!scoring()) return;
+    chain = now - lastT < 3.5 ? chain + 1 : 1; lastT = now; const mult = Math.min(chain, 10), gain = Math.round(pts * mult);
+    pending += gain; popup(name, '+' + gain + (mult > 1 ? '  ×' + mult : '')); Sound.beep(660 + Math.min(chain, 8) * 110, 0.1, 0.18);
+    if (run) { const e = best.find(x => x.n === name); if (e) e.c++; else best.push({ n: name, c: 1 }); }
+    if (chain >= 5) Ach.unlock('combo5');
+  }
+  function bank() { if (!pending) return; score += pending; if (run) popup('Combo banked', '+' + pending); pending = 0; chain = 0; }
+  function seen(base, since) { return events.some(e => e.base === base && e.t >= since); }
+  function update(dt) {
+    const d = drone;
+    if (popT > 0) { popT -= dt; if (popT <= 0) $('trick-pop').classList.remove('show'); }
+    if (run) { if (!run.go && armed && d.agl > 1) run.go = true; if (run.go) { run.t += dt; if (run.t >= run.dur) { finishRun(); return; } } }
+    if (pending && simTime - lastT > 3.5) bank();
+    if (d.crashed) { if (pending && scoring()) popup('Crash!', 'Combo lost (−' + pending + ')'); pending = 0; chain = 0; resetAcc(); return; }
+    const air = d.agl > 0.7 && !d.grounded;
+    if (!air) { resetAcc(); diving = false; peakY = d.pos.y; inv = 0; invDone = false; skim = 0; return; }
+    const w = d.w, sp = d.speed;
+    up.set(0, 1, 0).applyQuaternion(d.q);
+    /* pitch: flips, power loops, Split-S */
+    if (Math.abs(w.x) < 1.1) { qP += dt; if (qP > 0.4) { aP = 0; pHalf = false; pY0 = pYmax = d.pos.y; pSpd = 0; pN = 0; v0.copy(d.vel); } } else qP = 0;
+    aP += w.x * dt; pYmax = Math.max(pYmax, d.pos.y); pSpd += sp; pN++;
+    if (!pHalf && Math.abs(aP) > Math.PI * 0.85) {
+      pHalf = true;
+      if (rHalf && simTime - rHalf.t < 2.8 && rHalf.y - d.pos.y > 2 && (d.vel.x * rHalf.vx + d.vel.z * rHalf.vz) < 0) { emit('Split-S', 'Split-S', BASE['Split-S']); rHalf = null; }
+    }
+    if (Math.abs(aP) >= FULL) {
+      const gain = pYmax - pY0, avg = pSpd / Math.max(pN, 1);
+      if (gain >= 3 && avg >= 5) emit('Power Loop', 'Power Loop', BASE['Power Loop']); else emit('Flip', aP < 0 ? 'Front Flip' : 'Back Flip', BASE.Flip);
+      aP -= Math.sign(aP) * TAU; pY0 = pYmax = d.pos.y; pSpd = 0; pN = 0; pHalf = false;
+    }
+    /* roll */
+    if (Math.abs(w.z) < 1.1) { qR += dt; if (qR > 0.4) { aR = 0; } } else qR = 0;
+    const prevR = Math.abs(aR); aR += w.z * dt;
+    if (prevR < Math.PI * 0.8 && Math.abs(aR) >= Math.PI * 0.8) rHalf = { t: simTime, y: d.pos.y, vx: d.vel.x, vz: d.vel.z };
+    if (Math.abs(aR) >= FULL) { emit('Roll', sp > 14 ? 'Barrel Roll' : 'Roll', BASE.Roll); aR -= Math.sign(aR) * TAU; rHalf = null; }
+    /* yaw spin */
+    if (Math.abs(w.y) < 1.1) { qY += dt; if (qY > 0.4) aY = 0; } else qY = 0;
+    aY += w.y * dt; if (Math.abs(aY) >= FULL) { emit('Yaw Spin', '360 Yaw Spin', BASE['Yaw Spin']); aY -= Math.sign(aY) * TAU; }
+    /* inverted hang */
+    if (up.y < -0.7) { inv += dt; if (inv > 1.2 && !invDone) { invDone = true; emit('Inverted', 'Inverted Hang', BASE.Inverted); } } else if (up.y > 0) { inv = 0; invDone = false; }
+    /* dive */
+    if (d.vel.y >= -1) { if (diving) { const drop = peakY - d.pos.y; if (drop >= 15) { emit('Dive', 'Dive ' + Math.round(drop) + ' m', Math.round(drop * 12)); if (drop >= 30) Ach.unlock('dive'); } } diving = false; peakY = Math.max(d.pos.y, d.vel.y > 0.5 ? d.pos.y : peakY); if (d.vel.y > 0.5) peakY = d.pos.y; }
+    else if (d.vel.y < -9) diving = true;
+    /* ground skim */
+    if (d.agl < 1.1 && sp > 11) { skim += dt; if (skim > 1 && !skimDone) { skimDone = true; emit('Skim', 'Ground Skim', BASE.Skim); } } else if (d.agl > 2.2) { skim = 0; skimDone = false; }
+    /* gaps: something close on both sides (or above while low) */
+    gapCd -= dt; scanT += dt;
+    if (scanT >= 0.08) {
+      scanT = 0; let g = false;
+      if (sp > 6) {
+        const F = d.heading; R.set(-F.z, 0, F.x); const p = d.pos, B = (x, y, z) => world.pointBlocked(tp.set(x, y, z), 0.3);
+        const L = B(p.x - R.x * 1.3, p.y, p.z - R.z * 1.3) || B(p.x - R.x * 2.3, p.y, p.z - R.z * 2.3), Rr = B(p.x + R.x * 1.3, p.y, p.z + R.z * 1.3) || B(p.x + R.x * 2.3, p.y, p.z + R.z * 2.3);
+        const U = d.agl < 2.6 && (B(p.x, p.y + 1.4, p.z) || B(p.x, p.y + 2.4, p.z));
+        g = (L && Rr) || U;
+      }
+      if (g) gapT += 0.08; else if (inGap) { if (gapT >= 0.08 && gapT < 4 && gapCd <= 0) { emit('Gap', 'Gap!', BASE.Gap); gapCd = 1.5; } gapT = 0; }
+      inGap = g;
+    }
+  }
+  function startRun() { run = { t: 0, dur: 90, go: false }; score = 0; pending = 0; chain = 0; best = []; events = []; resetAcc(); }
+  function stopRun() { run = null; pending = 0; chain = 0; $('trick-pop').classList.remove('show'); }
+  function finishRun() {
+    bank(); const sc = score, k = 'fpv.style.' + map.id; let prev = 0; try { prev = parseInt(localStorage.getItem(k) || '0', 10) || 0; } catch (e) { }
+    const nb = sc > prev; if (nb) Store.set(k, String(sc));
+    if (sc >= 5000) Ach.unlock('style5k'); if (sc >= 20000) Ach.unlock('style20k'); Ach.save();
+    const lines = best.slice().sort((a, b) => b.c - a.c).slice(0, 8).map(e => e.n + (e.c > 1 ? ' ×' + e.c : ''));
+    const id = map.id; run = null;
+    Result.show({ title: 'Freestyle run', sub: MAPS.find(m => m.id === id).name + (nb ? ' · New personal best!' : ' · Best ' + prev.toLocaleString('en')), big: sc.toLocaleString('en') + ' pts', lines: lines.length ? lines : ['No tricks landed. Try Acro mode and push a stick fully.'],
+      buttons: [['Fly again', () => { UI.show(null); startRun(); respawn(true); state = 'play'; Sound.resume(); last = performance.now(); }, true], ['Replay', () => Replay.open()], ['Menu', toMenu]] });
+  }
+  function hud() {
+    const box = $('style-box'); if (!run) { box.hidden = true; return; } box.hidden = false;
+    $('sb-score').textContent = (score + pending).toLocaleString('en'); const rem = Math.max(0, run.dur - run.t);
+    $('sb-time').textContent = run.go ? Math.floor(rem / 60) + ':' + String(Math.floor(rem % 60)).padStart(2, '0') : 'take off to start';
+    $('sb-combo').textContent = pending ? 'combo ×' + Math.min(chain, 10) + '  +' + pending : '';
+  }
+  return { update, seen, startRun, stopRun, hud, reset: resetAcc, get run() { return run; } };
+})();
+
+/* ---------- Time of day and weather ---------- */
+const Env = (() => {
+  let night = false, rainLvl = 0, storm = false, rain = null, rainN = 0, stars = null, moon = null, head = null, boltT = 8, boltF = 0, thunderT = -1, baseHemi = 0, inside = false;
+  const tmp = new V3(), cdir = new V3();
+  const TOD = [['auto', 'Map default'], ['day', 'Day'], ['sunset', 'Sunset'], ['night', 'Night']], WX = [['clear', 'Clear'], ['fog', 'Fog'], ['rain', 'Rain'], ['storm', 'Storm']];
+  const tod = () => (curOpts.daily && curOpts.daily.tod) || settings.tod || 'auto';
+  const wx = () => (curOpts.daily && curOpts.daily.weather) || settings.weather || 'clear';
+  function ensure() {
+    if (stars) return;
+    const n = 1400, pos = new Float32Array(n * 3), r = mulberry32(99);
+    for (let i = 0; i < n; i++) { const u = r() * 2 - 1, a = r() * 6.283, y = Math.abs(u) * 0.95 + 0.05, h = Math.sqrt(1 - y * y); pos[i * 3] = Math.cos(a) * h * 900; pos[i * 3 + 1] = y * 900; pos[i * 3 + 2] = Math.sin(a) * h * 900; }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    stars = new THREE.Points(g, new THREE.PointsMaterial({ color: 0xffffff, size: 1.6, sizeAttenuation: false, fog: false, transparent: true, opacity: 0.85, depthWrite: false }));
+    stars.frustumCulled = false; stars.renderOrder = -9; stars.visible = false; sky.add(stars);
+    moon = new THREE.Sprite(new THREE.SpriteMaterial({ map: haloTex(), color: 0xdfe8ff, fog: false, depthWrite: false, transparent: true })); moon.scale.setScalar(60); moon.visible = false; moon.renderOrder = -8; sky.add(moon);
+    const M = 2000, rp = new Float32Array(M * 6); const rg = new THREE.BufferGeometry(); rg.setAttribute('position', new THREE.BufferAttribute(rp, 3));
+    rain = new THREE.LineSegments(rg, new THREE.LineBasicMaterial({ color: 0xb8c4d6, transparent: true, opacity: 0.38, depthWrite: false })); rain.frustumCulled = false; rain.visible = false; scene.add(rain);
+    rain.userData.p = new Float32Array(M * 3); rainN = M;
+    head = new THREE.SpotLight(0xfff2dc, 0, 90, 0.55, 0.55, 1.2); head.castShadow = false; scene.add(head, head.target);
+  }
+  function apply(m) {
+    ensure(); const c = m.cfg; inside = !!c.indoor; let T = tod(); const W = inside ? 'clear' : wx();
+    night = false; storm = W === 'storm'; rainLvl = W === 'rain' ? 0.7 : storm ? 1 : 0; baseHemi = hemi.intensity;
+    stars.visible = false; moon.visible = false; head.intensity = 0;
+    if (!inside) {
+      const u = sky.material.uniforms, f = scene.fog;
+      if (T === 'day' && m.id === 'city') { u.top.value.set(0x3a78c8); u.horizon.value.set(0xcfe0f0); u.bottom.value.set(0x56606a); f.color.set(0xc8d8e8); sunDir.set(0.35, 0.8, 0.4).normalize(); sun.color.set(0xfff2dc); sun.intensity = 1.15; hemi.color.set(0xc4dcff); hemi.intensity = 0.9; }
+      if (T === 'sunset') {
+        const az = Math.atan2(sunDir.z, sunDir.x); sunDir.set(Math.cos(az) * 0.97, 0.14, Math.sin(az) * 0.97).normalize();
+        u.top.value.set(0x34508e); u.horizon.value.set(0xf39a5c); u.bottom.value.lerp(new THREE.Color(0x40302c), 0.6); f.color.set(0xd99a72);
+        sun.color.set(0xffa25a); sun.intensity = 0.95; hemi.color.set(0x9aa0d8); hemi.groundColor.lerp(new THREE.Color(0x3a2a2a), 0.5); hemi.intensity *= 0.72;
+      } else if (T === 'night') {
+        night = true; const az = Math.atan2(sunDir.z, sunDir.x); sunDir.set(Math.cos(az) * 0.6, 0.62, Math.sin(az) * 0.6).normalize();
+        u.top.value.set(0x03060f); u.horizon.value.set(0x101a33); u.bottom.value.set(0x05070b); f.color.set(0x0b1222); f.near *= 0.7; f.far *= 0.75;
+        sun.color.set(0x9db4ff); sun.intensity = 0.3; hemi.color.set(0x34477a); hemi.groundColor.set(0x0b0d12); hemi.intensity = 0.42;
+        stars.visible = rainLvl === 0 && W !== 'fog'; moon.visible = rainLvl === 0; moon.position.copy(sunDir).multiplyScalar(880);
+      }
+      if (W === 'fog') { f.near = Math.min(f.near, 8); f.far = Math.min(f.far, 150); if (!night) f.color.lerp(new THREE.Color(0xc4c9ce), 0.7); }
+      if (rainLvl) {
+        const k = storm ? 0.42 : 0.62, grey = new THREE.Color(night ? 0x0c1018 : 0x7f8893);
+        u.top.value.lerp(grey, 0.75); u.horizon.value.lerp(grey, 0.6); f.color.lerp(grey, 0.7); f.near = Math.min(f.near, 25); f.far = Math.min(f.far, storm ? 320 : 480);
+        sun.intensity *= k; hemi.intensity *= storm ? 0.75 : 0.85;
+      }
+      u.sunDir.value.copy(sunDir); u.sunCol.value.copy(sun.color);
+      if (night || rainLvl || W === 'fog') u.sunCol.value.set(0x000000);
+      if (m.facadeMat && night) m.facadeMat.emissiveIntensity = 1.2;
+    }
+    baseHemi = hemi.intensity; rain.visible = rainLvl > 0; boltT = 4 + Math.random() * 8; boltF = 0; thunderT = -1;
+    Sound.rain(rainLvl);
+    if (head) head.intensity = 0;
+  }
+  function windAdd() { return storm ? 6 : rainLvl ? 1.5 : 0; }
+  function gust(t) { if (!storm && !rainLvl) return 0; const a = storm ? 0.9 : 0.35; return a * Math.max(0, Math.sin(t * 0.23 + 1) * Math.sin(t * 0.57) + 0.6 * Math.sin(t * 1.9 + 2) * Math.sin(t * 0.13)); }
+  function update(dt) {
+    if (storm && !inside) {
+      boltT -= dt; if (boltT <= 0) { boltT = 6 + Math.random() * 12; boltF = 1; thunderT = 0.4 + Math.random() * 1.8; }
+      if (thunderT > 0) { thunderT -= dt; if (thunderT <= 0) Sound.thunder(0.5 + Math.random() * 0.5); }
+    }
+    if (boltF > 0) { boltF = Math.max(0, boltF - dt * 3); hemi.intensity = baseHemi + boltF * 2.2; $('flash').style.opacity = String(boltF * 0.35); if (boltF === 0) { hemi.intensity = baseHemi; $('flash').style.opacity = '0'; } }
+  }
+  function render(dt) {
+    if (!rain) return;
+    /* drone headlight at night (FPV pilots fly with a light) */
+    if (night && !inside) { head.intensity = 2.4; head.position.copy(drone.pos); cdir.set(0, 0, -1).applyQuaternion(drone.q); cdir.applyAxisAngle(tmp.set(1, 0, 0).applyQuaternion(drone.q), settings.tilt * DEG * 0.6); head.target.position.copy(drone.pos).addScaledVector(cdir, 10); head.target.updateMatrixWorld(); }
+    else head.intensity = 0;
+    if (!rain.visible) return;
+    const P = rain.userData.p, V = rain.geometry.attributes.position.array, c = camera.position, B = 26, BY = 18, n = Math.floor(rainN * (storm ? 1 : 0.65));
+    const vx = wind.x * 0.9, vz = wind.z * 0.9, vy = -16 - (storm ? 6 : 0), sx = vx * 0.04, sy = vy * 0.04, sz = vz * 0.04;
+    if (!rain.userData.init) { for (let i = 0; i < rainN; i++) { P[i * 3] = c.x + (Math.random() * 2 - 1) * B; P[i * 3 + 1] = c.y + (Math.random() * 2 - 1) * BY; P[i * 3 + 2] = c.z + (Math.random() * 2 - 1) * B; } rain.userData.init = true; }
+    for (let i = 0; i < rainN; i++) {
+      const k = i * 3; let x = P[k] + vx * dt, y = P[k + 1] + vy * dt, z = P[k + 2] + vz * dt;
+      if (x - c.x > B) x -= 2 * B; else if (c.x - x > B) x += 2 * B; if (z - c.z > B) z -= 2 * B; else if (c.z - z > B) z += 2 * B;
+      if (y < c.y - BY) y += 2 * BY; else if (y > c.y + BY) y -= 2 * BY;
+      P[k] = x; P[k + 1] = y; P[k + 2] = z; const o = i * 6;
+      if (i < n) { V[o] = x; V[o + 1] = y; V[o + 2] = z; V[o + 3] = x + sx; V[o + 4] = y + sy; V[o + 5] = z + sz; } else { V[o] = V[o + 3] = x; V[o + 1] = V[o + 4] = -1e4; V[o + 2] = V[o + 5] = z; }
+    }
+    rain.geometry.attributes.position.needsUpdate = true;
+  }
+  function off() { if (rain) rain.visible = false; if (head) head.intensity = 0; Sound.rain(0); storm = false; rainLvl = 0; night = false; }
+  return { apply, windAdd, gust, update, render, off, TOD, WX, get night() { return night && !inside; }, get raining() { return rainLvl > 0 && !inside; }, label: () => (TOD.find(x => x[0] === tod()) || TOD[0])[1] + ' · ' + (WX.find(x => x[0] === wx()) || WX[0])[1] };
+})();
+
+/* ---------- Turtle mode: flip an upside-down copter back over with reversed motors ---------- */
+const Turtle = (() => {
+  let on = false, hinted = false; const up = new V3();
+  const upside = () => { up.set(0, 1, 0).applyQuaternion(drone.q); return up.y < -0.2; };
+  const canUse = () => !drone.crashed && (drone.grounded || drone.agl < 0.5) && drone.speed < 1.5 && upside();
+  function toggle() {
+    if (state !== 'play') return;
+    if (!on && !canUse()) { UI.toast('Turtle mode only works while the copter lies upside down.', 'warn'); return; }
+    on = !on; armed = false; UI.armLabel();
+    UI.toast(on ? 'TURTLE MODE: push the right stick sideways or forward to flip over' : 'Turtle mode off', on ? 'warn' : ''); if (on) Sound.armTune(); ui();
+  }
+  function ui() { const b = $('b-turtle'); b.hidden = !(on || canUse()); b.classList.toggle('on', on); $('turtle-l').textContent = on ? 'Turtle on' : 'Turtle'; }
+  function update() {
+    if (on) {
+      up.set(0, 1, 0).applyQuaternion(drone.q);
+      if (drone.crashed) on = false;
+      else if (up.y > 0.8 && (drone.grounded || drone.agl < 0.6) && drone.w.length() < 1.5) { on = false; UI.toast('Back on its feet! Tap ARM to fly on', 'go'); Ach.unlock('turtle'); Sound.disarmTune(); }
+    } else if (canUse() && !hinted && settings.fmode !== 'stabil') { hinted = true; UI.toast('Upside down? Tap TURTLE (or press T), then push a stick', 'warn'); }
+    if (!canUse() && !upside()) hinted = false;
+    ui();
+  }
+  function off() { on = false; hinted = false; $('b-turtle').hidden = true; }
+  return { toggle, update, off, get on() { return on; } };
+})();
+
+/* ---------- Track builder: custom gates on any map, shareable as a code ---------- */
+const Tracks = (() => {
+  const load = () => { try { const a = JSON.parse(localStorage.getItem('fpv.tracks') || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } };
+  const save = list => Store.set('fpv.tracks', JSON.stringify(list));
+  const hash = str => { let h = 2166136261; for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); } return (h >>> 0).toString(36); };
+  const sig = t => hash(t.map + JSON.stringify(t.g));
+  function clean(t) {
+    if (!t || !MAPS.some(m => m.id === t.map) || !Array.isArray(t.g)) return null;
+    const g = t.g.filter(a => Array.isArray(a) && a.length >= 6 && a.every(v => isFinite(v))).slice(0, 60).map(a => [+(+a[0]).toFixed(1), +(+a[1]).toFixed(1), +(+a[2]).toFixed(1), +(+a[3]).toFixed(3), clamp(+a[4], 2, 14), clamp(+a[5], 2, 14)]);
+    if (g.length < 2) return null;
+    return { id: t.id || ('t' + Date.now().toString(36)), name: String(t.name || 'Custom track').replace(/[<>&"]/g, '').slice(0, 24), map: t.map, g };
+  }
+  function encode(t) { const s = JSON.stringify({ n: t.name, m: t.map, g: t.g }); return 'FPVT1.' + btoa(unescape(encodeURIComponent(s))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); }
+  function decode(code) {
+    try { const raw = String(code).trim().replace(/^FPVT1\./, '').replace(/-/g, '+').replace(/_/g, '/'); const o = JSON.parse(decodeURIComponent(escape(atob(raw + '==='.slice((raw.length + 3) % 4))))); return clean({ name: o.n, map: o.m, g: o.g }); } catch (e) { return null; }
+  }
+  function removeGates() {
+    if (!map) return; const kill = new Set();
+    for (const g of map.gates) { g.meshes.forEach(m => { map.group.remove(m); m.geometry.dispose(); }); if (g.portal) { map.group.remove(g.portal); g.portal.geometry.dispose(); g.portal.material.dispose(); } if (g.legMesh) { map.group.remove(g.legMesh); g.legMesh.geometry.dispose(); } (g.boxes || []).forEach(b => kill.add(b)); }
+    world.items = world.items.filter(it => !kill.has(it)); map.gates = []; gates = map.gates;
+  }
+  function addGate(a) { const g = map.addGate(new V3(a[0], a[1], a[2]), a[3], a[4], a[5], true); g.setState('idle'); return g; }
+  function apply(t) { removeGates(); t.g.forEach(addGate); world.build(); gates = map.gates; map.trackId = sig(t); map.trackName = t.name; }
+  /* ----- screen ----- */
+  function openScreen() {
+    const sel = $('tr-map'); if (!sel.children.length) MAPS.forEach(m => { const o = document.createElement('option'); o.value = m.id; o.textContent = m.name; sel.appendChild(o); });
+    const box = $('tr-list'); box.innerHTML = ''; const list = load();
+    if (!list.length) { const p = document.createElement('p'); p.className = 'menu-foot'; p.textContent = 'No tracks yet. Pick a map above and build your first course.'; box.appendChild(p); }
+    list.forEach((t, i) => {
+      const r = document.createElement('div'); r.className = 'trrow';
+      const nm = document.createElement('input'); nm.className = 'txt'; nm.maxLength = 24; nm.value = t.name; nm.setAttribute('aria-label', 'Track name');
+      nm.addEventListener('change', () => { const L = load(); if (L[i]) { L[i].name = nm.value.replace(/[<>&"]/g, '').slice(0, 24) || 'Custom track'; save(L); } });
+      const row = document.createElement('div'); row.className = 'chiprow';
+      const btn = (label, fn) => { const b = document.createElement('button'); b.type = 'button'; b.className = 'chipbtn'; b.textContent = label; b.addEventListener('click', fn); row.appendChild(b); return b; };
+      btn('Race', () => startMap(t.map, { race: true, track: t }));
+      btn('Edit', () => startMap(t.map, { race: false, edit: t, track: t }));
+      btn('Share', () => share(t));
+      btn('Delete', () => { const L = load(); L.splice(i, 1); save(L); openScreen(); UI.toast('Track deleted'); });
+      const best = loadBest(t.map + '~' + sig(t)), mp = MAPS.find(m => m.id === t.map);
+      const sm = document.createElement('small'); sm.textContent = (mp ? mp.name : t.map) + ' · ' + t.g.length + ' gates · ' + (best != null ? 'Best ' + fmtTime(best) : 'no lap yet');
+      r.append(nm, row, sm); box.appendChild(r);
+    });
+    UI.show('tracks');
+  }
+  function share(t) {
+    const code = encode(t); $('tr-code').value = code; Ach.unlock('share');
+    const done = () => UI.toast('Track code copied: send it to a friend', 'go');
+    try { if (navigator.share && /Mobi|iPad|Android/i.test(navigator.userAgent)) { navigator.share({ title: 'FPV track: ' + t.name, text: code }).catch(() => { }); return; } } catch (e) { }
+    try { navigator.clipboard.writeText(code).then(done, () => UI.toast('Code is in the import box: copy it from there')); } catch (e) { UI.toast('Code is in the import box: copy it from there'); }
+  }
+  function upsert(t) { const L = load(), i = L.findIndex(x => x.id === t.id); if (i >= 0) L[i] = t; else L.unshift(t); save(L.slice(0, 40)); }
+  function init() {
+    $('m-tracks').addEventListener('click', openScreen); $('tr-back').addEventListener('click', () => UI.show('menu'));
+    $('tr-new').addEventListener('click', () => { const id = $('tr-map').value; const n = load().length + 1; startMap(id, { race: false, edit: { id: 't' + Date.now().toString(36), name: 'Track ' + n + ' · ' + MAPS.find(m => m.id === id).name, map: id, g: [] } }); });
+    $('tr-import').addEventListener('click', () => { const t = decode($('tr-code').value); if (!t) { UI.toast('That is not a valid track code.', 'warn'); return; } t.id = 't' + Date.now().toString(36); upsert(t); $('tr-code').value = ''; openScreen(); UI.toast('Track imported: ' + t.name, 'go'); });
+  }
+  return { apply, load, upsert, openScreen, init, encode, decode, clean, sig, addGate, removeGates };
+})();
+
+const Editor = (() => {
+  let on = false, t = null, testing = false, size = 1, preview = null, bar = null;
+  const SIZES = [[3.2, 2.6, 'S'], [4.6, 3.8, 'M'], [6.5, 5, 'L']], pv = new V3();
+  function begin(track) {
+    on = true; testing = false; t = { id: track.id, name: track.name, map: track.map, g: (track.g || []).map(a => a.slice()) };
+    if (!t.g.length) { Tracks.removeGates(); world.build(); map.trackId = 'new'; }
+    if (!preview) {
+      const g = new THREE.Group(), mat = new THREE.MeshBasicMaterial({ color: 0x35ffa8, transparent: true, opacity: 0.55, depthWrite: false });
+      for (let i = 0; i < 4; i++) g.add(new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), mat)); preview = g;
+    }
+    scene.add(preview); build(); UI.toast('Track builder: fly to a spot and tap “+ Gate” (key E)', 'go');
+  }
+  function shape() { const [w, h] = SIZES[size], T = 0.18, k = preview.children; k[0].scale.set(w + T * 2, T, T); k[0].position.set(0, h / 2 + T / 2, 0); k[1].scale.set(w + T * 2, T, T); k[1].position.set(0, -h / 2 - T / 2, 0); k[2].scale.set(T, h, T); k[2].position.set(-w / 2 - T / 2, 0, 0); k[3].scale.set(T, h, T); k[3].position.set(w / 2 + T / 2, 0, 0); }
+  function place() {
+    if (!on || testing) return; if (t.g.length >= 60) { UI.toast('Maximum of 60 gates.', 'warn'); return; }
+    const yaw = Math.atan2(-drone.heading.x, -drone.heading.z), [w, h] = SIZES[size], gy = world.groundHeight(pv.x, pv.z), y = Math.max(pv.y, gy + h / 2 + 0.6);
+    const a = [+pv.x.toFixed(1), +y.toFixed(1), +pv.z.toFixed(1), +yaw.toFixed(3), w, h]; t.g.push(a); Tracks.addGate(a); world.build();
+    Sound.beep(990, 0.08, 0.2); UI.toast('Gate ' + t.g.length + ' placed', 'go'); build();
+  }
+  function rebuildGates() { Tracks.removeGates(); t.g.forEach(Tracks.addGate); world.build(); gates = map.gates; }
+  function undo() { if (!on || testing || !t.g.length) return; t.g.pop(); rebuildGates(); UI.toast('Last gate removed'); build(); }
+  function delNearest() {
+    if (!on || testing || !t.g.length) return; let bi = -1, bd = 25;
+    t.g.forEach((a, i) => { const d = Math.hypot(a[0] - drone.pos.x, a[1] - drone.pos.y, a[2] - drone.pos.z); if (d < bd) { bd = d; bi = i; } });
+    if (bi < 0) { UI.toast('No gate within 25 m.', 'warn'); return; } t.g.splice(bi, 1); rebuildGates(); UI.toast('Gate ' + (bi + 1) + ' removed'); build();
+  }
+  function saveTrack(silent) {
+    if (t.g.length < 3) { if (!silent) UI.toast('Place at least 3 gates first.', 'warn'); return false; }
+    const c = Tracks.clean(t); c.id = t.id; Tracks.upsert(c); if (t.g.length >= 5) Ach.unlock('builder'); if (!silent) UI.toast('Track saved: ' + c.name, 'go'); return true;
+  }
+  function test() {
+    if (testing) { testing = false; modeOverride = 'free'; resetRace(); respawn(true); UI.hudStatic(); build(); return; }
+    if (t.g.length < 3) { UI.toast('Place at least 3 gates to test a lap.', 'warn'); return; }
+    testing = true; map.trackId = Tracks.sig(t); modeOverride = 'race'; resetRace(); respawn(true); UI.hudStatic(); build(); UI.toast('Test lap: fly through gate 1 to start the clock', 'go');
+  }
+  function exit() { if (t.g.length >= 3) saveTrack(true); end(); toMenu(); Tracks.openScreen(); }
+  function build() {
+    bar = $('edbar'); bar.hidden = !on; if (!on) return; bar.innerHTML = '';
+    const b = (label, fn, cls) => { const x = document.createElement('button'); x.type = 'button'; x.className = 'chipbtn' + (cls ? ' ' + cls : ''); x.textContent = label; x.addEventListener('click', fn); bar.appendChild(x); };
+    if (!testing) { b('+ Gate', place, 'on'); b('Size ' + SIZES[size][2], () => { size = (size + 1) % 3; build(); }); b('Undo', undo); b('Delete nearest', delNearest); }
+    b(testing ? 'Stop test' : 'Test lap', test); b('Save', () => saveTrack(false)); b('Exit', exit);
+    const i = document.createElement('div'); i.className = 'edinfo'; i.textContent = t.name + ' · ' + t.g.length + ' gates' + (testing ? ' · test lap running' : ' · the green frame shows where the next gate goes'); bar.appendChild(i);
+  }
+  function update() {
+    if (!on || !preview) return; preview.visible = !testing && state === 'play';
+    const F = drone.heading; pv.copy(drone.pos).addScaledVector(F, 7); pv.y = drone.pos.y; preview.position.copy(pv); preview.rotation.set(0, Math.atan2(-F.x, -F.z), 0); shape();
+  }
+  function end() { if (preview) scene.remove(preview); on = false; testing = false; if ($('edbar')) $('edbar').hidden = true; }
+  return { begin, place, undo, update, end, get on() { return on; }, get testing() { return testing; } };
+})();
+
+/* ---------- Daily challenge: same time trial for everyone each day ---------- */
+const Daily = (() => {
+  const today = () => { const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+  const load = () => { try { return JSON.parse(localStorage.getItem('fpv.daily') || '{}') || {}; } catch (e) { return {}; } };
+  const DRONES = ['nazgul', 'nazgul', 'racer', 'whoop'], MAPIDS = ['meadow', 'track', 'canyon', 'city', 'forest', 'factory', 'hall'];
+  function spec(date) {
+    let h = 7; for (const ch of date) h = Math.imul(h ^ ch.charCodeAt(0), 2654435761) >>> 0; const r = mulberry32(h);
+    const mapId = MAPIDS[Math.floor(r() * MAPIDS.length)], drone = DRONES[Math.floor(r() * DRONES.length)];
+    const tod = ['day', 'day', 'sunset', 'night'][Math.floor(r() * 4)], weather = mapId === 'hall' ? 'clear' : ['clear', 'clear', 'fog', 'rain', 'storm'][Math.floor(r() * 5)];
+    return { date, map: mapId, drone, tod, weather };
+  }
+  function describe(s) { const m = MAPS.find(x => x.id === s.map); return [m ? m.name : s.map, PROFILES[s.drone].name, (Env.TOD.find(x => x[0] === s.tod) || [0, s.tod])[1], (Env.WX.find(x => x[0] === s.weather) || [0, s.weather])[1]]; }
+  function streak(data) { let n = 0; const d = new Date(); for (;;) { const k = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); if (data[k] && data[k].best != null) { n++; d.setDate(d.getDate() - 1); } else if (n === 0 && k === today()) d.setDate(d.getDate() - 1); else break; if (n > 400) break; } return n; }
+  function tile() { const s = spec(today()), D = load()[today()]; $('m-daily-s').textContent = describe(s).join(' · ') + (D && D.best != null ? ' · Best ' + fmtTime(D.best) : ''); }
+  function openScreen() {
+    const s = spec(today()), data = load(), D = data[s.date] || {}, st = $('dy-spec'); st.innerHTML = '';
+    $('dy-date').textContent = s.date + ' · streak ' + streak(data) + ' day' + (streak(data) === 1 ? '' : 's');
+    const [mp, dr, td, wx] = describe(s);
+    [['Map', mp], ['Drone', dr], ['Time of day', td], ['Weather', wx], ['Your best today', D.best != null ? fmtTime(D.best) : '–'], ['Attempts', String(D.tries || 0)]].forEach(([k, v]) => { const d = document.createElement('div'); const a = document.createElement('span'); a.textContent = k; const b = document.createElement('b'); b.textContent = v; d.append(a, b); st.appendChild(d); });
+    $('dy-title').textContent = 'Today: ' + mp;
+    const h = $('dy-hist'); h.innerHTML = ''; const keys = Object.keys(data).sort().reverse().slice(0, 10);
+    if (!keys.length) { const p = document.createElement('p'); p.className = 'menu-foot'; p.textContent = 'No challenge flown yet.'; h.appendChild(p); }
+    keys.forEach(k => { const e = data[k], sp = spec(k), r = document.createElement('div'); r.className = 'lbrow' + (k === s.date ? ' me' : ''); const a = document.createElement('span'); a.className = 'lbpos'; a.textContent = k.slice(5); const b = document.createElement('span'); b.className = 'lbname'; b.textContent = describe(sp).slice(0, 2).join(' · '); const c = document.createElement('span'); c.className = 'lbdrone'; c.textContent = (e.tries || 0) + ' tries'; const d = document.createElement('span'); d.className = 'lbtime'; d.textContent = fmtTime(e.best); r.append(a, b, c, d); h.appendChild(r); });
+    UI.show('daily');
+  }
+  function start() { const s = spec(today()); const data = load(); data[s.date] = Object.assign({ tries: 0 }, data[s.date]); data[s.date].tries++; Store.set('fpv.daily', JSON.stringify(data)); startMap(s.map, { race: true, daily: s }); }
+  function onLap(lt) {
+    const s = curOpts.daily; if (!s) return; const data = load(), D = data[s.date] = Object.assign({ tries: 1 }, data[s.date]);
+    const nb = D.best == null || lt < D.best; if (nb) D.best = Math.round(lt * 1000) / 1000; Store.set('fpv.daily', JSON.stringify(data));
+    Ach.unlock('daily'); const sk = streak(data); if (sk >= 3) Ach.unlock('streak3');
+    Result.show({ title: 'Daily challenge', sub: describe(s).join(' · '), big: fmtTime(lt), lines: [nb ? 'New best for today!' : 'Best today: ' + fmtTime(D.best), 'Attempts today: ' + D.tries, 'Streak: ' + sk + ' day' + (sk === 1 ? '' : 's')],
+      buttons: [['Try again', () => { UI.show(null); start(); }, true], ['Replay', () => Replay.open()], ['Menu', toMenu]] });
+  }
+  function init() { $('m-daily').addEventListener('click', openScreen); $('dy-back').addEventListener('click', () => UI.show('menu')); $('dy-go').addEventListener('click', start); tile(); }
+  return { init, onLap, tile, spec, today, openScreen };
+})();
+
+/* ---------- Gyro steering: tilt the phone/tablet for roll and pitch ---------- */
+const Gyro = (() => {
+  let beta = 0, gamma = 0, have = false, listening = false, nb = 0, ng = 0, cal = false;
+  const orient = () => { try { const a = (screen.orientation && screen.orientation.angle != null) ? screen.orientation.angle : (window.orientation || 0); return ((a % 360) + 360) % 360; } catch (e) { return 0; } };
+  function raw() { const a = orient(); if (a === 90) return [beta, -gamma]; if (a === 270) return [-beta, gamma]; if (a === 180) return [-gamma, -beta]; return [gamma, beta]; }
+  function onEv(e) { if (e.beta == null) return; beta = e.beta; gamma = e.gamma; have = true; if (!cal) calibrate(); }
+  function calibrate() { const r = raw(); nb = r[0]; ng = r[1]; cal = true; }
+  async function enable() {
+    try { if (window.DeviceOrientationEvent && typeof DeviceOrientationEvent.requestPermission === 'function') { const p = await DeviceOrientationEvent.requestPermission(); if (p !== 'granted') { UI.toast('Motion access was denied.', 'warn'); return false; } } } catch (e) { UI.toast('Motion sensors are not available.', 'warn'); return false; }
+    if (!window.DeviceOrientationEvent) { UI.toast('This device has no motion sensor.', 'warn'); return false; }
+    if (!listening) { addEventListener('deviceorientation', onEv); listening = true; } cal = false; return true;
+  }
+  function read() {
+    if (!have) return { roll: 0, pitch: 0 };
+    const r = raw(), range = 28 / (settings.gyro.sens || 1), dz = 2;
+    const f = v => { const a = Math.abs(v) < dz ? 0 : (v - Math.sign(v) * dz); return clamp(a / range, -1, 1); };
+    let dr = r[0] - nb, dp = r[1] - ng; if (dr > 180) dr -= 360; if (dr < -180) dr += 360;
+    return { roll: f(dr), pitch: f(dp) * (settings.gyro.inv ? 1 : -1) };
+  }
+  if (settings.gyro.on) setTimeout(() => { if (!(window.DeviceOrientationEvent && typeof DeviceOrientationEvent.requestPermission === 'function')) enable(); }, 0);
+  return { enable, read, calibrate, get on() { return !!settings.gyro.on && have; }, get have() { return have; } };
+})();
+
+/* ---------- Extra settings panels ---------- */
+const Extra = (() => {
+  const grp = (b, title) => { const g = document.createElement('div'); g.className = 'grp'; g.innerHTML = '<h3>' + title + '</h3>'; const r = document.createElement('div'); r.className = 'rows'; g.appendChild(r); b.appendChild(g); return r; };
+  const small = (f, t) => { const s = document.createElement('small'); s.textContent = t; f.appendChild(s); return s; };
+  function dronePanel(b, H) {
+    const rows = grp(b, 'Livery &amp; upgrades');
+    let f = H.field('Livery (all drones except the custom copter)', rows); const row = document.createElement('div'); row.className = 'chiprow'; f.appendChild(row);
+    liveryList().forEach(l => {
+      const ok = !l[2] || achHas(l[2]), x = document.createElement('button'); x.type = 'button'; x.className = 'chipbtn' + ((settings.livery || 'stock') === l[0] ? ' on' : ''); x.textContent = (ok ? '' : '🔒 ') + l[1];
+      x.addEventListener('click', () => { if (!ok) { H.toast('Locked: unlock the achievement “' + Ach.name(l[2]) + '” first (menu → Achievements).', 'warn'); return; } settings.livery = l[0]; saveSettings(); if (map) rebuildModel(); H.rebuild(); });
+      row.appendChild(x);
+    });
+    small(f, 'New liveries unlock with achievements.');
+    f = H.field('Upgrades', rows); const r2 = document.createElement('div'); r2.className = 'chiprow'; f.appendChild(r2);
+    partList().forEach(p => {
+      const ok = achHas(p[2]), x = document.createElement('button'); x.type = 'button'; x.className = 'chipbtn' + (ok && settings.parts[p[0]] ? ' on' : ''); x.textContent = (ok ? '' : '🔒 ') + p[1]; x.title = p[3];
+      x.addEventListener('click', () => { if (!ok) { H.toast('Locked: ' + p[3] + ' Unlock with the achievement “' + Ach.name(p[2]) + '”.', 'warn'); return; } settings.parts[p[0]] = !settings.parts[p[0]]; saveSettings(); if (map) applyDrone(); x.classList.toggle('on', settings.parts[p[0]]); });
+      r2.appendChild(x);
+    });
+    small(f, partList().map(p => p[1] + ': ' + p[3]).join(' ') + ' Upgrades are off in the daily challenge.');
+  }
+  function envPanel(b, H) {
+    const rows = grp(b, 'Time of day &amp; weather');
+    const reapply = () => { saveSettings(); if (map) applyEnvironment(map); };
+    let f = H.field('Time of day', rows); H.seg(f, Env.TOD, settings.tod, v => { settings.tod = v; reapply(); });
+    small(f, 'At night the LEDs light up the ground and a headlight shines ahead. Indoor maps stay lit.');
+    f = H.field('Weather', rows); H.seg(f, Env.WX, settings.weather, v => { settings.weather = v; reapply(); });
+    small(f, 'Rain and storm bring gusty wind, storms also lightning and thunder. Fog shortens the view.');
+    f = H.field('Ghost of your best lap (race)', rows); H.seg(f, [[1, 'On'], [0, 'Off']], settings.ghost ? 1 : 0, v => { settings.ghost = +v === 1; saveSettings(); });
+    small(f, 'A see-through drone flies your fastest lap. At every gate you see whether you are ahead (green) or behind (red).');
+  }
+  function realPanel(b, H) {
+    const rows = grp(b, 'Realism');
+    const R = settings.real;
+    let f = H.field('Propwash', rows); H.seg(f, [[1, 'On'], [0, 'Off']], R.propwash ? 1 : 0, v => { R.propwash = +v === 1; saveSettings(); });
+    small(f, 'Dropping into your own rotor wash makes the copter wobble and lose lift, like in real dives.');
+    f = H.field('Prop damage', rows); H.seg(f, [[1, 'On'], [0, 'Off']], R.damage ? 1 : 0, v => { R.damage = +v === 1; saveSettings(); if (!R.damage) drone.dmg.fill(0); });
+    small(f, 'Hard hits bend the props: less thrust and vibrations. Reset or charge the battery to fit new props.');
+    f = H.field('Failsafe on signal loss', rows); H.seg(f, [[0, 'Off'], [1, 'On']], R.failsafe ? 1 : 0, v => { R.failsafe = +v === 1; saveSettings(); });
+    small(f, 'If the link quality (LQ) stays below 12 the motors stop, just like Betaflight failsafe. Mind the range and walls.');
+    f = H.field('Turtle mode', rows); small(f, 'Lying upside down? Tap TURTLE (key T), then push the right stick: two motors spin backwards and flip the copter over.');
+  }
+  function gyroPanel(rows, H) {
+    const G = settings.gyro, f = H.field('Tilt steering (gyro)', rows);
+    H.seg(f, [[0, 'Off'], [1, 'On']], G.on ? 1 : 0, async v => { if (+v === 1) { const ok = await Gyro.enable(); G.on = ok; if (ok) H.toast('Tilt steering on: hold the device as you play and tap Calibrate', 'go'); } else G.on = false; saveSettings(); H.rebuild(); });
+    small(f, 'For phones and tablets: tilting the device controls roll and pitch, the left stick still does throttle and yaw.');
+    if (G.on) {
+      const r = document.createElement('div'); r.className = 'chiprow'; f.appendChild(r);
+      const c = document.createElement('button'); c.type = 'button'; c.className = 'chipbtn'; c.textContent = 'Calibrate (hold level)'; c.addEventListener('click', () => { Gyro.calibrate(); H.toast('Calibrated', 'go'); }); r.appendChild(c);
+      const iv = document.createElement('button'); iv.type = 'button'; iv.className = 'chipbtn' + (G.inv ? ' on' : ''); iv.textContent = 'Invert pitch'; iv.addEventListener('click', () => { G.inv = !G.inv; iv.classList.toggle('on', G.inv); saveSettings(); }); r.appendChild(iv);
+      const f2 = H.field('Tilt sensitivity', rows), v = f2.querySelector('.val'), i = document.createElement('input'); i.type = 'range'; i.min = 0.5; i.max = 2.5; i.step = 0.1; i.value = G.sens; i.setAttribute('aria-label', 'Tilt sensitivity');
+      const u = () => { v.textContent = Math.round(G.sens * 100) + ' %'; }; i.addEventListener('input', () => { G.sens = +i.value; u(); saveSettings(); }); f2.appendChild(i); u();
+    }
+  }
+  const PRESETS = [
+    ['Beginner', { rpC: 120, rpM: 420, rpE: 0.4, yC: 110, yM: 330, yE: 0.3 }],
+    ['Cinematic', { rpC: 90, rpM: 360, rpE: 0.55, yC: 80, yM: 240, yE: 0.5 }],
+    ['Betaflight default', { rpC: 200, rpM: 670, rpE: 0.54, yC: 200, yM: 670, yE: 0.54 }],
+    ['Freestyle', { rpC: 200, rpM: 800, rpE: 0.3, yC: 180, yM: 600, yE: 0.2 }],
+    ['Racing', { rpC: 260, rpM: 950, rpE: 0.15, yC: 220, yM: 700, yE: 0.1 }]
+  ];
+  function ratesPanel(rr, H) {
+    const f = H.field('Rate curve', rr); f.style.gridColumn = '1 / -1';
+    const cv = document.createElement('canvas'); cv.width = 640; cv.height = 320; cv.className = 'ratecv'; f.appendChild(cv);
+    const row = document.createElement('div'); row.className = 'chiprow'; f.appendChild(row);
+    PRESETS.forEach(p => { const x = document.createElement('button'); x.type = 'button'; x.className = 'chipbtn'; x.textContent = p[0]; x.addEventListener('click', () => { Object.assign(settings, p[1]); saveSettings(); H.rebuild(); H.toast('Rates: ' + p[0], 'go'); }); row.appendChild(x); });
+    small(f, 'Rotation speed over stick travel. Orange: roll/pitch, blue: yaw. Flat in the middle = calm centre, steep at the end = fast flips.');
+    const c = cv.getContext('2d');
+    const actual = (st, cc, m, e) => { const as = Math.abs(st), ex = as * (Math.pow(st, 5) * e + st * (1 - e)); return st * cc + Math.max(0, m - cc) * ex; };
+    const draw = () => {
+      if (!cv.isConnected) return; const W = 640, Hh = 320, L = 54, B = 34, top = 14, maxV = Math.max(400, Math.ceil(Math.max(settings.rpM, settings.yM) / 200) * 200);
+      c.clearRect(0, 0, W, Hh); c.font = '600 18px ui-monospace,monospace'; c.fillStyle = 'rgba(255,255,255,.55)'; c.strokeStyle = 'rgba(255,255,255,.12)'; c.lineWidth = 1;
+      for (let v = 0; v <= maxV; v += 200) { const y = Hh - B - (v / maxV) * (Hh - B - top); c.beginPath(); c.moveTo(L, y); c.lineTo(W - 10, y); c.stroke(); c.fillText(String(v), 4, y + 6); }
+      for (let s = 0; s <= 1.001; s += 0.25) { const x = L + s * (W - L - 10); c.beginPath(); c.moveTo(x, top); c.lineTo(x, Hh - B); c.stroke(); c.fillText(Math.round(s * 100) + '%', x - 18, Hh - 8); }
+      const curve = (cc, m, e, col) => { c.strokeStyle = col; c.lineWidth = 4; c.beginPath(); for (let i = 0; i <= 100; i++) { const s = i / 100, v = actual(s, cc, m, e), x = L + s * (W - L - 10), y = Hh - B - (v / maxV) * (Hh - B - top); i ? c.lineTo(x, y) : c.moveTo(x, y); } c.stroke(); };
+      curve(settings.yC, settings.yM, settings.yE, '#4aa8ff'); curve(settings.rpC, settings.rpM, settings.rpE, '#ff8a1f');
+      c.fillStyle = '#ff8a1f'; c.fillText('Roll/Pitch ' + settings.rpM + '°/s', L + 10, top + 18); c.fillStyle = '#4aa8ff'; c.fillText('Yaw ' + settings.yM + '°/s', L + 10, top + 40);
+    };
+    rr.addEventListener('input', draw); draw();
+  }
+  return { dronePanel, envPanel, realPanel, gyroPanel, ratesPanel };
+})();
+
+/* ---------- Glue: called from the game loop ---------- */
+const Fx = (() => {
+  let fsT = 0, failsafe = false, alertKind = '';
+  function alert(text, cls) { const el = $('alert'); if (!text) { if (!el.hidden) el.hidden = true; alertKind = ''; return; } el.hidden = false; if (el.textContent !== text) el.textContent = text; const k = 'osdalert' + (cls ? ' ' + cls : ''); if (el.className !== k) el.className = k; alertKind = cls || 'x'; }
+  function begin(opts) {
+    fsT = 0; failsafe = false; Replay.clear(); Ghost.reset(); Turtle.off(); Tricks.stopRun(); Tricks.reset();
+    if (!opts.online && !opts.story && !opts.daily && !opts.edit && !opts.track && opts.race === undefined && settings.gm === 'style') Tricks.startRun();
+    if (opts.edit) Editor.begin(opts.edit);
+    Daily.tile();
+  }
+  function end() { Editor.end(); Tricks.stopRun(); Turtle.off(); Env.off(); failsafe = false; alert(''); $('split').hidden = true; $('style-box').hidden = true; Ach.save(); Daily.tile(); }
+  function update(dt) {
+    Replay.record(dt); Ghost.update(dt); Tricks.update(dt); Turtle.update(); Editor.update(); Env.update(dt);
+    Ach.tick(dt, { night: Env.night, rain: Env.raining });
+    /* failsafe: link lost -> motors off */
+    if (settings.real.failsafe && !drone.crashed && (armed || failsafe)) {
+      if (sigLQ < 12) { fsT += dt; if (fsT > 1 && !failsafe) { failsafe = true; armed = false; UI.armLabel(); Sound.buzzer(); } } else { fsT = 0; if (failsafe && sigLQ > 25) { failsafe = false; UI.toast('Signal back: re-ARM (throttle down)', 'warn'); } }
+    } else if (!settings.real.failsafe) { failsafe = false; fsT = 0; }
+  }
+  function render(dt) { Ghost.render(); Env.render(dt); }
+  function hud() {
+    Tricks.hud();
+    const dm = Math.max(drone.dmg[0], drone.dmg[1], drone.dmg[2], drone.dmg[3]);
+    if (failsafe) alert('FAILSAFE', 'bad');
+    else if (Turtle.on) alert('TURTLE MODE · push a stick', '');
+    else if (dm > 0.12 && !drone.crashed) alert('PROPS DAMAGED ' + Math.round(dm * 100) + '% · reset or charge for new props', '');
+    else if (drone.wash > 0.4 && !drone.crashed) alert('PROPWASH', '');
+    else alert('');
+  }
+  function hudStatic() { Tricks.hud(); if (Editor.on) $('edbar').hidden = false; }
+  function onGate() { Ach.onGate(); }
+  function onLap(lt, best) { Ach.onLap(); if (curOpts.daily && race.lap === 1) Daily.onLap(lt); }
+  function onRespawn() { Replay.clear(); Tricks.reset(); fsT = 0; failsafe = false; }
+  function onCrash() { }
+  function init() {
+    Replay.init(); Tracks.init(); Daily.init();
+    $('b-turtle').addEventListener('click', Turtle.toggle);
+    $('m-school').addEventListener('click', () => Story.openList('school'));
+    $('m-style').addEventListener('click', () => { settings.gm = 'style'; saveSettings(); $('seg-gm').querySelectorAll('button').forEach(x => x.classList.toggle('on', x.dataset.v === 'style')); UI.toast('Freestyle selected: pick a map below', 'go'); const c = $('cards'); if (c && c.scrollIntoView) c.scrollIntoView({ behavior: 'smooth' }); });
+    $('m-ach').addEventListener('click', Ach.openScreen); $('ach-back').addEventListener('click', () => UI.show('menu'));
+    $('m-ach-s').textContent = Ach.count() + ' of ' + Ach.total + ' unlocked · liveries and parts';
+    { let b = 0; MAPS.forEach(m => { try { b = Math.max(b, parseInt(localStorage.getItem('fpv.style.' + m.id) || '0', 10) || 0); } catch (e) { } }); if (b) $('m-style-s').textContent = 'Score combos in 90 s · your best ' + b.toLocaleString('en'); }
+    { const p = Story.prog, n = SCHOOL.filter(m => p[m.id] && p[m.id].stars > 0).length; if (n) $('m-school-s').textContent = n + ' of ' + SCHOOL.length + ' lessons done'; }
+  }
+  return { begin, end, update, render, hud, hudStatic, onGate, onLap, onRespawn, onCrash, init, get failsafe() { return failsafe; } };
+})();
+Fx.init();
 
 applyTheme();
 

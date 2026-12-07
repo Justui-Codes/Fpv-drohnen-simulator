@@ -69,5 +69,19 @@ bremsen vor Kurven, starten, sobald du ARM drückst, und erscheinen mit Namenssc
 Mods: Schwerkraft 10–250 % (Mond/Jupiter), Motorschub 50–300 % (Turbo), Zeit 20–150 % (Zeitlupe), unendlich Akku, riesige Tore, Lichtspur.
 
 
+## Neu: Ghost, Freestyle, Wetter, Realismus, Strecken-Editor, Tagesaufgabe, Flugschule
+- **Ghost & Splits:** Im Rennen fliegt ein durchsichtiger Ghost deine beste Runde (pro Karte/Strecke gespeichert). An jedem Tor zeigt die Anzeige, ob du vorne (grün) oder hinten (rot) liegst.
+- **Replay:** Taste V (oder Button) spielt die letzten 60 s ab – Kameras Verfolger/Kino/Orbit/FPV, Zeitlupe, Spulen.
+- **Freestyle-Modus:** 90 s Lauf, Trick-Erkennung (Flip, Roll, Power Loop, Barrel Roll, Split-S, Yaw Spin, Rückenflug, Dive, Ground Skim, Gap) mit Kombo-Multiplikator bis ×10, Bestwert pro Karte.
+- **Tageszeit & Wetter:** Tag, Sonnenuntergang, Nacht (Sterne, Mond, Scheinwerfer), Nebel, Regen und Gewitter mit Böen, Blitz und Donner.
+- **Realismus:** Propwash, Propellerschäden nach harten Treffern (weniger Schub, Vibration), Failsafe bei LQ < 12, Turtle-Modus (Taste T) zum Umdrehen, Rates-Editor mit Kurve und Presets.
+- **Strecken-Editor:** Auf jeder Karte Tore setzen (Taste E / „+ Gate“), testen, speichern und als Code `FPVT1.…` teilen; eigene Strecken auch online wählbar.
+- **Tagesaufgabe:** Jeden Tag gleiche Karte, Drohne, Tageszeit und Wetter für alle, eine Runde, Serie und Verlauf.
+- **Erfolge & Freischaltungen:** 33 Erfolge, Statistiken, Lackierungen und Teile (Antenne, Propeller, Akku).
+- **Flugschule:** 8 Lektionen vom Schweben bis zum Power Loop.
+- **Handy:** Neigungssteuerung (Gyro) mit Kalibrierung, Empfindlichkeit und Invertieren.
+
+Tasten: T Turtle, V Replay, E Tor setzen (Editor), Rücktaste Tor zurücknehmen.
+
 ## Language
 The game is English. The earlier German version is the git tag `german-version`.
