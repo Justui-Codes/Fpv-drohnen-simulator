@@ -575,6 +575,12 @@ body.spectating.specfree #sticks, body.spectating.specfree .zone { display: bloc
 .tag.crashed { border-color: #ff3b3b !important; background: rgba(90, 10, 10, .8); }
 .tag.tgt { box-shadow: 0 0 0 3px rgba(255,255,255,.55); }
 body.spectating #botlb { top: calc(16px + var(--safe-t)) !important; }
+#photo-cv { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 7; touch-action: none; cursor: grab; }
+.photobar { position: absolute; left: 50%; bottom: calc(10px + var(--safe-b)); transform: translateX(-50%); z-index: 9; display: flex; flex-direction: column; gap: 8px; padding: 10px 14px; border-radius: 16px; background: rgba(8, 12, 18, .85); border: 1px solid var(--line); width: min(860px, 96vw); }
+.photobar small { color: var(--muted); text-align: center; } .photobar .chiprow { flex-wrap: wrap; }
+.phs { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 6px 14px; } .phs label { display: flex; flex-direction: column; font: 600 12px var(--mono); color: var(--muted); }
+#ph-filters button.on, #rp-video.rec { background: var(--accent); color: #000; }
+.ptools { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; } .ptools .btn { padding-left: 6px; padding-right: 6px; }
 .tnrow { display: flex; gap: 12px; align-items: center; justify-content: space-between; text-align: left; padding: 10px 12px; border-radius: 12px; background: rgba(255,255,255,.05); }
 .tnrow small, .trsec small { display: block; color: var(--muted); font-size: 12px; } .tnrow label { display: flex; gap: 8px; align-items: center; font-weight: 600; }
 .trsec { display: flex; flex-direction: column; gap: 8px; text-align: left; padding-top: 6px; border-top: 1px solid rgba(255,255,255,.1); }
@@ -838,7 +844,17 @@ body.atelier .replaybar { border-radius: 6px; background: rgba(8, 20, 16, .88); 
     <button class="chipbtn" id="rp-cam" type="button">Chase</button>
     <input id="rp-pos" type="range" min="0" max="1000" step="1" value="0" aria-label="Replay position">
     <b id="rp-time">0:00</b>
+    <button class="chipbtn" id="rp-photo" type="button">📷 Photo</button>
+    <button class="chipbtn" id="rp-video" type="button">⏺ Video</button>
     <button class="chipbtn" id="rp-close" type="button">Close</button>
+  </div>
+  <div id="photo" class="photobar" hidden>
+    <div class="seg" id="ph-view"><button type="button" data-v="orbit">Free camera</button><button type="button" data-v="fpv">Drone view</button></div>
+    <div class="chiprow" id="ph-filters"></div>
+    <div class="phs"><label>Distance<input id="ph-dist" type="range" min="0.6" max="30" step="0.1"></label><label>Zoom (FOV)<input id="ph-fov" type="range" min="15" max="100" step="1"></label>
+      <label>Exposure<input id="ph-exp" type="range" min="-1.5" max="1.5" step="0.05"></label><label>Vignette<input id="ph-vig" type="range" min="0" max="0.9" step="0.05"></label></div>
+    <div class="crash-btns"><button class="btn primary" id="ph-save" type="button">Save photo</button><button class="btn" id="ph-exit" type="button">Back to replay</button></div>
+    <small>Drag the picture to move around the drone · wheel or pinch to zoom</small>
   </div>
   <div id="flash" style="position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:6"></div>
 
@@ -848,8 +864,7 @@ body.atelier .replaybar { border-radius: 6px; background: rgba(8, 20, 16, .88); 
       <button class="btn primary big" id="p-resume" type="button">Resume</button>
       <button class="btn big" id="p-batt" type="button">Charge battery</button>
       <button class="btn big" id="p-replay" type="button">Replay (last 60 s)</button>
-      <button class="btn big" id="p-train" type="button">Training tools</button>
-      <button class="btn big" id="p-bb" type="button">Blackbox (flight log)</button>
+      <div class="ptools"><button class="btn" id="p-train" type="button">Training</button><button class="btn" id="p-photo" type="button">Photo mode</button><button class="btn" id="p-bb" type="button">Blackbox</button></div>
       <button class="btn big" id="p-restart" type="button">Restart</button>
       <button class="btn big" id="p-settings" type="button">Settings</button>
       <button class="btn big" id="p-menu" type="button">Main menu</button>
@@ -5317,6 +5332,8 @@ const Ach = (() => {
     ['share', 'Course designer', 'Share a track code'],
     ['bump', 'Rubbing is racing', 'Bump into a bot in mid-air'],
     ['friendghost', 'Ghost hunter', 'Load a ghost code from a friend'],
+    ['photo', 'Shutterbug', 'Take a picture in photo mode'],
+    ['director', 'Director', 'Export a replay as a video'],
     ['spectator', 'Director', 'Watch a full bot race in spectator mode'],
     ['champ1', 'Race winner', 'Win a championship race'],
     ['champion', 'Champion', 'Win a championship season']
@@ -5471,8 +5488,38 @@ const Replay = (() => {
     state = 'replay'; UI.show(null); $('crash').hidden = true; $('hud').hidden = true; $('replay').hidden = false; fpvProps.visible = false; document.body.classList.add('replaying');
     Sound.resume(); ui();
   }
+  /* ----- export the replay as a video file (canvas capture + motor sound) ----- */
+  let vrec = null;
+  function vmime() {
+    const c = ['video/mp4;codecs=avc1.42E01E,mp4a.40.2', 'video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/webm'];
+    for (const m of c) if (window.MediaRecorder && MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(m)) return m; return '';
+  }
+  function startVideo() {
+    if (vrec) { stopVideo(); return; }
+    const cv = renderer.domElement;
+    if (!window.MediaRecorder || !cv.captureStream) { UI.toast('This browser cannot record video.', 'warn'); return; }
+    try {
+      const stream = cv.captureStream(30), au = Sound.recStream(); if (au) au.getAudioTracks().forEach(tr => stream.addTrack(tr));
+      const mt = vmime(), mr = new MediaRecorder(stream, mt ? { mimeType: mt, videoBitsPerSecond: 8e6 } : { videoBitsPerSecond: 8e6 }), chunks = [], tStart = performance.now();
+      mr.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
+      mr.onstop = () => {
+        const type = mr.mimeType || mt || 'video/webm', blob = new Blob(chunks, { type }), ext = /mp4/.test(type) ? 'mp4' : 'webm';
+        const name = 'fpv-replay-' + new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-') + '.' + ext;
+        const c = { blob, url: URL.createObjectURL(blob), name, type, dur: (performance.now() - tStart) / 1000, res: cv.height, fps: 30, size: blob.size };
+        GoPro.showClip(c); Ach.unlock('director');
+      };
+      t = t0; playing = true; cineT = 99; mr.start(500); vrec = mr; Sound.resume();
+      $('rp-video').textContent = '■ Stop'; $('rp-video').classList.add('rec');
+    } catch (e) { vrec = null; UI.toast('Recording failed: ' + (e.message || e), 'warn'); }
+  }
+  function stopVideo() {
+    const mr = vrec; vrec = null; $('rp-video').textContent = '⏺ Video'; $('rp-video').classList.remove('rec');
+    if (mr && mr.state !== 'inactive') { try { mr.stop(); } catch (e) { } }
+  }
+  function hold() { playing = false; ui(); }
+  function seek(f) { t = t0 + clamp(f, 0, 1) * (t1 - t0); cineT = 99; ui(); }
   function close() {
-    if (state !== 'replay') return; $('replay').hidden = true; $('hud').hidden = false; document.body.classList.remove('replaying');
+    if (state !== 'replay') return; if (vrec) stopVideo(); Photo.exit(); $('replay').hidden = true; $('hud').hidden = false; document.body.classList.remove('replaying');
     state = back.state; if (back.crash) $('crash').hidden = false;
     if (back.screen) { UI.show(back.screen); Sound.suspend(); } else if (state === 'pause') { UI.show('pause'); Sound.suspend(); }
     last = performance.now();
@@ -5502,9 +5549,11 @@ const Replay = (() => {
       fov = fpvVFov(); tq.setFromAxisAngle(AX, settings.tilt * DEG); camera.position.copy(P).add(tmp2.set(0, 0.025, -0.075).applyQuaternion(Pq)); camera.quaternion.copy(Pq).multiply(tq); cineT = 99;
     }
     if (cam !== 3 && camera.position.y < gh.call(world, camera.position.x, camera.position.z) + 0.3) camera.position.y = gh.call(world, camera.position.x, camera.position.z) + 0.3;
+    if (Photo.on) fov = Photo.place(P, Pq);
     if (Math.abs(fov - camera.fov) > 0.05) { camera.fov = fov; camera.updateProjectionMatrix(); } lastFov = -1;
     sky.position.copy(camera.position); if (sun.visible) { sun.position.copy(P).addScaledVector(sunDir, 170); sun.target.position.copy(P); }
-    Env.render(dt); camera.updateMatrixWorld(); renderer.render(scene, camera);
+    Env.render(dt); camera.updateMatrixWorld(); renderer.render(scene, camera); if (Photo.on) Photo.post();
+    if (vrec && t >= t1) stopVideo();
     Sound.update({ u: [u, u, u, u] }, vel.length(), true, cam === 3 ? { dist: 0, away: 0 } : { dist: P.distanceTo(camera.position), away: 0 });
     ui();
   }
@@ -5512,10 +5561,11 @@ const Replay = (() => {
     $('rp-play').addEventListener('click', toggle); $('rp-close').addEventListener('click', close); $('rp-cam').addEventListener('click', nextCam);
     $('rp-speed').addEventListener('click', () => { speed = SPEEDS[(SPEEDS.indexOf(speed) + 1) % SPEEDS.length]; ui(); });
     $('rp-pos').addEventListener('input', e => { t = t0 + (+e.target.value / 1000) * (t1 - t0); cineT = 99; });
+    $('rp-video').addEventListener('click', startVideo);
   }
   function toggle() { if (!playing && t >= t1 - 0.01) t = t0; playing = !playing; ui(); }
   function nextCam() { cam = (cam + 1) % CAMS.length; cineT = 99; ui(); }
-  return { clear, record, open, close, frame, init, toggle, nextCam, get count() { return count; } };
+  return { clear, record, open, close, frame, init, toggle, nextCam, hold, seek, get recording() { return !!vrec; }, get count() { return count; } };
 })();
 
 /* ---------- Freestyle: trick detection, combos and a 90-second scoring run ---------- */
@@ -6660,6 +6710,98 @@ const FGhost = (() => {
   return { render, onLap, info, share, exportCode, importCode, remove, load };
 })();
 
+/* ---------- Photo mode: frozen replay moment, free orbit camera, filters, save as PNG ---------- */
+const Photo = (() => {
+  let on = false, yaw = 0.6, pitch = 0.18, dist = 3.2, fov = 50, view = 'orbit', filt = 'natural', expo = 0, vig = 0.35, dirty = true, cv = null;
+  const FILTERS = {
+    natural: { label: 'Natural', sat: 1, con: 1, tint: [1, 1, 1] },
+    vivid: { label: 'Vivid', sat: 1.45, con: 1.12, tint: [1, 1, 1] },
+    film: { label: 'Film', sat: 0.85, con: 0.88, tint: [1.06, 1.0, 0.9], lift: 0.05 },
+    sunset: { label: 'Golden', sat: 1.15, con: 1.05, tint: [1.14, 0.98, 0.78] },
+    cold: { label: 'Cold', sat: 0.9, con: 1.08, tint: [0.88, 0.98, 1.14] },
+    bw: { label: 'B&W', sat: 0, con: 1.22, tint: [1, 1, 1] },
+    noir: { label: 'Noir', sat: 0, con: 1.6, tint: [1, 1, 1], vig: 0.7 }
+  };
+  const tgt = new V3();
+  /* camera for the frozen moment; P = drone position, Q = drone attitude. Returns the vertical FOV. */
+  function place(P, Q) {
+    if (view === 'fpv') {
+      const tq = new Q4().setFromAxisAngle(new V3(1, 0, 0), settings.tilt * DEG);
+      camera.position.copy(P).add(new V3(0, 0.025, -0.075).applyQuaternion(Q)); camera.quaternion.copy(Q).multiply(tq); model.visible = false;
+      return fpvVFov();
+    }
+    model.visible = true; model.scale.setScalar(1);
+    tgt.copy(P); camera.position.set(P.x + Math.cos(yaw) * Math.cos(pitch) * dist, P.y + Math.sin(pitch) * dist, P.z + Math.sin(yaw) * Math.cos(pitch) * dist);
+    const gy = world.groundHeight(camera.position.x, camera.position.z) + 0.15; if (camera.position.y < gy) camera.position.y = gy;
+    camera.lookAt(tgt); return fov;
+  }
+  /* copy the WebGL frame into the photo canvas and grade it (same pixels as the saved PNG) */
+  function post() {
+    if (!dirty || !cv) return; dirty = false;
+    const src = renderer.domElement, W = src.width, H = src.height;
+    if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
+    const c = cv.getContext('2d', { willReadFrequently: true }); c.drawImage(src, 0, 0);
+    const F = FILTERS[filt], v = F.vig != null ? F.vig : vig, ex = Math.pow(2, expo), lift = F.lift || 0;
+    if (filt === 'natural' && expo === 0 && v === 0) return;
+    const img = c.getImageData(0, 0, W, H), d = img.data, cx = W / 2, cy = H / 2, inv = 1 / (cx * cx + cy * cy);
+    for (let y = 0, i = 0; y < H; y++) {
+      const dy = (y - cy) * (y - cy);
+      for (let x = 0; x < W; x++, i += 4) {
+        let r = d[i] / 255 * ex, g = d[i + 1] / 255 * ex, b = d[i + 2] / 255 * ex;
+        const L = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+        r = L + (r - L) * F.sat; g = L + (g - L) * F.sat; b = L + (b - L) * F.sat;
+        r = (r * F.tint[0] - 0.5) * F.con + 0.5 + lift; g = (g * F.tint[1] - 0.5) * F.con + 0.5 + lift; b = (b * F.tint[2] - 0.5) * F.con + 0.5 + lift;
+        const vf = 1 - v * ((x - cx) * (x - cx) + dy) * inv;
+        d[i] = r * vf * 255; d[i + 1] = g * vf * 255; d[i + 2] = b * vf * 255;
+      }
+    }
+    c.putImageData(img, 0, 0);
+  }
+  function ui() {
+    document.querySelectorAll('#ph-filters button').forEach(b => b.classList.toggle('on', b.dataset.f === filt));
+    document.querySelectorAll('#ph-view button').forEach(b => b.classList.toggle('on', b.dataset.v === view));
+    $('ph-dist').value = dist; $('ph-fov').value = fov; $('ph-exp').value = expo; $('ph-vig').value = vig;
+  }
+  function enter() {
+    if (state !== 'replay') return; on = true; dirty = true; Replay.hold();
+    $('replay').hidden = true; $('photo').hidden = false; cv.hidden = false; ui();
+  }
+  function exit() { if (!on) return; on = false; $('photo').hidden = true; cv.hidden = true; $('replay').hidden = false; lastFov = -1; }
+  async function save() {
+    post(); const name = 'fpv-photo-' + new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-') + '.png';
+    cv.toBlob(async blob => {
+      if (!blob) { UI.toast('Could not save the photo', 'warn'); return; }
+      const file = new File([blob], name, { type: 'image/png' });
+      try { if (navigator.canShare && navigator.canShare({ files: [file] }) && /Mobi|iPad|Android/i.test(navigator.userAgent)) { await navigator.share({ files: [file], title: 'FPV photo' }); Ach.unlock('photo'); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
+      const url = URL.createObjectURL(blob), a = document.createElement('a'); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 4000); UI.toast('Photo saved', 'go'); Ach.unlock('photo');
+    }, 'image/png');
+  }
+  /* open from the pause menu: replay at the latest moment, then photo mode */
+  function fromPause() { Replay.open(); if (state !== 'replay') return; Replay.seek(1); enter(); }
+  function init() {
+    cv = document.createElement('canvas'); cv.id = 'photo-cv'; cv.hidden = true; $('photo').parentElement.insertBefore(cv, $('photo'));
+    const fl = $('ph-filters'); Object.keys(FILTERS).forEach(k => { const b = document.createElement('button'); b.type = 'button'; b.className = 'chipbtn'; b.dataset.f = k; b.textContent = FILTERS[k].label; b.addEventListener('click', () => { filt = k; dirty = true; ui(); }); fl.appendChild(b); });
+    document.querySelectorAll('#ph-view button').forEach(b => b.addEventListener('click', () => { view = b.dataset.v; dirty = true; ui(); }));
+    const sl = (id, fn) => $(id).addEventListener('input', e => { fn(+e.target.value); dirty = true; });
+    sl('ph-dist', v => dist = v); sl('ph-fov', v => fov = v); sl('ph-exp', v => expo = v); sl('ph-vig', v => vig = v);
+    $('ph-save').addEventListener('click', save); $('ph-exit').addEventListener('click', exit);
+    $('rp-photo').addEventListener('click', enter); $('p-photo').addEventListener('click', fromPause);
+    /* drag on the picture to orbit, wheel / pinch to zoom */
+    let drag = null, pinch = 0; const pts = new Map();
+    cv.addEventListener('pointerdown', e => { cv.setPointerCapture(e.pointerId); pts.set(e.pointerId, [e.clientX, e.clientY]); drag = [e.clientX, e.clientY]; });
+    cv.addEventListener('pointermove', e => {
+      if (!pts.has(e.pointerId)) return; pts.set(e.pointerId, [e.clientX, e.clientY]);
+      if (pts.size === 2) { const [a, b] = [...pts.values()], dd = Math.hypot(a[0] - b[0], a[1] - b[1]); if (pinch) { dist = clamp(dist * pinch / dd, 0.6, 30); dirty = true; ui(); } pinch = dd; return; }
+      if (!drag || view !== 'orbit') return; yaw += (e.clientX - drag[0]) * 0.008; pitch = clamp(pitch + (e.clientY - drag[1]) * 0.006, -0.6, 1.45); drag = [e.clientX, e.clientY]; dirty = true;
+    });
+    const up = e => { pts.delete(e.pointerId); pinch = 0; if (!pts.size) drag = null; };
+    cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+    cv.addEventListener('wheel', e => { e.preventDefault(); dist = clamp(dist * Math.exp(e.deltaY * 0.001), 0.6, 30); dirty = true; ui(); }, { passive: false });
+  }
+  return { place, post, enter, exit, init, fromPause, get on() { return on; }, touch() { dirty = true; } };
+})();
+
 const Fx = (() => {
   let fsT = 0, failsafe = false, alertKind = '';
   function alert(text, cls) { const el = $('alert'); if (!text) { if (!el.hidden) el.hidden = true; alertKind = ''; return; } el.hidden = false; if (el.textContent !== text) el.textContent = text; const k = 'osdalert' + (cls ? ' ' + cls : ''); if (el.className !== k) el.className = k; alertKind = cls || 'x'; }
@@ -6696,7 +6838,7 @@ const Fx = (() => {
   function onRespawn() { Train.onRespawn(); Replay.clear(); Tricks.reset(); fsT = 0; failsafe = false; }
   function onCrash() { }
   function init() {
-    Replay.init(); Tracks.init(); Daily.init(); Spectate.init(); Champ.init(); Blackbox.init(); Train.init();
+    Replay.init(); Tracks.init(); Daily.init(); Spectate.init(); Champ.init(); Blackbox.init(); Train.init(); Photo.init();
     $('b-turtle').addEventListener('click', Turtle.toggle);
     $('m-school').addEventListener('click', () => Story.openList('school'));
     $('m-style').addEventListener('click', () => { settings.gm = 'style'; saveSettings(); $('seg-gm').querySelectorAll('button').forEach(x => x.classList.toggle('on', x.dataset.v === 'style')); UI.toast('Freestyle selected: pick a map below', 'go'); const c = $('cards'); if (c && c.scrollIntoView) c.scrollIntoView({ behavior: 'smooth' }); });
