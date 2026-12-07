@@ -575,8 +575,8 @@ body.spectating.specfree #sticks, body.spectating.specfree .zone { display: bloc
 .tag.crashed { border-color: #ff3b3b !important; background: rgba(90, 10, 10, .8); }
 .tag.tgt { box-shadow: 0 0 0 3px rgba(255,255,255,.55); }
 body.spectating #botlb { top: calc(16px + var(--safe-t)) !important; }
-.trrow { display: flex; gap: 12px; align-items: center; justify-content: space-between; text-align: left; }
-.trrow small, .trsec small { display: block; color: var(--muted); font-size: 12px; } .trrow label { display: flex; gap: 8px; align-items: center; font-weight: 600; }
+.tnrow { display: flex; gap: 12px; align-items: center; justify-content: space-between; text-align: left; padding: 10px 12px; border-radius: 12px; background: rgba(255,255,255,.05); }
+.tnrow small, .trsec small { display: block; color: var(--muted); font-size: 12px; } .tnrow label { display: flex; gap: 8px; align-items: center; font-weight: 600; }
 .trsec { display: flex; flex-direction: column; gap: 8px; text-align: left; padding-top: 6px; border-top: 1px solid rgba(255,255,255,.1); }
 .sechud { position: absolute; top: 64px; left: 50%; transform: translateX(-50%); padding: 6px 14px; border-radius: 10px; background: rgba(0,0,0,.55); color: #ffd23f; font: 700 16px var(--mono); pointer-events: none; }
 .bbp { max-width: min(980px, 96vw); max-height: 94vh; overflow: auto; }
@@ -782,7 +782,7 @@ body.atelier .replaybar { border-radius: 6px; background: rgba(8, 20, 16, .88); 
     <div class="scroll set-body">
       <div class="rows">
         <div class="field"><label for="tr-map"><span>New track on map</span></label><select id="tr-map" class="txt"></select><button class="btn primary big" id="tr-new" type="button">Build new track</button><small>Fly to a spot, then tap “+ Gate” (or press E). The gate appears where the preview frame is. At least 3 gates.</small></div>
-        <div class="field"><label for="tr-code"><span>Import a track code</span></label><textarea id="tr-code" class="txt codebox" rows="2" placeholder="Paste a track code from a friend (FPVT1.…)" spellcheck="false" autocapitalize="off"></textarea><button class="btn big" id="tr-import" type="button">Import</button></div>
+        <div class="field"><label for="tr-code"><span>Import a track code</span></label><textarea id="tr-code" class="txt codebox" rows="2" placeholder="Paste a track code (FPVT1.…) or ghost code (FPVG1.…) from a friend" spellcheck="false" autocapitalize="off"></textarea><button class="btn big" id="tr-import" type="button">Import</button></div>
       </div>
       <div class="grp"><h3>Your tracks</h3><div id="tr-list" class="trlist"></div></div>
     </div>
@@ -859,11 +859,14 @@ body.atelier .replaybar { border-radius: 6px; background: rgba(8, 20, 16, .88); 
   <section id="train" class="screen center" hidden style="z-index:12">
     <div class="panel" style="max-width:min(560px,94vw)">
       <h2>Training tools</h2>
-      <div class="trrow"><span><b>Racing line</b><small>The line the bots fly. Colour shows speed: red = brake, green = full throttle.</small></span><button class="chipbtn" id="tr-line" type="button">Off</button></div>
-      <div class="trrow"><span><b>Ghost trail</b><small>The path of your best lap as a cyan line.</small></span><button class="chipbtn" id="tr-trail" type="button">Off</button></div>
+      <div class="tnrow"><span><b>Racing line</b><small>The line the bots fly. Colour shows speed: red = brake, green = full throttle.</small></span><button class="chipbtn" id="tr-line" type="button">Off</button></div>
+      <div class="tnrow"><span><b>Ghost trail</b><small>The path of your best lap as a cyan line.</small></span><button class="chipbtn" id="tr-trail" type="button">Off</button></div>
       <div id="tr-sec" class="trsec"><b>Section practice</b><small>Fly one part of the track again and again. Every run starts just before the first gate and stops at the second.</small>
-        <div class="trrow"><label>From <select id="tr-a" class="txt"></select></label><label>to <select id="tr-b" class="txt"></select></label></div>
+        <div class="tnrow"><label>From <select id="tr-a" class="txt"></select></label><label>to <select id="tr-b" class="txt"></select></label></div>
         <div class="crash-btns"><button class="btn primary" id="tr-go" type="button">Start section</button><button class="btn" id="tr-stop" type="button">Stop section</button></div></div>
+      <div class="trsec"><b>Friend ghost</b><small id="fg-info"></small>
+        <textarea id="fg-code" class="txt codebox" rows="2" placeholder="Paste a ghost code from a friend (FPVG1.…)" spellcheck="false" autocapitalize="off" aria-label="Ghost code"></textarea>
+        <div class="crash-btns"><button class="btn primary" id="fg-load" type="button">Load ghost</button><button class="btn" id="fg-share" type="button">Share my ghost</button><button class="btn" id="fg-del" type="button">Remove friend ghost</button></div></div>
       <p id="tr-note" class="bbsub"></p>
       <div class="crash-btns"><button class="btn big" id="tr-close" type="button">Close</button></div>
     </div>
@@ -5313,6 +5316,7 @@ const Ach = (() => {
     ['builder', 'Track builder', 'Save a custom track with at least 5 gates'],
     ['share', 'Course designer', 'Share a track code'],
     ['bump', 'Rubbing is racing', 'Bump into a bot in mid-air'],
+    ['friendghost', 'Ghost hunter', 'Load a ghost code from a friend'],
     ['spectator', 'Director', 'Watch a full bot race in spectator mode'],
     ['champ1', 'Race winner', 'Win a championship race'],
     ['champion', 'Champion', 'Win a championship season']
@@ -5772,7 +5776,9 @@ const Tracks = (() => {
   function init() {
     $('m-tracks').addEventListener('click', openScreen); $('tr-back').addEventListener('click', () => UI.show('menu'));
     $('tr-new').addEventListener('click', () => { const id = $('tr-map').value; const n = load().length + 1; startMap(id, { race: false, edit: { id: 't' + Date.now().toString(36), name: 'Track ' + n + ' · ' + MAPS.find(m => m.id === id).name, map: id, g: [] } }); });
-    $('tr-import').addEventListener('click', () => { const t = decode($('tr-code').value); if (!t) { UI.toast('That is not a valid track code.', 'warn'); return; } t.id = 't' + Date.now().toString(36); upsert(t); $('tr-code').value = ''; openScreen(); UI.toast('Track imported: ' + t.name, 'go'); });
+    $('tr-import').addEventListener('click', async () => {
+      if (/^\s*FPVG1\./.test($('tr-code').value)) { try { const r = await FGhost.importCode($('tr-code').value); $('tr-code').value = ''; openScreen(); UI.toast('Ghost of ' + r.name + ' (' + fmtTime(r.lap) + ') loaded for ' + r.where, 'go'); } catch (e) { UI.toast(e.message || 'Invalid ghost code', 'warn'); } return; }
+      const t = decode($('tr-code').value); if (!t) { UI.toast('That is not a valid track code.', 'warn'); return; } t.id = 't' + Date.now().toString(36); upsert(t); $('tr-code').value = ''; openScreen(); UI.toast('Track imported: ' + t.name, 'go'); });
   }
   return { apply, load, upsert, openScreen, init, encode, decode, clean, sig, addGate, removeGates };
 })();
@@ -6546,6 +6552,8 @@ const Train = (() => {
     tg('tr-line', 'line'); tg('tr-trail', 'trail');
     $('tr-sec').hidden = !(race.on && N >= 3); $('tr-stop').hidden = !sec;
     $('tr-note').textContent = !(race.on && N >= 3) ? 'Training tools need a race with gates.' : (Ghost.frames ? '' : 'The ghost trail appears after your first full lap on this track.');
+    const fi = FGhost.info(); $('fg-info').textContent = fi ? 'On this track: ' + fi.name + ' · ' + fmtTime(fi.lap) + '. The pink drone flies their lap.' : 'Share your best lap as a code, or paste a friend\'s code to race their lap.';
+    $('fg-del').hidden = !fi; $('fg-share').disabled = !Ghost.frames;
     $('train').hidden = false;
   }
   function init() {
@@ -6559,8 +6567,97 @@ const Train = (() => {
       if (startSec(a, b)) { $('train').hidden = true; UI.resume(); }
     });
     $('tr-stop').addEventListener('click', () => { stopSec(); $('train').hidden = true; UI.resume(); });
+    $('fg-share').addEventListener('click', async () => { const c = await FGhost.share(); if (c) $('fg-code').value = c; });
+    $('fg-del').addEventListener('click', () => { FGhost.remove(); open(); UI.toast('Friend ghost removed'); });
+    $('fg-load').addEventListener('click', async () => {
+      try { const r = await FGhost.importCode($('fg-code').value); $('fg-code').value = ''; UI.toast('Ghost of ' + r.name + ' (' + fmtTime(r.lap) + ') loaded for ' + r.where, 'go'); open(); }
+      catch (e) { UI.toast(e.message || 'Invalid ghost code', 'warn'); }
+    });
   }
   return { update, gate, onRespawn, off, init, open, get sec() { return sec; } };
+})();
+
+/* ---------- Friend ghosts: share your best lap as a code (FPVG1.…), race against a friend's lap ---------- */
+const FGhost = (() => {
+  const HZ = 15; let data = null, key = null, mdl = null, tagMat = null, tagFor = '';
+  const K = () => 'fpv.fghost.' + trackKey();
+  function load() { key = K(); data = null; try { const o = JSON.parse(localStorage.getItem(key) || 'null'); if (o && Array.isArray(o.f) && o.f.length >= 14 && isFinite(o.lap)) data = o; } catch (e) { data = null; } }
+  const b64 = u8 => { let s = ''; for (let i = 0; i < u8.length; i += 8192) s += String.fromCharCode.apply(null, u8.subarray(i, i + 8192)); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
+  const unb64 = t => { t = t.replace(/-/g, '+').replace(/_/g, '/'); while (t.length % 4) t += '='; const s = atob(t), u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); return u; };
+  async function pipe(u8, Stream) { const cs = new Stream('deflate-raw'), w = cs.writable.getWriter(); w.write(u8).catch(() => { }); w.close().catch(() => { }); return new Uint8Array(await new Response(cs.readable).arrayBuffer()); }
+  async function pack(o) { const u = new TextEncoder().encode(JSON.stringify(o)); return window.CompressionStream ? 'Z' + b64(await pipe(u, CompressionStream)) : 'R' + b64(u); }
+  async function unpack(t) {
+    if (t[0] === 'Z' && !window.DecompressionStream) throw new Error('This browser cannot unpack the code');
+    try {
+      let u = unb64(t.slice(1));
+      if (t[0] === 'Z') u = await pipe(u, DecompressionStream); else if (t[0] !== 'R') throw 0;
+      return JSON.parse(new TextDecoder().decode(u));
+    } catch (e) { throw new Error('The ghost code is damaged'); }
+  }
+  async function exportCode() {
+    const f = Ghost.frames; if (!f || !map) return null;
+    const d = [], last = [0, 0, 0, 0, 0, 0, 0];
+    for (let i = 0; i < f.length; i++) { const j = i % 7, v = Math.round(f[i] * (j < 3 ? 20 : 1000)); d.push(v - last[j]); last[j] = v; }
+    const o = { v: 1, k: trackKey(), m: map.id, n: Board.clean(settings.name || 'Pilot'), l: Ghost.lap, dr: curDroneId(), d };
+    if (curOpts.track) o.t = { n: curOpts.track.name, m: curOpts.track.map, g: curOpts.track.g };
+    return 'FPVG1.' + await pack(o);
+  }
+  async function importCode(code) {
+    code = String(code || '').replace(/\s+/g, '');
+    if (!/^FPVG1\./.test(code)) throw new Error('That is not a ghost code (FPVG1.…)');
+    const o = await unpack(code.slice(6));
+    if (!o || !Array.isArray(o.d) || o.d.length < 14 || !isFinite(o.l) || typeof o.k !== 'string' || !/^[\w.~-]{1,80}$/.test(o.k)) throw new Error('The ghost code is damaged');
+    const f = [], last = [0, 0, 0, 0, 0, 0, 0];
+    for (let i = 0; i < o.d.length - (o.d.length % 7); i++) { const j = i % 7; last[j] += +o.d[i] || 0; f.push(last[j] / (j < 3 ? 20 : 1000)); }
+    let trackName = null;
+    if (o.t) {
+      const t = Tracks.clean({ name: o.t.n, map: o.t.m, g: o.t.g });
+      if (t) { trackName = t.name; const sg = Tracks.sig(t); if (!Tracks.load().some(x => Tracks.sig(x) === sg)) Tracks.upsert(t); }
+    }
+    const name = Board.clean(o.n || 'Friend'), lap = Math.round(+o.l * 1000) / 1000;
+    Store.set('fpv.fghost.' + o.k, JSON.stringify({ name, lap, f, dr: String(o.dr || '') }));
+    key = null; Ach.unlock('friendghost');
+    const mp = MAPS.find(m => m.id === o.m);
+    return { name, lap, where: trackName ? 'custom track “' + trackName + '”' : (o.k.startsWith('daily.') ? 'the daily challenge' : (mp ? mp.name : o.m)) };
+  }
+  function remove() { try { localStorage.removeItem(K()); } catch (e) { } Store.set(K(), 'null'); key = null; data = null; if (mdl) mdl.visible = false; }
+  function tagTex(text) {
+    return canvasTex(512, 96, (c, w, h) => { c.fillStyle = 'rgba(20,0,20,.72)'; c.beginPath(); c.roundRect ? c.roundRect(4, 8, w - 8, h - 16, 30) : c.rect(4, 8, w - 8, h - 16); c.fill(); c.fillStyle = '#ff7fe0'; c.font = '700 44px system-ui,sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(text, w / 2, h / 2 + 2); }, { noFlip: false });
+  }
+  function ensureModel() {
+    if (mdl) return mdl;
+    mdl = buildDroneModel(Object.assign({}, PROFILES.nazgul, { noEnv: true, color: '#ff5ad1', ledCol: '#ff5ad1', frameCol: '#ffd6f4', propCol: '#ffc2ee', name: 'FRIEND' }));
+    mdl.traverse(o => { if (o.material) { o.material = o.material.clone(); o.material.transparent = true; o.material.opacity = 0.38; o.material.depthWrite = false; } });
+    tagMat = new THREE.SpriteMaterial({ depthWrite: false, transparent: true });
+    const tag = new THREE.Sprite(tagMat); tag.scale.set(0.9, 0.17, 1); tag.position.y = 0.22; mdl.add(tag);
+    mdl.scale.setScalar(2.2); mdl.visible = false; scene.add(mdl); return mdl;
+  }
+  const qa = new Q4(), qb = new Q4();
+  function render() {
+    if (!map) return; if (key !== K()) load();
+    const on = data && settings.ghost && race.on && race.started && !Online.active && state !== 'replay' && !Train.sec;
+    if (!on) { if (mdl) mdl.visible = false; return; }
+    const m = ensureModel(), t = simTime - race.lapStart, n = data.f.length / 7;
+    const label = data.name + ' · ' + fmtTime(data.lap);
+    if (tagFor !== label) { tagFor = label; if (tagMat.map) tagMat.map.dispose(); tagMat.map = tagTex(label); tagMat.needsUpdate = true; }
+    if (t > data.lap + 0.5) { m.visible = false; return; }
+    const ft = clamp(t * HZ, 0, n - 1.001), i = ft | 0, k = ft - i, A = i * 7, B = Math.min(n - 1, i + 1) * 7, f = data.f;
+    m.position.set(lerp(f[A], f[B], k), lerp(f[A + 1], f[B + 1], k), lerp(f[A + 2], f[B + 2], k));
+    qa.set(f[A + 3], f[A + 4], f[A + 5], f[A + 6]).normalize(); qb.set(f[B + 3], f[B + 4], f[B + 5], f[B + 6]).normalize(); m.quaternion.copy(qa).slerp(qb, k);
+    m.visible = m.position.distanceTo(camera.position) > 0.6;
+    const pr = m.userData.props; for (let j = 0; j < 4; j++) pr[j].pg.rotation.y += pr[j].dir * 0.9;
+  }
+  /* compare at the finish line: "you beat <friend> by x s" */
+  function onLap(lt) { if (key !== K()) load(); if (!data) return; const d = lt - data.lap; setTimeout(() => UI.toast(d < 0 ? 'You beat ' + data.name + ' by ' + (-d).toFixed(2) + ' s!' : data.name + ' was ' + d.toFixed(2) + ' s faster', d < 0 ? 'go' : 'warn'), 1400); }
+  function info() { if (key !== K()) load(); return data ? { name: data.name, lap: data.lap } : null; }
+  async function share() {
+    const code = await exportCode(); if (!code) { UI.toast('Fly a full lap on this track first', 'warn'); return null; }
+    const done = () => UI.toast('Ghost code copied: send it to a friend', 'go');
+    try { if (navigator.share && /Mobi|iPad|Android/i.test(navigator.userAgent)) { navigator.share({ title: 'FPV ghost', text: code }).catch(() => { }); return code; } } catch (e) { }
+    try { navigator.clipboard.writeText(code).then(done, () => UI.toast('Copy the code from the box')); } catch (e) { UI.toast('Copy the code from the box'); }
+    return code;
+  }
+  return { render, onLap, info, share, exportCode, importCode, remove, load };
 })();
 
 const Fx = (() => {
@@ -6583,7 +6680,7 @@ const Fx = (() => {
       if (sigLQ < 12) { fsT += dt; if (fsT > 1 && !failsafe) { failsafe = true; armed = false; UI.armLabel(); Sound.buzzer(); } } else { fsT = 0; if (failsafe && sigLQ > 25) { failsafe = false; UI.toast('Signal back: re-ARM (throttle down)', 'warn'); } }
     } else if (!settings.real.failsafe) { failsafe = false; fsT = 0; }
   }
-  function render(dt) { Ghost.render(); Env.render(dt); }
+  function render(dt) { Ghost.render(); FGhost.render(); Env.render(dt); }
   function hud() {
     Tricks.hud();
     const dm = Math.max(drone.dmg[0], drone.dmg[1], drone.dmg[2], drone.dmg[3]);
@@ -6595,7 +6692,7 @@ const Fx = (() => {
   }
   function hudStatic() { Tricks.hud(); if (Editor.on) $('edbar').hidden = false; }
   function onGate() { Ach.onGate(); }
-  function onLap(lt, best) { Ach.onLap(); if (curOpts.daily && race.lap === 1) Daily.onLap(lt); Champ.onLap(); }
+  function onLap(lt, best) { Ach.onLap(); if (curOpts.daily && race.lap === 1) Daily.onLap(lt); Champ.onLap(); if (!Train.sec) FGhost.onLap(lt); }
   function onRespawn() { Train.onRespawn(); Replay.clear(); Tricks.reset(); fsT = 0; failsafe = false; }
   function onCrash() { }
   function init() {
