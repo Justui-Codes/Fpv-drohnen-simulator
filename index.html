@@ -575,6 +575,10 @@ body.spectating.specfree #sticks, body.spectating.specfree .zone { display: bloc
 .tag.crashed { border-color: #ff3b3b !important; background: rgba(90, 10, 10, .8); }
 .tag.tgt { box-shadow: 0 0 0 3px rgba(255,255,255,.55); }
 body.spectating #botlb { top: calc(16px + var(--safe-t)) !important; }
+.trrow { display: flex; gap: 12px; align-items: center; justify-content: space-between; text-align: left; }
+.trrow small, .trsec small { display: block; color: var(--muted); font-size: 12px; } .trrow label { display: flex; gap: 8px; align-items: center; font-weight: 600; }
+.trsec { display: flex; flex-direction: column; gap: 8px; text-align: left; padding-top: 6px; border-top: 1px solid rgba(255,255,255,.1); }
+.sechud { position: absolute; top: 64px; left: 50%; transform: translateX(-50%); padding: 6px 14px; border-radius: 10px; background: rgba(0,0,0,.55); color: #ffd23f; font: 700 16px var(--mono); pointer-events: none; }
 .bbp { max-width: min(980px, 96vw); max-height: 94vh; overflow: auto; }
 #bb-cv { width: 100%; border-radius: 12px; background: #080a0e; }
 .bbsub { margin: 0; color: var(--muted); font: 600 12px var(--mono); }
@@ -635,6 +639,7 @@ body.atelier .replaybar { border-radius: 6px; background: rgba(8, 20, 16, .88); 
         <div class="rb-time"><b id="r-time">--:--.--</b><span id="r-best">Best --:--.--</span></div>
       </div>
       <div id="split" class="split" hidden></div>
+      <div id="sec-hud" class="sechud" hidden></div>
       <div id="style-box" class="stylebox" hidden><div class="sb-row"><span class="sb-l">SCORE</span><b id="sb-score">0</b><span id="sb-time" class="sb-t">1:30</span></div><div id="sb-combo" class="sb-combo"></div></div>
       <div id="edbar" class="edbar" hidden></div>
     </div>
@@ -843,10 +848,24 @@ body.atelier .replaybar { border-radius: 6px; background: rgba(8, 20, 16, .88); 
       <button class="btn primary big" id="p-resume" type="button">Resume</button>
       <button class="btn big" id="p-batt" type="button">Charge battery</button>
       <button class="btn big" id="p-replay" type="button">Replay (last 60 s)</button>
+      <button class="btn big" id="p-train" type="button">Training tools</button>
       <button class="btn big" id="p-bb" type="button">Blackbox (flight log)</button>
       <button class="btn big" id="p-restart" type="button">Restart</button>
       <button class="btn big" id="p-settings" type="button">Settings</button>
       <button class="btn big" id="p-menu" type="button">Main menu</button>
+    </div>
+  </section>
+
+  <section id="train" class="screen center" hidden style="z-index:12">
+    <div class="panel" style="max-width:min(560px,94vw)">
+      <h2>Training tools</h2>
+      <div class="trrow"><span><b>Racing line</b><small>The line the bots fly. Colour shows speed: red = brake, green = full throttle.</small></span><button class="chipbtn" id="tr-line" type="button">Off</button></div>
+      <div class="trrow"><span><b>Ghost trail</b><small>The path of your best lap as a cyan line.</small></span><button class="chipbtn" id="tr-trail" type="button">Off</button></div>
+      <div id="tr-sec" class="trsec"><b>Section practice</b><small>Fly one part of the track again and again. Every run starts just before the first gate and stops at the second.</small>
+        <div class="trrow"><label>From <select id="tr-a" class="txt"></select></label><label>to <select id="tr-b" class="txt"></select></label></div>
+        <div class="crash-btns"><button class="btn primary" id="tr-go" type="button">Start section</button><button class="btn" id="tr-stop" type="button">Stop section</button></div></div>
+      <p id="tr-note" class="bbsub"></p>
+      <div class="crash-btns"><button class="btn big" id="tr-close" type="button">Close</button></div>
     </div>
   </section>
 
@@ -2802,6 +2821,7 @@ settings.real = Object.assign({ propwash: true, damage: true, failsafe: false },
 settings.gyro = Object.assign({ on: false, sens: 1, inv: false }, settings.gyro);
 settings.parts = Object.assign({ antenna: false, props: false, lipo: false }, settings.parts);
 settings.tune = Object.assign({ p: 1, i: 1, d: 1 }, settings.tune);
+settings.train = Object.assign({ line: false, trail: false }, settings.train);
 settings.pad = Object.assign({ mode: 'auto', thrMode: 'auto', dz: 0.06, rumble: true, custom: false, hideTouch: true }, settings.pad);
 settings.pad.map = Object.assign({ roll: { a: 2, inv: false }, pitch: { a: 3, inv: true }, yaw: { a: 0, inv: false }, thr: { a: 1, inv: true } }, settings.pad.map);
 settings.pad.btn = Object.assign({ arm: 0, reset: 3, cam: 2, mode: 1, phone: null, rec: null, charge: null, pause: 9 }, settings.pad.btn);
@@ -2923,6 +2943,7 @@ function resetRace() {
   Bots.restart(); Bots.trailClear(); Ghost.reset();
 }
 function passGate() {
+  if (Train.gate()) { Fx.onGate(); return; }
   const N = gates.length, g = gates[race.next];
   Sound.beep(880, 0.12, 0.22);
   Fx.onGate();
@@ -5140,7 +5161,7 @@ const Bots = (() => {
     c.quaternion.copy(b.model.quaternion).multiply(_q.setFromAxisAngle(new V3(1, 0, 0), (settings.tilt + 15) * DEG)); return true;
   }
   function at(s, out) { evalPath(s, 0, out, _D); return out; }
-  return { cam, at, contacts, rank: botProg, get go() { return go; }, set go(v) { go = v; }, get list() { return list; }, get path() { return path; }, get spec() { return spec; }, set spec(v) { spec = v; }, nameOf: i => (list[i] ? list[i].name : ''), spawn, clear, restart, update, render, trailUpdate, trailClear, get count() { return list.length; } };
+  return { cam, at, contacts, rank: botProg, get go() { return go; }, set go(v) { go = v; }, get list() { return list; }, get path() { return path; }, line: () => { if (path) return path; if (!map || !gates.length) return null; world.skipDyn = true; try { return buildPath(); } finally { world.skipDyn = false; } }, get spec() { return spec; }, set spec(v) { spec = v; }, nameOf: i => (list[i] ? list[i].name : ''), spawn, clear, restart, update, render, trailUpdate, trailClear, get count() { return list.length; } };
 })();
 
 'use strict';
@@ -5403,7 +5424,7 @@ const Ghost = (() => {
   }
   const qa = new Q4(), qb = new Q4();
   function render() {
-    const on = settings.ghost && data && race.on && race.started && !Online.active && state !== 'replay';
+    const on = settings.ghost && data && race.on && race.started && !Online.active && state !== 'replay' && !Train.sec;
     if (!on) { if (mdl) mdl.visible = false; return; }
     const m = ensureModel(), t = simTime - race.lapStart, n = data.f.length / 7;
     if (t > data.lap + 0.5) { m.visible = false; return; }
@@ -5413,7 +5434,7 @@ const Ghost = (() => {
     m.visible = m.position.distanceTo(camera.position) > 0.6;
     const pr = m.userData.props; for (let j = 0; j < 4; j++) pr[j].pg.rotation.y += pr[j].dir * 0.9;
   }
-  return { reset, lapStart, split, lapDone, update, render, get has() { return !!data; }, get lap() { return data ? data.lap : null; } };
+  return { reset, lapStart, split, lapDone, update, render, get has() { return !!data; }, get frames() { return data ? data.f : null; }, get lap() { return data ? data.lap : null; } };
 })();
 
 /* ---------- Replay: the last 60 seconds, with chase, cinema, orbit and FPV cameras ---------- */
@@ -6446,6 +6467,102 @@ const Blackbox = (() => {
   return { rec, clear, show, hide, panel, init, get open() { return open; }, get len() { return len; } };
 })();
 
+/* ---------- Training: racing line overlay, ghost trail, section practice (gate A -> gate B) ---------- */
+const Train = (() => {
+  let lineObj = null, trailObj = null, trailSrc = null, sec = null, secT = 0, resetT = 0;
+  function solo() { return !Online.active && !Spectate.on && !curOpts.champ && !curOpts.story && Bots.count === 0; }
+  function mkLine(pts, colFn, opacity) {
+    const n = pts.length, pos = new Float32Array((n + 1) * 3), col = new Float32Array((n + 1) * 3), c = new THREE.Color();
+    for (let i = 0; i <= n; i++) { const p = pts[i % n]; pos.set([p[0], p[1], p[2]], i * 3); colFn(i % n, c); col.set([c.r, c.g, c.b], i * 3); }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('color', new THREE.BufferAttribute(col, 3));
+    const grp = new THREE.Group();
+    grp.add(new THREE.Line(g, new THREE.LineBasicMaterial({ vertexColors: true, transparent: true, opacity, depthWrite: false })));
+    const dots = new THREE.Points(g, new THREE.PointsMaterial({ vertexColors: true, size: 0.35, transparent: true, opacity, depthWrite: false }));
+    grp.add(dots); scene.add(grp); return grp;
+  }
+  function drop(o) { if (!o) return null; scene.remove(o); o.traverse(x => { if (x.geometry) x.geometry.dispose(); if (x.material) x.material.dispose(); }); return null; }
+  function buildLine() {
+    const P = Bots.line(); if (!P) return;
+    let lo = 1e9, hi = 0; for (let i = 0; i < P.n; i++) { const v = Math.min(40, P.lim[i]); lo = Math.min(lo, v); hi = Math.max(hi, v); }
+    /* colour = speed the bots can carry there: red = brake, yellow = medium, green = full throttle */
+    lineObj = mkLine(P.pts, (i, c) => { const k = hi > lo ? (Math.min(40, P.lim[i]) - lo) / (hi - lo) : 1; c.setHSL(k * 0.33, 1, 0.55); }, 0.85);
+  }
+  function buildTrail() {
+    const f = Ghost.frames; trailSrc = f; if (!f) return;
+    const pts = []; for (let i = 0; i + 2 < f.length; i += 7) pts.push([f[i], f[i + 1], f[i + 2]]);
+    if (pts.length < 4) return; pts.pop();
+    trailObj = mkLine(pts, (i, c) => c.set(0x7fe8ff), 0.7); trailObj.children[0].geometry.setDrawRange(0, pts.length);
+  }
+  function update(dt) {
+    const T = settings.train, inRace = map && race.on && gates.length >= 3 && !Spectate.on && state !== 'replay';
+    if (T.line && inRace && !lineObj) buildLine();
+    if (lineObj) lineObj.visible = !!(T.line && inRace);
+    if (trailObj && trailSrc !== Ghost.frames) trailObj = drop(trailObj);
+    if (T.trail && inRace && !trailObj && Ghost.frames) buildTrail();
+    if (trailObj) trailObj.visible = !!(T.trail && inRace);
+    if (sec) {
+      if (secT >= 0 && sec.go) secT += dt;
+      const el = $('sec-hud'); el.hidden = false; el.textContent = 'SECTION ' + (sec.a + 1) + '→' + (sec.b + 1) + '  ' + (sec.go ? secT.toFixed(2) + ' s' : 'ready') + (sec.best != null ? '  ·  best ' + sec.best.toFixed(2) : '');
+      if (resetT > 0) { resetT -= dt; if (resetT <= 0) toStart(); }
+    }
+  }
+  const secKey = () => 'fpv.sec.' + trackKey() + '.' + sec.a + '-' + sec.b;
+  function toStart() {
+    if (!sec) return; const N = gates.length, prev = gates[(sec.a + N - 1) % N], g = gates[sec.a];
+    const p = tmpV.copy(g.pos).addScaledVector(g.f, -Math.min(14, Math.max(6, prev.pos.distanceTo(g.pos) * 0.4)));
+    drone.reset(p, g.yaw, true); drone.vel.copy(g.f).multiplyScalar(4); armed = true; UI.armLabel();
+    Input.setThr(0);
+    gates.forEach(x => x.setState('idle')); g.setState('next'); race.next = sec.a; race.started = true; race.lapStart = simTime;
+    sec.go = false; secT = 0; resetT = 0;
+  }
+  /* called by passGate: returns true when section practice took over the gate logic */
+  function gate() {
+    if (!sec) return false;
+    const N = gates.length, i = race.next;
+    Sound.beep(880, 0.12, 0.22);
+    if (i === sec.a && !sec.go) { sec.go = true; secT = 0; }
+    if (i === sec.b && sec.go) {
+      const t = secT, isBest = sec.best == null || t < sec.best; sec.go = false;
+      if (isBest) { sec.best = t; Store.set(secKey(), String(Math.round(t * 1000) / 1000)); }
+      UI.toast('Section ' + (sec.a + 1) + '→' + (sec.b + 1) + ': ' + t.toFixed(2) + ' s' + (isBest ? '  ·  Best!' : '  (best ' + sec.best.toFixed(2) + ')'), isBest ? 'go' : '');
+      Sound.beep(1320, 0.28, 0.25); gates[i].setState('done'); resetT = 1.4; race.next = (i + 1) % N; return true;
+    }
+    gates[i].setState('done'); race.next = (i + 1) % N; gates[race.next].setState('next'); race.lastGate = i;
+    return true;
+  }
+  function startSec(a, b) {
+    if (!solo() || !race.on || gates.length < 3) { UI.toast('Section practice works in solo races without bots', 'warn'); return false; }
+    sec = { a, b, go: false, best: null }; const v = parseFloat(localStorage.getItem(secKey())); if (isFinite(v)) sec.best = v;
+    toStart(); return true;
+  }
+  function stopSec() { if (!sec) return; sec = null; $('sec-hud').hidden = true; resetRace(); respawn(true); }
+  function onRespawn() { if (sec) toStart(); }
+  function off() { lineObj = drop(lineObj); trailObj = drop(trailObj); sec = null; $('sec-hud').hidden = true; }
+  function open() {
+    const N = gates.length, sa = $('tr-a'), sb = $('tr-b');
+    const opts = () => gates.map((g, i) => '<option value="' + i + '">Gate ' + (i + 1) + '</option>').join('');
+    sa.innerHTML = opts(); sb.innerHTML = opts(); sa.value = sec ? sec.a : 0; sb.value = sec ? sec.b : Math.min(N - 1, 2);
+    const tg = (id, k) => { const b = $(id); b.classList.toggle('on', !!settings.train[k]); b.textContent = settings.train[k] ? 'On' : 'Off'; };
+    tg('tr-line', 'line'); tg('tr-trail', 'trail');
+    $('tr-sec').hidden = !(race.on && N >= 3); $('tr-stop').hidden = !sec;
+    $('tr-note').textContent = !(race.on && N >= 3) ? 'Training tools need a race with gates.' : (Ghost.frames ? '' : 'The ghost trail appears after your first full lap on this track.');
+    $('train').hidden = false;
+  }
+  function init() {
+    const flip = (id, k) => $(id).addEventListener('click', () => { settings.train[k] = !settings.train[k]; saveSettings(); open(); });
+    flip('tr-line', 'line'); flip('tr-trail', 'trail');
+    $('p-train').addEventListener('click', open);
+    $('tr-close').addEventListener('click', () => { $('train').hidden = true; });
+    $('tr-go').addEventListener('click', () => {
+      const a = +$('tr-a').value, b = +$('tr-b').value;
+      if (a === b) { UI.toast('Choose two different gates', 'warn'); return; }
+      if (startSec(a, b)) { $('train').hidden = true; UI.resume(); }
+    });
+    $('tr-stop').addEventListener('click', () => { stopSec(); $('train').hidden = true; UI.resume(); });
+  }
+  return { update, gate, onRespawn, off, init, open, get sec() { return sec; } };
+})();
+
 const Fx = (() => {
   let fsT = 0, failsafe = false, alertKind = '';
   function alert(text, cls) { const el = $('alert'); if (!text) { if (!el.hidden) el.hidden = true; alertKind = ''; return; } el.hidden = false; if (el.textContent !== text) el.textContent = text; const k = 'osdalert' + (cls ? ' ' + cls : ''); if (el.className !== k) el.className = k; alertKind = cls || 'x'; }
@@ -6457,9 +6574,9 @@ const Fx = (() => {
     Blackbox.clear(); if (opts.champ) Champ.begin();
     Daily.tile();
   }
-  function end() { Movers.off(); Spectate.end(); Editor.end(); Tricks.stopRun(); Turtle.off(); Env.off(); failsafe = false; alert(''); $('split').hidden = true; $('style-box').hidden = true; Ach.save(); Daily.tile(); }
+  function end() { Train.off(); Movers.off(); Spectate.end(); Editor.end(); Tricks.stopRun(); Turtle.off(); Env.off(); failsafe = false; alert(''); $('split').hidden = true; $('style-box').hidden = true; Ach.save(); Daily.tile(); }
   function update(dt) {
-    Replay.record(dt); Movers.update(dt); Champ.update(dt); Ghost.update(dt); Tricks.update(dt); Turtle.update(); Editor.update(); Env.update(dt);
+    Replay.record(dt); Movers.update(dt); Train.update(dt); Champ.update(dt); Ghost.update(dt); Tricks.update(dt); Turtle.update(); Editor.update(); Env.update(dt);
     Ach.tick(dt, { night: Env.night, rain: Env.raining });
     /* failsafe: link lost -> motors off */
     if (settings.real.failsafe && !drone.crashed && (armed || failsafe)) {
@@ -6479,10 +6596,10 @@ const Fx = (() => {
   function hudStatic() { Tricks.hud(); if (Editor.on) $('edbar').hidden = false; }
   function onGate() { Ach.onGate(); }
   function onLap(lt, best) { Ach.onLap(); if (curOpts.daily && race.lap === 1) Daily.onLap(lt); Champ.onLap(); }
-  function onRespawn() { Replay.clear(); Tricks.reset(); fsT = 0; failsafe = false; }
+  function onRespawn() { Train.onRespawn(); Replay.clear(); Tricks.reset(); fsT = 0; failsafe = false; }
   function onCrash() { }
   function init() {
-    Replay.init(); Tracks.init(); Daily.init(); Spectate.init(); Champ.init(); Blackbox.init();
+    Replay.init(); Tracks.init(); Daily.init(); Spectate.init(); Champ.init(); Blackbox.init(); Train.init();
     $('b-turtle').addEventListener('click', Turtle.toggle);
     $('m-school').addEventListener('click', () => Story.openList('school'));
     $('m-style').addEventListener('click', () => { settings.gm = 'style'; saveSettings(); $('seg-gm').querySelectorAll('button').forEach(x => x.classList.toggle('on', x.dataset.v === 'style')); UI.toast('Freestyle selected: pick a map below', 'go'); const c = $('cards'); if (c && c.scrollIntoView) c.scrollIntoView({ behavior: 'smooth' }); });
