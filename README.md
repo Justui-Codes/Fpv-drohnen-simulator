@@ -4,8 +4,8 @@ Web-App (reines HTML/JS + three.js r128), gemacht für iPad mit Touch-Steuerung.
 
 - `index.html` – fertige Einzeldatei (three.js von cdnjs). Auf jeden statischen Webspace legen, in Safari öffnen,
   „Zum Home-Bildschirm" für Vollbild.
-- `src/` – Quellcode (Physik, Karten, Eingabe, UI). `python3 build.py` baut `index.html` neu.
-- `vendor/three.min.js` – nur für lokale Tests (`index.local.html`).
+- `manifest.webmanifest`, `sw.js`, `icon-*.png` – Offline-Installation (PWA). `fpv-drohnen-simulator.zip` enthält alles für den eigenen Webspace.
+- `crazygames/` + `crazygames.zip` – Build für CrazyGames.
 
 ## Steuerung
 Touch: links Gas + Gieren, rechts Nicken + Rollen (Mode 1/2 umschaltbar). Tastatur: W/S Gas, A/D Gieren, Pfeile Nicken/Rollen,
@@ -86,5 +86,17 @@ Mods: Schwerkraft 10–250 % (Mond/Jupiter), Motorschub 50–300 % (Turbo), Zeit
 
 Tasten: T Turtle, V Replay, E Tor setzen (Editor), Rücktaste Tor zurücknehmen.
 
+## Neu: Meisterschaft, Training, Tuning, Online-Modi
+- **Meisterschaft:** 6 Rennen gegen 5 Rivalen mit Charakter (Viper und Blitz aggressiv, Falke und Nova sauber, Echo beständig), Punkte 25-18-15-12-10-8, Anfänger/Profi. Der Saisonsieg schaltet den Apex 5″ und die Champion-Lackierung frei.
+- **Bots mit Persönlichkeit und Kontakt:** Bots rempeln sich gegenseitig und dich an; bei hoher Relativgeschwindigkeit stürzen beide ab.
+- **Bewegte Hindernisse & sichtbarer Wind:** Autoverkehr in der Stadt, Gabelstapler in der Halle, Güterzug auf dem Fabrik-Viadukt, Vogelschwärme. Fahnen und Windsack am Start sowie treibender Staub zeigen den Wind.
+- **Tuning-Werkstatt & Blackbox:** Eigener Copter mit Motor-KV und Propellergröße (Schub, Strom und Rahmen-Check werden berechnet), PID-Regler (P, I, D) mit Presets. Pause → Blackbox zeigt Sollwert und Gyro für Rollen/Nicken/Gieren sowie Gas und Motoren der letzten 20 s mit Tuning-Tipp.
+- **Trainingswerkzeuge (Pause → Training):** Ideallinie (Farbe = Tempo), Geister-Spur der besten Runde und Abschnittstraining von Tor A nach Tor B mit eigener Bestzeit.
+- **Freundes-Geister:** Beste Runde als Code `FPVG1.…` teilen (bei eigenen Strecken samt Strecke); die pinke Drohne mit Namensschild fliegt die Runde deines Freundes.
+- **Fotomodus & Videoexport:** Pause → Fotomodus oder in der Wiederholung „📷 Foto“: freie Kamera, Filter, Belichtung, Vignette, Speichern als PNG. „⏺ Video“ exportiert die Wiederholung als Videodatei.
+- **Online-Modi:** Fangen (3 Min., wer am kürzesten „dran“ ist, gewinnt), Freestyle-Battle (90 s Trick-Punkte), Team-Staffel (Orange gegen Blau, Staffelübergabe nach jeder Runde) und Beitritt als Zuschauer.
+- **Offline-App (PWA):** `manifest.webmanifest` + `sw.js`; „Als App installieren“ im Menü, danach auch offline spielbar (nur Web-Version, nicht im CrazyGames-Build).
+- **Sprache:** Einstellungen → Aussehen → Sprache: English oder Deutsch. Das OSD im Flug bleibt englisch wie bei echten Brillen.
+
 ## Language
-The game is English. The earlier German version is the git tag `german-version`.
+The game is English by default; German can be switched on in the settings. The older German-only build is the git tag `german-version`.

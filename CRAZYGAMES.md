@@ -20,10 +20,10 @@ First-time players go straight into gameplay (Summer Meadow, beginner-friendly S
 | Title | FPV Drone Simulator |
 | Short description | Fly a racing FPV drone with real physics: huge maps, race bots, mods and online multiplayer. |
 | Description | Take off with a 6S freestyle quad and feel real FPV flight: rate-based Acro, Angle and Horizon modes, battery sag, wind and an analog video feed that breaks up with distance. Race through gates against up to 5 bots, explore a 3.5 km meadow with tunnels and barns you can fly through, or take on 8 delivery missions in story mode. Score trick combos in freestyle, chase the ghost of your best lap, fly at night or through storms, build and share your own tracks, and beat the daily challenge. Or lean back in spectator mode and direct the TV cameras while the bots race and crash. Customize your own copter, LEDs and GoPro. Play with friends online, use a gamepad or RC transmitter, and bend physics with mods like moon gravity, turbo and slow motion. |
-| Instructions | Touch: left stick = throttle + yaw, right stick = pitch + roll. Keyboard: W/S throttle, A/D yaw, arrow keys pitch/roll, R reset, C camera, M flight mode, L phone, P pause, T turtle mode, V replay, E place gate (track builder). Gamepad / RC transmitter: plug it in and move a stick (Settings > Controller mode to map axes and buttons). |
+| Instructions | Touch: left stick = throttle + yaw, right stick = pitch + roll. Keyboard: W/S throttle, A/D yaw, arrow keys pitch/roll, R reset, C camera, M flight mode, L phone, P pause (training tools, photo mode, blackbox), G GoPro, T turtle mode, V replay, E place gate (track builder). Gamepad / RC transmitter: plug it in and move a stick (Settings > Controller mode to map axes and buttons). |
 | Tags | Simulation, Racing, Flying, 3D, Multiplayer, Drone, FPV, Physics |
 | Devices | Desktop and mobile/tablet (touch controls built in) |
-| Language | English |
+| Language | English (German selectable in Settings) |
 | Multiplayer | Yes, rooms with a code or invite link (up to 8 players) |
 | Cover | cover_16x9_1920x1080.png, cover_square_800x800.png |
 | Screenshots | screenshot_*.png |
@@ -49,3 +49,6 @@ Default design is the light "Studio" theme (Settings → Look: Studio / Neon / P
 Ghost of your best lap with gate splits, 60 s replay, freestyle mode with trick combos, time of day and weather (night, fog, rain, storm), propwash, prop damage, failsafe, turtle mode, rate curve editor, track builder with share codes, daily challenge, 33 achievements with unlockable liveries and parts, flight school (8 lessons) and gyro tilt steering on phones. All progress is saved through the Data Module like the rest.
 
 Spectator mode (menu tile): watch 2–5 bots race with chase, cockpit, trackside TV, orbit, heli and free cameras and an auto director. Bots now dodge obstacles and crash like the player when they hit something.
+
+## Notes (championship & more)
+Championship (6 races vs. 5 rivals with personalities, unlockable drone and livery), mid-air bumps with bots, moving obstacles (traffic, forklifts, train, birds) and visible wind, tuning workshop (motor KV, prop size, PID) with a blackbox flight log, training tools (racing line, ghost trail, section practice), friend ghosts via share code, photo mode and replay video export, online modes (tag, freestyle battle, team relay, join as spectator) and a German language option. The CrazyGames build leaves out the PWA manifest, so no service worker is registered there.
