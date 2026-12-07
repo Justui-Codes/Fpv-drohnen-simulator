@@ -565,6 +565,17 @@ body.atelier .trickpop b { font-family: var(--serif); }
 .replaybar { position: absolute; left: 50%; bottom: calc(14px + var(--safe-b)); transform: translateX(-50%); z-index: 8; display: flex; align-items: center; gap: 8px; padding: 8px 12px; border-radius: 16px; background: rgba(8, 12, 18, .82); border: 1px solid var(--line); width: min(860px, 96vw); }
 .replaybar input[type=range] { flex: 1; min-width: 60px; } .replaybar b { font: 700 14px var(--mono); min-width: 44px; }
 body.replaying #sticks, body.replaying .zone, body.replaying #ah-wrap, body.replaying #afx { display: none; }
+body.spectating #hud > *:not(#bottags):not(#botlb):not(#toast) { display: none !important; }
+body.spectating #sticks, body.spectating .zone, body.spectating #afx { display: none; }
+body.spectating.specfree #sticks, body.spectating.specfree .zone { display: block; }
+.specbar { justify-content: center; } .specbar .sp-who { display: flex; flex-direction: column; min-width: 190px; flex: 1; line-height: 1.15; }
+.specbar .sp-who b { font: 800 16px var(--mono); } .specbar .sp-who span { font: 600 12px var(--mono); color: var(--muted); }
+.specbar .rp-tag.live { color: #ff4d4d; } .specbar .chipbtn.on { background: var(--accent); color: #111; }
+.spcd { position: absolute; left: 50%; top: 38%; transform: translate(-50%, -50%); z-index: 7; font: 900 min(22vw, 160px) var(--mono); color: #fff; text-shadow: 0 6px 30px rgba(0,0,0,.6); pointer-events: none; }
+.tag.crashed { border-color: #ff3b3b !important; background: rgba(90, 10, 10, .8); }
+.tag.tgt { box-shadow: 0 0 0 3px rgba(255,255,255,.55); }
+body.spectating #botlb { top: calc(16px + var(--safe-t)) !important; }
+@media (max-width: 700px) { .specbar { flex-wrap: wrap; gap: 6px; } .specbar .sp-who { min-width: 120px; } .specbar .rp-tag { display: none; } }
 .rp-tag { font: 800 12px var(--mono); color: var(--bad); letter-spacing: .1em; animation: blink 1.2s steps(2) infinite; white-space: nowrap; }
 body.atelier .replaybar { border-radius: 6px; background: rgba(8, 20, 16, .88); border-color: var(--accent); }
 .rs-big { font: 900 44px var(--mono); color: var(--accent); } body.atelier .rs-big { font-family: var(--serif); color: var(--accent2); }
@@ -677,6 +688,7 @@ body.atelier .replaybar { border-radius: 6px; background: rgba(8, 20, 16, .88); 
         <button class="mode-tile" id="m-school" type="button"><b>Flight school</b><span id="m-school-s">8 lessons: hover to power loop</span></button>
         <button class="mode-tile" id="m-style" type="button"><b>Freestyle</b><span id="m-style-s">Flips, rolls, power loops: score combos in 90 s</span></button>
         <button class="mode-tile" id="m-tracks" type="button"><b>Track builder</b><span>Place your own gates, share the code</span></button>
+        <button class="mode-tile" id="m-spec" type="button"><b>Spectator mode</b><span>Watch the bots race with TV cameras</span></button>
         <button class="mode-tile" id="m-ach" type="button"><b>Achievements</b><span id="m-ach-s">Unlock liveries and parts</span></button>
       </div>
       <div class="cards" id="cards"></div>
@@ -768,6 +780,29 @@ body.atelier .replaybar { border-radius: 6px; background: rgba(8, 20, 16, .88); 
       <div class="grp"><h3>Your last days</h3><div id="dy-hist" class="lbtable"></div></div>
     </div>
   </section>
+  <section id="spec" class="screen" hidden>
+    <header class="menu-head"><div><h2>Spectator mode</h2><p style="margin:2px 0 0;color:var(--muted)">Lean back and watch the bots race. You direct the cameras.</p></div><button class="btn" id="sp-back" type="button">Back</button></header>
+    <div class="scroll set-body">
+      <div class="rows">
+        <div class="field"><label for="sp-map"><span>Map or own track</span></label><select id="sp-map" class="txt"></select></div>
+        <div class="field"><div class="lbl"><span>Pilots</span></div><div class="seg" id="sp-count"><button type="button" data-v="2">2</button><button type="button" data-v="3">3</button><button type="button" data-v="4">4</button><button type="button" data-v="5">5</button></div></div>
+        <div class="field"><div class="lbl"><span>Skill</span></div><div class="seg" id="sp-skill"><button type="button" data-v="0">Beginner</button><button type="button" data-v="1">Advanced</button><button type="button" data-v="2">Pro</button></div><small>Beginners wobble more and crash more often.</small></div>
+        <div class="field"><div class="lbl"><span>Laps</span></div><div class="seg" id="sp-laps"><button type="button" data-v="1">1</button><button type="button" data-v="3">3</button><button type="button" data-v="5">5</button></div></div>
+      </div>
+      <button class="btn primary big" id="sp-go" type="button">Start watching</button>
+      <p class="menu-foot">Cameras: Chase, Cockpit, TV (trackside), Orbit, Heli, Free. The auto director cuts to battles and crashes. Keys: ← → or 1–5 pick a pilot, C camera, A auto director, F free camera (fly it with the sticks / W A S D + arrows), R restart, Esc pause.</p>
+    </div>
+  </section>
+  <div id="specbar" class="replaybar specbar" hidden>
+    <span class="rp-tag live">● LIVE</span>
+    <button class="chipbtn" id="sp-prev" type="button" aria-label="Previous pilot">◀</button>
+    <div class="sp-who"><b id="sp-name">–</b><span id="sp-info"></span></div>
+    <button class="chipbtn" id="sp-next" type="button" aria-label="Next pilot">▶</button>
+    <button class="chipbtn" id="sp-cam" type="button">Chase</button>
+    <button class="chipbtn" id="sp-auto" type="button">Auto: on</button>
+    <button class="chipbtn" id="sp-exit" type="button">Exit</button>
+  </div>
+  <div id="sp-cd" class="spcd" hidden></div>
   <div id="replay" class="replaybar" hidden>
     <span class="rp-tag">● REPLAY</span>
     <button class="chipbtn" id="rp-play" type="button" aria-label="Play or pause">❚❚</button>
@@ -2707,6 +2742,7 @@ const settings = Object.assign({
 }, (() => { try { return JSON.parse(localStorage.getItem('fpv.settings') || '{}'); } catch (e) { return {}; } })());
 settings.mods = Object.assign({ grav: 1, thr: 1, time: 1, infbat: false, big: false, trail: false }, settings.mods);
 settings.bots = Object.assign({ count: 0, skill: 1 }, settings.bots);
+settings.spec = Object.assign({ map: 'track', count: 4, skill: 1, laps: 3 }, settings.spec);
 settings.real = Object.assign({ propwash: true, damage: true, failsafe: false }, settings.real);
 settings.gyro = Object.assign({ on: false, sens: 1, inv: false }, settings.gyro);
 settings.parts = Object.assign({ antenna: false, props: false, lipo: false }, settings.parts);
@@ -2802,12 +2838,12 @@ function startMap(id, opts) {
       windDir = (map.id.length * 1.7) % 6.28;
       resetRace(); respawn(true); obsInit = false; camMode = camMode || 0; onCamChange();
       const solo = !wantOnline && !opts.story && !opts.daily && !opts.edit;
-      if (solo) Bots.spawn(); Bots.restart();
-      if (solo) Coach.begin(); else Coach.end(false);
+      if (solo) Bots.spawn(opts.spectate); Bots.restart();
+      if (solo && !opts.spectate) Coach.begin(); else Coach.end(false);
       state = 'play'; $('hud').hidden = false; Input.configure({ layout: settings.layout, hold: settings.fmode !== 'stabil', fixed: settings.fixed });
       if (opts.story) Story.begin(opts.story); else Story.end();
       Fx.begin(opts);
-      UI.hudStatic(); if (wantOnline) Online.afterLoad(); else if (!opts.story && !opts.edit) UI.showTips();
+      UI.hudStatic(); if (wantOnline) Online.afterLoad(); else if (!opts.story && !opts.edit && !opts.spectate) UI.showTips();
       console.log('Map', id, 'built in', (performance.now() - t0).toFixed(0), 'ms;', world.items.length, 'collision bodies');
     } catch (err) {
       console.error(err); state = 'menu'; UI.show('menu'); UI.error(String(err && err.stack || err));
@@ -3194,7 +3230,8 @@ function frame(now) {
   requestAnimationFrame(frame); Pad.poll();
   { const pm = Pad.active && settings.pad.hideTouch && state === 'play'; if (pm !== frame.pm) { frame.pm = pm; document.body.classList.toggle('padmode', pm); } }
   let dt = (now - last) / 1000; last = now; if (!(dt > 0)) dt = 0.016; dt = Math.min(dt, 0.05); CG.tick(dt); Coach.tick(dt);
-  if (state === 'play') {
+  if (state === 'play' && Spectate.on) { Spectate.frame(dt); }
+  else if (state === 'play') {
     stepSim(dt); renderFrame(dt); updateGrain(dt); drawAH(); drawSticks(); drawPropFx(dt);
     updateSignal(dt); analogFx(dt);
     Sound.update(drone, drone.speed, !drone.crashed || crashT < 0.4, soundEnv());
@@ -3277,7 +3314,7 @@ function drawThumb(c, kind) {
 
 const UI = (() => {
   let returnTo = 'menu', toastT = 0, tipsT = 0, tipsShown = 0, vibrateOk = !!navigator.vibrate;
-  const show = name => { for (const id of ['menu', 'settings', 'pause', 'online', 'story', 'brief', 'storyres', 'board', 'result', 'tracks', 'ach', 'daily']) $(id).hidden = id !== name; };
+  const show = name => { for (const id of ['menu', 'settings', 'pause', 'online', 'story', 'brief', 'storyres', 'board', 'result', 'tracks', 'ach', 'daily', 'spec']) $(id).hidden = id !== name; };
   function toast(msg, cls) {
     const t = $('toast'); t.textContent = msg; t.className = 'toast show ' + (cls || '');
     clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 2200);
@@ -3650,6 +3687,7 @@ const UI = (() => {
     $('c-menu').addEventListener('click', toMenu);
     addEventListener('keydown', e => {
       if (e.repeat) return;
+      if (state === 'play' && Spectate.on && Spectate.key(e.code)) { if (e.code === 'Tab') e.preventDefault(); return; }
       if (state === 'play') {
         if (e.code === 'KeyR') respawn(); else if (e.code === 'KeyC') cycleCam(); else if (e.code === 'KeyP' || e.code === 'Escape') pause();
         else if (e.code === 'KeyM') $('b-mode').click(); else if (e.code === 'KeyB') chargeBattery(); else if (e.code === 'KeyX') toggleArm();
@@ -4702,7 +4740,79 @@ const PhoneApps = (() => {
 const BOT_NAMES = ['Falke', 'Blitz', 'Viper', 'Nova', 'Echo'], BOT_COLS = ['#ff4040', '#35d6ff', '#7dff5c', '#ffd23a', '#c26bff'];
 const SKILLS = [['Beginner', 0.55], ['Advanced', 0.78], ['Pro', 1.0]];
 const Bots = (() => {
-  let spec = 0, list = [], path = null, tagBox = null, lbEl = null, lbT = 0, go = false, trail = null, trailN = 0;
+  let spec = 0, list = [], path = null, tagBox = null, lbEl = null, lbT = 0, go = false, trail = null, trailN = 0, skillIdx = 1;
+  /* Bots are real obstacles-aware pilots: they look ahead and dodge (better pilots react more reliably), and when they hit something
+     they crash like the player: bounce off, tumble to the ground, then re-launch at the last gate they passed. */
+  const BOT_R = 0.3, MISS = [0.24, 0.1, 0.035], WOBBLE = [1.35, 0.65, 0.2], _res = { n: new V3(), depth: 0 }, _lst = [], _q2 = new V3(), _a = new V3(), _b = new V3(), _h = new V3(), _sq = new THREE.Quaternion(), _se = new THREE.Euler();
+  /* solid obstacles only (terrain is handled separately, bots keep a minimum height over it) */
+  let gateSet = new Set();
+  /* near a gate the pilot aims for its middle: dodge offsets fade out within ~7 m of every gate */
+  function gateFade(s) {
+    const L = path.L; s = ((s % L) + L) % L; let d = 1e9;
+    for (const g of path.gs) { const x = Math.abs(s - g); d = Math.min(d, x, L - x); }
+    return clamp((d - 1.5) / 6, 0, 1);
+  }
+  /* is the racing line ahead (with error and the given dodge offset) blocked? checked every metre */
+  function lineBlocked(b, off) {
+    for (let d = -2; d <= 14; d += 1) {
+      const ss = b.s + d + b.v * 0.15; evalPath(ss, b.careS != null ? 0 : b.off, _b, _D); _b.add(b.err).addScaledVector(off, gateFade(ss));
+      if (solid(_b, 0.55, true)) return true;
+    }
+    return false;
+  }
+  function velBlocked(b) {
+    const sp = b.vel.length(); if (sp < 2) return false; const n = Math.ceil(sp * 0.45 / 0.6);
+    for (let k = 1; k <= n; k++) { _b.copy(b.cur).addScaledVector(b.vel, 0.45 * k / n); if (solid(_b, 0.5, true)) return true; }
+    return false;
+  }
+  const DIRS = [[0, 1, 0], [1, 0, 0], [-1, 0, 0], [0, -1, 0]], MAGS = [2, 3.5, 5, 7, 9];
+  function planDodge(b) {
+    _h.set(b.vel.z, 0, -b.vel.x); if (_h.lengthSq() < 1e-6) _h.set(1, 0, 0); _h.normalize();
+    for (const d of DIRS) for (const m of MAGS) {
+      _q2.set(d[1] ? 0 : _h.x * d[0], d[1], d[1] ? 0 : _h.z * d[0]).multiplyScalar(m);
+      if (!lineBlocked(b, _q2)) { b.avoidT.copy(_q2); return true; }
+    }
+    return false;
+  }
+  function solid(p, r, noGates) { if (!world) return null; world.collect(p, r + 0.2, _lst); for (let i = 0; i < _lst.length; i++) { const it = _lst[i]; if (noGates && gateSet.has(it)) continue; if (it.collide(p, r, _res)) return it; } return null; }
+  function sweep(a, b2, r) {
+    const d = a.distanceTo(b2), n = Math.max(1, Math.ceil(d / 0.3));
+    for (let k = 1; k <= n; k++) { _a.copy(a).lerp(b2, k / n); if (solid(_a, r)) { b2.copy(_a); return true; } }
+    return false;
+  }
+  function startCrash(b) {
+    const n = _res.n; b.crash = { t: 0, ground: 0 }; b.crashes++;
+    /* crashed here before? next time fly this part carefully (centre line, precise, slower) */
+    if (b.lastCrash != null && Math.abs(b.s - b.lastCrash) < 25 * Math.max(1, b.v / 10)) b.care = 3; b.lastCrash = b.s;
+    const impact = Math.max(0, -b.vel.dot(n));
+    b.cur.addScaledVector(n, Math.max(_res.depth, 0) + 0.02);
+    if (impact > 0) b.vel.addScaledVector(n, impact * 1.35); b.vel.multiplyScalar(0.5); b.vel.y += 1.5;
+    b.spin.set((Math.random() - 0.5) * 26, (Math.random() - 0.5) * 14, (Math.random() - 0.5) * 26);
+    b.q.copy(b.model.quaternion); b.u = 0; b.tag.classList.add('crashed');
+    const dc = camera ? b.cur.distanceTo(camera.position) : 99; if (dc < 70) Sound.thud(clamp(impact * 0.5, 2, 9) * clamp(1.15 - dc / 70, 0.15, 1));
+    Spectate.onBotCrash(b);
+  }
+  function crashStep(b, dt) {
+    const c = b.crash, h = Math.min(dt, 0.05); c.t += dt;
+    b.vel.y -= 9.81 * h; b.vel.multiplyScalar(1 - 0.3 * h); b.cur.addScaledVector(b.vel, h);
+    if (solid(b.cur, BOT_R)) { const n = _res.n; b.cur.addScaledVector(n, _res.depth); const vn = b.vel.dot(n); if (vn < 0) b.vel.addScaledVector(n, -1.3 * vn); b.vel.multiplyScalar(0.7); b.spin.multiplyScalar(0.7); if (n.y > 0.6) c.ground += dt; }
+    const gy = world.groundHeight(b.cur.x, b.cur.z) + 0.1;
+    if (b.cur.y <= gy) { b.cur.y = gy; if (b.vel.y < 0) b.vel.y *= -0.25; const f = Math.exp(-5 * h); b.vel.x *= f; b.vel.z *= f; b.spin.multiplyScalar(Math.exp(-5 * h)); c.ground += dt; }
+    _sq.setFromEuler(_se.set(b.spin.x * h, b.spin.y * h, b.spin.z * h)); b.q.multiply(_sq).normalize();
+    b.model.quaternion.copy(b.q); b.model.position.copy(b.cur);
+    if (c.ground > 1.8 || c.t > 5) relaunch(b);
+  }
+  /* back on the racing line at the last gate passed (like the player's respawn) */
+  function relaunch(b) {
+    b.crash = null; b.tag.classList.remove('crashed'); b.avoid.set(0, 0, 0); b.avoidT.set(0, 0, 0); b.err.set(0, 0, 0); b.seeing = false; b.vel.set(0, 0, 0); b.v = 0; b.delay = 0.7;
+    if (b.s < 0) { b.s = -b.app; b.cur.set(b.sx, b.sy, b.sz); }
+    else {
+      const L = path.L, lap = Math.floor(b.s / L), r = b.s - lap * L; let best = 0;
+      for (const k of path.gi) { const cs = path.cum[k]; if (cs <= r + 1e-6 && cs > best) best = cs; }
+      b.s = lap * L + best + 2.5; evalPath(b.s, 0, b.cur, _T); if (b.care) b.careS = b.s + 260;
+    }
+    b.roll = b.pitch = 0; b.model.position.copy(b.cur);
+  }
   const _q = new THREE.Quaternion(), _e = new THREE.Euler(0, 0, 0, 'YXZ'), _v = new V3();
   const cfg = () => settings.bots;
   function ensureUI() {
@@ -4723,12 +4833,16 @@ const Bots = (() => {
     return finishPath(out, gi);
   }
   function finishPath(pts, gi) {
-    const n = pts.length, cum = [0], tan = [], cap = [];
-    for (let i = 0; i < n; i++) { const a = pts[i], b = pts[(i + 1) % n]; const dx = b[0] - a[0], dy = b[1] - a[1], dz = b[2] - a[2], l = Math.hypot(dx, dy, dz) || 1e-6; cum.push(cum[i] + l); tan.push([dx / l, dy / l, dz / l]); }
+    const n = pts.length, tan0 = [];
+    for (let i = 0; i < n; i++) { const a = pts[i], b = pts[(i + 1) % n]; const dx = b[0] - a[0], dy = b[1] - a[1], dz = b[2] - a[2], l = Math.hypot(dx, dy, dz) || 1e-6; tan0.push([dx / l, dy / l, dz / l]); }
+    const lift = liftOver(pts, tan0, gi), P = pts.map((p, i) => [p[0], p[1] + lift[i], p[2]]);
+    /* lengths, directions and corner speed limits of the line the bots really fly (lifted over obstacles, climbs count as corners) */
+    const cum = [0], tan = [], cap = [];
+    for (let i = 0; i < n; i++) { const a = P[i], b = P[(i + 1) % n]; const dx = b[0] - a[0], dy = b[1] - a[1], dz = b[2] - a[2], l = Math.hypot(dx, dy, dz) || 1e-6; cum.push(cum[i] + l); tan.push([dx / l, dy / l, dz / l]); }
     for (let i = 0; i < n; i++) { const a = tan[i], b = tan[(i + 1) % n], ang = Math.acos(clamp(a[0] * b[0] + a[1] * b[1] + a[2] * b[2], -1, 1)), ds = cum[i + 1] - cum[i]; cap.push(Math.sqrt(30 / Math.max(ang / Math.max(ds, 0.1), 1e-4))); }
     const lim = cap.map((_, i) => { let m = 1e9; for (let j = 0; j < 14; j++) m = Math.min(m, cap[(i + j) % n]); return m; });
-    const lift = liftOver(pts, tan), P = pts.map((p, i) => [p[0], p[1] + lift[i], p[2]]);
-    return { pts, P, cum, tan, lim, n, L: cum[n], gi: gi || [0], lift };
+    const G = gi || [0];
+    return { pts, P, cum, tan, lim, n, L: cum[n], gi: G, gs: G.map(k => cum[k]), lift, narrow: lift.narrow || new Float32Array(n) };
   }
   /* Smooth racing line: Catmull-Rom through the (lifted) samples, with position and unit tangent at path distance s and a sideways offset */
   const _T = new V3(), _D = new V3();
@@ -4740,18 +4854,31 @@ const Bots = (() => {
       d[a] = 0.5 * ((-p0[a] + p2[a]) + 2 * (2 * p0[a] - 5 * p1[a] + 4 * p2[a] - p3[a]) * u + 3 * (-p0[a] + 3 * p1[a] - 3 * p2[a] + p3[a]) * t2);
     }
     const dl = Math.hypot(d[0], d[1], d[2]) || 1; outT.set(d[0] / dl, d[1] / dl, d[2] / dl);
-    const rl = Math.hypot(outT.z, outT.x) || 1, side = off * Math.sin(Math.PI * clamp((i % 22 + u) / 22, 0, 1));
+    const rl = Math.hypot(outT.z, outT.x) || 1, side = off * Math.sin(Math.PI * clamp((i % 22 + u) / 22, 0, 1)) * (1 - path.narrow[i]);
     outP.set(q[0] + outT.z / rl * side, q[1], q[2] - outT.x / rl * side);
   }
   /* Bots must not fly through walls: raise the racing line over anything solid (smoothly), checked on a bot-sized sphere */
-  function liftOver(pts, tan) {
-    const n = pts.length, R = 1.2, lift = new Float32Array(n), blocked = (x, y, z) => !!world.hitTest(new V3(x, y, z), R);
+  function liftOver(pts, tan, gi) {
+    const n = pts.length, R = 0.8, lift = new Float32Array(n), gb = new Set(), lst = [], rs = { n: new V3(), depth: 0 }, Q = new V3();
+    (gates || []).forEach(g => (g.boxes || []).forEach(x => gb.add(x))); /* gates are meant to be flown through */
+    const hit = (x, y, z, r) => { Q.set(x, y, z); if (world.hf.collide(Q, r, rs)) return true; world.collect(Q, r + 0.2, lst); for (const it of lst) if (!gb.has(it) && it.collide(Q, r, rs)) return true; return false; };
+    const blocked = (x, y, z) => hit(x, y, z, R);
+    /* never lift through a ceiling: from a free point the line may only rise until the first thing overhead (hall roof, bridge, canopy) */
+    const cap = new Float32Array(n).fill(1e9);
+    for (let i = 0; i < n; i++) { const a = pts[i]; if (hit(a[0], a[1], a[2], 0.3)) continue; for (let dy = 0.75; dy <= 120; dy += 0.75) if (hit(a[0], a[1] + dy, a[2], 0.3)) { cap[i] = Math.max(0, dy - 1.2); break; } }
+    const narrow = new Float32Array(n);
     const need = (i, cur) => {
       const a = pts[i], c = pts[(i + 1) % n], tg = tan[i], rx = tg[2], rz = -tg[0], rl = Math.hypot(rx, rz) || 1;
-      for (let dy = cur; dy <= 120; dy += 1.5) {
+      /* a gap that is wide enough for one copter on the centre line (slot between walls, door): no lift, everybody flies the middle */
+      if (cur === 0) { let side = false, mid = false; for (const u of [0, 0.25, 0.5, 0.75]) { const x = a[0] + (c[0] - a[0]) * u, y = a[1] + (c[1] - a[1]) * u, z = a[2] + (c[2] - a[2]) * u; if (blocked(x, y, z)) { mid = true; break; } if (blocked(x + rx / rl * 1.8, y, z + rz / rl * 1.8) || blocked(x - rx / rl * 1.8, y, z - rz / rl * 1.8)) side = true; } if (!mid && side) { narrow[i] = 1; return 0; } }
+      for (let dy = cur; dy <= Math.min(120, cap[i]); dy += 1.5) {
         let ok = true;
-        for (const u of [0, 0.25, 0.5, 0.75]) { for (const o of [-3, 0, 3]) { if (blocked(a[0] + (c[0] - a[0]) * u + rx / rl * o, a[1] + (c[1] - a[1]) * u + dy, a[2] + (c[2] - a[2]) * u + rz / rl * o)) { ok = false; break; } } if (!ok) break; }
-        if (ok) return dy;
+        for (const u of [0, 0.25, 0.5, 0.75]) { for (const o of [-1.8, 0, 1.8]) { if (blocked(a[0] + (c[0] - a[0]) * u + rx / rl * o, a[1] + (c[1] - a[1]) * u + dy, a[2] + (c[2] - a[2]) * u + rz / rl * o)) { ok = false; break; } } if (!ok) break; }
+        if (ok) {
+          /* tall but narrow (chimney, tower, pillar)? a pilot goes around it, not 30 m up: keep the line and let the bot dodge sideways */
+          if (dy > 10 && cur === 0) for (const o of [3, 5, 7, 9]) for (const sg of [-1, 1]) { const mx = (a[0] + c[0]) / 2 + rx / rl * o * sg, mz = (a[2] + c[2]) / 2 + rz / rl * o * sg, my = (a[1] + c[1]) / 2; if (!hit(mx, my, mz, R) && !hit(a[0] + rx / rl * o * sg, a[1], a[2] + rz / rl * o * sg, R)) return 0; }
+          return dy;
+        }
       }
       return cur; /* no free space above (e.g. a roof): keep the original line */
     };
@@ -4762,9 +4889,12 @@ const Bots = (() => {
         const D = 10, B = 6, t1 = new Float32Array(n), t2 = new Float32Array(n);
         for (let i = 0; i < n; i++) { let m = 0; for (let k = -D; k <= D; k++) m = Math.max(m, lift[(i + k + n) % n]); t1[i] = m; }
         for (let i = 0; i < n; i++) { let sum = 0; for (let k = -B; k <= B; k++) sum += t1[(i + k + n) % n]; t2[i] = sum / (2 * B + 1); }
-        for (let i = 0; i < n; i++) lift[i] = Math.max(lift[i], t2[i]);
+        for (let i = 0; i < n; i++) lift[i] = Math.min(Math.max(lift[i], t2[i]), cap[i]);
       }
     } catch (e) { }
+    /* the racing line must go through the middle of every gate: fade the lift out towards each gate */
+    { const t = new Float32Array(n); for (let i = 0; i < n; i++) { let m = 0; for (let k = -6; k <= 6; k++) m = Math.max(m, narrow[(i + k + n) % n]); t[i] = m; } for (let i = 0; i < n; i++) { let sum = 0; for (let k = -4; k <= 4; k++) sum += t[(i + k + n) % n]; narrow[i] = sum / 9; } lift.narrow = narrow; }
+    if (gi && gi.length) for (let i = 0; i < n; i++) { let k = 1e9; for (const g of gi) { const d = Math.abs(i - g); k = Math.min(k, d, n - d); } const f = clamp((k - 1) / 7, 0, 1); lift[i] *= f * f * (3 - 2 * f); }
     return lift;
   }
   const sample = s => { const L = path.L; s = ((s % L) + L) % L; let lo = 0, hi = path.n; while (hi - lo > 1) { const m = (lo + hi) >> 1; if (path.cum[m] <= s) lo = m; else hi = m; } return lo; };
@@ -4772,13 +4902,13 @@ const Bots = (() => {
     list.forEach(b => { if (b.model) { scene.remove(b.model); disposeObject(b.model); } if (b.tag) b.tag.remove(); }); list = []; path = null;
     if (lbEl) lbEl.hidden = true; if (trail) { scene.remove(trail); trail.geometry.dispose(); trail = null; }
   }
-  function spawn() {
-    clear(); ensureUI(); go = false; const n = cfg().count;
+  function spawn(over) {
+    clear(); ensureUI(); go = false; const C = over || cfg(), n = C.count; skillIdx = clamp(C.skill | 0, 0, 2);
     if (trail) { scene.remove(trail); trail = null; }
     if (n <= 0 || !map || Online.active) { lbEl.hidden = true; return; }
-    path = buildPath();
+    path = buildPath(); gateSet = new Set(); gates.forEach(g => (g.boxes || []).forEach(x => gateSet.add(x)));
     const sp = map.spawn, fx = -Math.sin(sp.yaw), fz = -Math.cos(sp.yaw), rx = Math.cos(sp.yaw), rz = -Math.sin(sp.yaw);
-    const base = PROFILES.nazgul; const sk = SKILLS[clamp(cfg().skill, 0, 2)][1];
+    const base = PROFILES.nazgul; const sk = SKILLS[skillIdx][1];
     for (let i = 0; i < n; i++) {
       const side = (i % 2 ? 1 : -1) * (1 + Math.floor(i / 2) * 1.0 + 0.4) * 2.4, back = -1.5 - Math.floor(i / 2) * 1.2;
       const x = sp.pos.x + rx * side + fx * back, z = sp.pos.z + rz * side + fz * back;
@@ -4786,12 +4916,13 @@ const Bots = (() => {
       const model = buildDroneModel(P); model.scale.setScalar(2.6); scene.add(model);
       const tag = document.createElement('div'); tag.className = 'tag'; tag.style.borderColor = BOT_COLS[i]; const nm = document.createElement('b'); nm.textContent = BOT_NAMES[i]; const ds = document.createElement('span'); tag.append(nm, ds); tagBox.appendChild(tag);
       const g0 = path.pts[0], app = Math.hypot(g0[0] - x, g0[2] - z) + 4;
-      list.push({ i, name: BOT_NAMES[i], col: BOT_COLS[i], model, tag, ds, sx: x, sz: z, sy: world.groundHeight(x, z) + 0.12, app, s: -app, v: 0, delay: 0.2 + Math.random() * 1.1, skill: sk * (0.93 + Math.random() * 0.1), off: (i % 2 ? 1 : -1) * (0.8 + i * 0.5), yaw: sp.yaw, roll: 0, pitch: 0, cur: new V3(x, world.groundHeight(x, z) + 0.12, z), lastYaw: sp.yaw, prog: -1, ph: Math.random() * 6 });
+      list.push({ i, name: BOT_NAMES[i], col: BOT_COLS[i], model, tag, ds, sx: x, sz: z, sy: world.groundHeight(x, z) + 0.12, app, s: -app, v: 0, delay: 0.2 + Math.random() * 1.1, skill: sk * (0.93 + Math.random() * 0.1), off: (i % 2 ? 1 : -1) * (0.5 + i * 0.3), yaw: sp.yaw, roll: 0, pitch: 0, cur: new V3(x, world.groundHeight(x, z) + 0.12, z), lastYaw: sp.yaw, prog: -1, ph: Math.random() * 6,
+        crash: null, crashes: 0, avoid: new V3(), avoidT: new V3(), esc: new V3(), seeing: false, miss: false, err: new V3(), errT: new V3(), errC: 0, spin: new V3(), q: new THREE.Quaternion(), u: 0, p0: new V3() });
       model.position.copy(list[i].cur);
     }
     lbEl.hidden = false;
   }
-  function restart() { if (!path) return; go = false; list.forEach(b => { b.s = -b.app; b.v = 0; b.delay = 0.2 + Math.random() * 1.1; b.cur.set(b.sx, b.sy, b.sz); b.yaw = map.spawn.yaw; if (b.vel) b.vel.set(0, 0, 0); b.roll = b.pitch = 0; }); }
+  function restart() { if (!path) return; go = false; list.forEach(b => { b.crash = null; b.crashes = 0; b.tag.classList.remove('crashed'); b.avoid.set(0, 0, 0); b.avoidT.set(0, 0, 0); b.err.set(0, 0, 0); b.seeing = false; b.fin = null; b.t0 = null; b.lapN = 0; b.lapStart = 0; b.best = null; b.care = 0; b.careS = null; b.lastCrash = null; b.s = -b.app; b.v = 0; b.delay = 0.2 + Math.random() * 1.1; b.cur.set(b.sx, b.sy, b.sz); b.yaw = map.spawn.yaw; if (b.vel) b.vel.set(0, 0, 0); b.roll = b.pitch = 0; }); }
   /* Fortschritt in Toren (kontinuierlich), gleiche Skala für den Spieler */
   const N = () => Math.max(gates.length, 1);
   function botProg(b) { if (b.s < 0) return -1 + (b.s + b.app) / b.app * 0.9; const L = path.L, lap = Math.floor(b.s / L), i = sample(b.s); const seg = Math.floor(i / 22), fr = (i % 22) / 22; return lap * N() + seg + fr; }
@@ -4807,20 +4938,32 @@ const Bots = (() => {
       if (go) { b.delay -= dt; }
       const running = go && b.delay <= 0;
       if (!b.vel) { b.vel = new V3(); b.acc = new V3(); b.ph = b.ph || Math.random() * 6.28; }
+      if (b.crash) {
+        crashStep(b, dt); b.model.visible = !((camMode === 3 || Spectate.cockpit) && spec === b.i);
+        const pr = b.model.userData.props; for (let k = 0; k < 4; k++) propState(pr[k], 0);
+        b.prog = botProg(b); continue;
+      }
+      b.p0.copy(b.cur);
       let vT = 0;
       if (running) {
         const i = b.s >= 0 ? sample(b.s) : 0, lim = b.s >= 0 ? path.lim[i] : 18;
         vT = Math.min(34 * b.skill, lim * b.skill) * (0.96 + 0.04 * Math.sin(t * 0.5 + b.ph));
-        b.v += clamp(vT - b.v, -16 * dt, 11 * dt); b.s += b.v * dt;
+        if (b.seeing && !b.miss) vT = Math.min(vT, 9);
+        const careful = b.careS != null && b.s < b.careS; if (careful) vT *= 0.6; else if (b.careS != null) { b.careS = null; b.care = Math.max(0, (b.care || 0) - 1); }
+        b.v += clamp(vT - b.v, -22 * dt, 11 * dt); b.s += b.v * dt;
+        /* pilot imprecision: a slowly drifting error on the line (beginners wobble more and can clip a gate) */
+        b.errC -= dt; if (b.errC <= 0) { b.errC = 0.8 + Math.random() * 1.4; const A = careful ? 0.05 : WOBBLE[skillIdx]; b.errT.set((Math.random() - 0.5) * 2 * A, (Math.random() - 0.5) * A, (Math.random() - 0.5) * 2 * A); }
+        b.err.lerp(b.errT, Math.min(1, dt * 1.2));
       }
       const dtc = Math.min(dt, 0.05);
       if (b.s < 0) {
         /* run-up from the start pad to the first gate */
         const f = clamp((b.s + b.app) / b.app, 0, 1), g0 = path.P[0], e = f * f * (3 - 2 * f); _v.set(b.sx + (g0[0] - b.sx) * f, b.sy + (g0[1] - b.sy) * e, b.sz + (g0[2] - b.sz) * f);
+        if (running) _v.add(b.avoid);
         b.acc.set(0, 0, 0); if (running) { b.vel.copy(_v).sub(b.cur).divideScalar(Math.max(dtc, 1e-3)); b.cur.copy(_v); } else { b.cur.set(b.sx, b.sy, b.sz); b.vel.set(0, 0, 0); }
       } else {
         /* critically damped spring toward the racing line, with feed-forward of the line's velocity: smooth like a real quad, no vibration */
-        evalPath(b.s, b.off, _v, _T); const W = 11, W2 = W * W;
+        evalPath(b.s, b.careS != null ? 0 : b.off, _v, _T); _v.addScaledVector(b.avoid, gateFade(b.s)).add(b.err); const W = 11, W2 = W * W;
         let rem = dtc; b.acc.set(0, 0, 0);
         while (rem > 1e-6) {
           const h = Math.min(rem, 1 / 120); rem -= h;
@@ -4829,6 +4972,24 @@ const Bots = (() => {
         }
       }
       { const gy = world.groundHeight(b.cur.x, b.cur.z) + 0.9; if (b.cur.y < gy && b.s >= 0) { b.cur.y = gy; if (b.vel.y < 0) b.vel.y = 0; } }
+      if (running) {
+        /* hit something solid on the way from the last position? -> crash */
+        if (sweep(b.p0, b.cur, BOT_R)) { b.cur.copy(_a); startCrash(b); b.prog = botProg(b); continue; }
+        /* look ahead and dodge: pick an offset (up first, then sideways, then down) that keeps the whole line ahead clear and hold it until the
+           obstacle is passed. Gates are flown through, not dodged. Sometimes a pilot reacts too late (more often for beginners). */
+        const hard = velBlocked(b) || (b.s >= 0 && lineBlocked(b, b.avoid));
+        if (hard) {
+          if (!b.seeing) { b.seeing = true; b.miss = b.careS == null && Math.random() < MISS[skillIdx]; }
+          if (!b.miss) {
+            if (b.s < 0) { if (b.avoidT.y < 12) b.avoidT.y += 6 * dtc; }
+            else if (lineBlocked(b, b.avoidT)) planDodge(b);
+          }
+        } else {
+          b.seeing = false;
+          if (b.s < 0 || !lineBlocked(b, _q2.set(0, 0, 0))) b.avoidT.set(0, 0, 0); /* back to the line once it is clear */
+        }
+        { _b.copy(b.avoidT).sub(b.avoid); const dl = _b.length(), mx = 14 * dtc; if (dl > mx) _b.multiplyScalar(mx / dl); b.avoid.add(_b); }
+      }
       /* attitude from the motion: yaw follows the velocity, roll leans into corners (lateral acceleration), pitch tips forward with speed and acceleration */
       const hs = Math.hypot(b.vel.x, b.vel.z); let yawT = b.yaw; if (hs > 1.5) yawT = Math.atan2(-b.vel.x, -b.vel.z);
       let dyw = yawT - b.yaw; dyw = Math.atan2(Math.sin(dyw), Math.cos(dyw)); b.yaw += dyw * Math.min(1, dtc * 6);
@@ -4836,24 +4997,24 @@ const Bots = (() => {
       const rollT = clamp(-Math.atan2(aRight, 9.81) * 0.85, -0.9, 0.9) + 0.025 * Math.sin(t * 1.3 + b.ph), pitchT = -clamp(hs / 34, 0, 1) * 0.75 - clamp(aFwd * 0.012, -0.25, 0.25) + 0.015 * Math.sin(t * 0.9 + b.ph * 2);
       b.roll += (rollT - b.roll) * Math.min(1, dtc * 5); b.pitch += (pitchT - b.pitch) * Math.min(1, dtc * 4);
       _e.set(b.pitch, b.yaw, b.roll, 'YXZ'); b.model.quaternion.setFromEuler(_e); b.model.position.copy(b.cur);
-      b.model.visible = !(camMode === 3 && spec === b.i);
+      b.model.visible = !((camMode === 3 || Spectate.cockpit) && spec === b.i);
       ledApply(b.model, t, { mode: 'solid', color: b.col, bright: 1 });
-      const u2 = running ? 0.5 + b.v / 70 : (go ? 0.12 : 0), pr = b.model.userData.props; for (let k = 0; k < 4; k++) { pr[k].pg.rotation.y += pr[k].dir * (u2 * 90 + 3) * dt; propState(pr[k], u2); }
+      const u2 = running ? 0.5 + b.v / 70 : (go ? 0.12 : 0); b.u = u2; const pr = b.model.userData.props; for (let k = 0; k < 4; k++) { pr[k].pg.rotation.y += pr[k].dir * (u2 * 90 + 3) * dt; propState(pr[k], u2); }
       b.prog = botProg(b);
     }
     lbT -= dt; if (lbT <= 0) { lbT = 0.3; board(); }
   }
   function board() {
     if (!race.on) { lbEl.innerHTML = ''; return; }
-    const rows = list.map(b => ({ n: b.name, c: b.col, p: b.prog })); rows.push({ n: 'You', c: '#ffffff', p: playerProg(), me: true });
+    const rows = list.map(b => ({ n: b.name + (b.crash ? ' ✖' : ''), c: b.col, p: b.fin != null ? 1e6 - b.fin : b.prog, f: b.fin != null })); if (!Spectate.on) rows.push({ n: 'You', c: '#ffffff', p: playerProg(), me: true });
     rows.sort((a, b) => b.p - a.p); const n = N();
-    lbEl.innerHTML = rows.map((r, i) => '<div style="color:' + r.c + (r.me ? ';font-weight:900' : '') + '">' + (i + 1) + '. ' + r.n + (r.p >= 0 ? ' · R' + (Math.floor(r.p / n) + 1) + ' T' + (Math.floor(r.p % n) + 1) : '') + '</div>').join('');
+    lbEl.innerHTML = rows.map((r, i) => '<div style="color:' + r.c + (r.me ? ';font-weight:900' : '') + '">' + (i + 1) + '. ' + r.n + (r.f ? ' · FINISH' : r.p >= 0 ? ' · R' + (Math.floor(r.p / n) + 1) + ' T' + (Math.floor(r.p % n) + 1) : '') + '</div>').join('');
   }
   function render() {
     if (!list.length) return; const w = innerWidth, h = innerHeight;
     for (const b of list) {
       const v = b.cur.clone().project(camera); if (v.z > 1 || Math.abs(v.x) > 1.05 || Math.abs(v.y) > 1.05) { b.tag.style.display = 'none'; continue; }
-      b.tag.style.display = 'block'; b.ds.textContent = Math.round(b.cur.distanceTo(camera.position)) + ' m'; b.tag.style.transform = 'translate(' + ((v.x * 0.5 + 0.5) * w) + 'px,' + ((-v.y * 0.5 + 0.5) * h - 34) + 'px) translate(-50%,-100%)';
+      b.tag.style.display = 'block'; b.ds.textContent = b.crash ? 'CRASH' : Math.round(b.cur.distanceTo(camera.position)) + ' m'; b.tag.classList.toggle('tgt', Spectate.on && Spectate.target === b.i); b.tag.style.transform = 'translate(' + ((v.x * 0.5 + 0.5) * w) + 'px,' + ((-v.y * 0.5 + 0.5) * h - 34) + 'px) translate(-50%,-100%)';
     }
   }
   /* Lichtspur-Mod */
@@ -4880,7 +5041,8 @@ const Bots = (() => {
     c.position.copy(b.cur).add(_v.set(0, 0.06, -0.4).applyQuaternion(b.model.quaternion));
     c.quaternion.copy(b.model.quaternion).multiply(_q.setFromAxisAngle(new V3(1, 0, 0), (settings.tilt + 15) * DEG)); return true;
   }
-  return { cam, get list() { return list; }, get path() { return path; }, get spec() { return spec; }, set spec(v) { spec = v; }, nameOf: i => (list[i] ? list[i].name : ''), spawn, clear, restart, update, render, trailUpdate, trailClear, get count() { return list.length; } };
+  function at(s, out) { evalPath(s, 0, out, _D); return out; }
+  return { cam, at, rank: botProg, get go() { return go; }, set go(v) { go = v; }, get list() { return list; }, get path() { return path; }, get spec() { return spec; }, set spec(v) { spec = v; }, nameOf: i => (list[i] ? list[i].name : ''), spawn, clear, restart, update, render, trailUpdate, trailClear, get count() { return list.length; } };
 })();
 
 'use strict';
@@ -5686,6 +5848,152 @@ const Extra = (() => {
 })();
 
 /* ---------- Glue: called from the game loop ---------- */
+/* ---------- Spectator mode: watch a bot race like a TV broadcast (chase, cockpit, trackside, orbit, heli and free camera) ---------- */
+const Spectate = (() => {
+  let on = false, tgt = 0, cam = 0, auto = true, dirT = 0, tvT = 99, orbitA = 0, cdT = 0, raceT = 0, laps = 3, res = [], shown = false, uiT = 0, cpInit = false;
+  const CAMS = ['Chase', 'Cockpit', 'TV', 'Orbit', 'Heli', 'Free'];
+  const cpos = new V3(), tv = new V3(), tmp = new V3(), tmp2 = new V3(), fpos = new V3(), look = new V3(); let fyaw = 0, fpitch = -0.15, fov = 70;
+  const cfg = () => settings.spec;
+  const L = () => list().length, list = () => Bots.list, T = () => list()[tgt];
+  function openScreen() {
+    const m = $('sp-map'); m.innerHTML = '';
+    MAPS.forEach(mp => { const o = document.createElement('option'); o.value = mp.id; o.textContent = mp.name; m.appendChild(o); });
+    Tracks.load().forEach(t => { const o = document.createElement('option'); o.value = 'trk:' + t.id; o.textContent = 'Own track: ' + t.name; m.appendChild(o); });
+    m.value = [...m.options].some(o => o.value === cfg().map) ? cfg().map : 'track';
+    segs(); UI.show('spec');
+  }
+  function segs() {
+    [['sp-count', 'count'], ['sp-skill', 'skill'], ['sp-laps', 'laps']].forEach(([id, k]) => $(id).querySelectorAll('button').forEach(b => b.classList.toggle('on', +b.dataset.v === cfg()[k])));
+  }
+  function start() {
+    const v = $('sp-map').value; cfg().map = v; saveSettings();
+    const tr = v.indexOf('trk:') === 0 ? Tracks.load().find(t => 'trk:' + t.id === v) : null, ct = tr ? Tracks.clean(tr) : null;
+    startMap(ct ? ct.map : v, { race: true, spectate: { count: cfg().count, skill: cfg().skill }, track: ct || undefined });
+  }
+  function begin() {
+    on = true; tgt = 0; cam = 0; auto = true; dirT = 6; tvT = 99; laps = cfg().laps; cpInit = false;
+    armed = false; model.visible = false; fpvProps.visible = false; $('crash').hidden = true; gates.forEach(g => g.setState('idle'));
+    document.body.classList.add('spectating'); $('specbar').hidden = false;
+    Input.configure({ layout: settings.layout, hold: false, fixed: settings.fixed });
+    restart();
+  }
+  function restart() {
+    Bots.restart(); res = []; shown = false; raceT = 0; cdT = 3.5; dirT = 6; Bots.go = false;
+    if (state === 'pause') { state = 'play'; Sound.resume(); } UI.show(null); last = performance.now(); ui();
+  }
+  function end() {
+    if (!on) return; on = false; document.body.classList.remove('spectating', 'specfree'); $('specbar').hidden = true; $('sp-cd').hidden = true; Bots.spec = 0;
+  }
+  const rankList = () => list().slice().sort((a, b) => (b.fin != null ? 1e6 - b.fin : b.prog) - (a.fin != null ? 1e6 - a.fin : a.prog));
+  function setCam(c) { cam = (c + CAMS.length) % CAMS.length; tvT = 99; cpInit = false; if (CAMS[cam] === 'Free') { fpos.copy(camera.position); const e = new THREE.Euler().setFromQuaternion(camera.quaternion, 'YXZ'); fyaw = e.y; fpitch = clamp(e.x, -1.2, 1.2); } document.body.classList.toggle('specfree', CAMS[cam] === 'Free'); ui(); }
+  function setTgt(i) { if (!L()) return; tgt = (i + L()) % L(); cpInit = false; tvT = 99; ui(); }
+  function pickShot() {
+    const R = rankList(); if (!R.length) return; const r = Math.random(); let b = R[0];
+    if (r > 0.35) { /* closest battle: the chaser of the tightest gap */ let gap = 1e9; for (let i = 1; i < R.length; i++) { if (R[i].crash || R[i].fin != null) continue; const g = R[i - 1].prog - R[i].prog; if (g < gap) { gap = g; b = R[i]; } } }
+    if (r > 0.85) b = R[Math.floor(Math.random() * R.length)];
+    const pool = [0, 0, 2, 2, 2, 3, 4, 1], c = pool[Math.floor(Math.random() * pool.length)];
+    tgt = b.i; setCam(c); dirT = c === 1 ? 4 : 5 + Math.random() * 4;
+  }
+  function onBotCrash(b) {
+    if (!on) return; UI.toast(b.name + ' crashed!', 'warn');
+    if (auto && (Math.random() < 0.6 || b.i === tgt)) { tgt = b.i; setCam(3); dirT = 3.2; }
+  }
+  /* a trackside camera spot a bit ahead of the bot, beside the racing line, with a clear view */
+  function placeTV(b) {
+    const base = Math.max(b.s, 0) + 18 + b.v * 1.1;
+    for (let k = 0; k < 8; k++) {
+      Bots.at(base + k * 4, tmp); Bots.at(base + k * 4 + 2, tmp2); tmp2.sub(tmp); tmp2.y = 0; if (tmp2.lengthSq() < 1e-6) tmp2.set(1, 0, 0); tmp2.normalize();
+      const side = (k % 2 ? -1 : 1) * (6 + Math.random() * 6); tv.set(tmp.x + tmp2.z * side, 0, tmp.z - tmp2.x * side);
+      tv.y = Math.max(tmp.y - 2 + Math.random() * 4, world.groundHeight(tv.x, tv.z) + 1.2);
+      if (world.pointBlocked(tv, 0.6)) continue;
+      let clear = true; for (let i = 1; i < 6; i++) { look.copy(tv).lerp(tmp, i / 6); if (world.pointBlocked(look, 0.2)) { clear = false; break; } }
+      if (clear) return true;
+    }
+    tv.copy(b.cur).add(tmp.set(4, 3, 4)); return false;
+  }
+  function camUpdate(dt) {
+    const b = T(); if (!b) return; const P = b.cur, c = CAMS[cam]; Bots.spec = tgt;
+    const h = tmp2.set(b.vel.x, 0, b.vel.z); if (h.lengthSq() < 0.5) h.set(-Math.sin(b.yaw), 0, -Math.cos(b.yaw)); h.normalize();
+    fov = 70;
+    if (c === 'Chase' || c === 'Heli') {
+      const want = tmp.copy(P).addScaledVector(h, c === 'Heli' ? -11 : -4.6); want.y += c === 'Heli' ? 13 : 1.4;
+      if (!cpInit) { cpos.copy(want); cpInit = true; } cpos.lerp(want, 1 - Math.exp(-dt * (c === 'Heli' ? 2 : 5)));
+      camera.position.copy(cpos); camera.lookAt(P.x, P.y + 0.2, P.z); fov = c === 'Heli' ? 55 : 70;
+    } else if (c === 'Cockpit') {
+      Bots.cam(camera); fov = fpvVFov();
+    } else if (c === 'TV') {
+      tvT += dt; const d = P.distanceTo(tv);
+      if (tvT > 8 || (tvT > 1.5 && d > 45) || tvT > 50) { placeTV(b); tvT = 0; }
+      camera.position.copy(tv); camera.lookAt(P); fov = clamp(2 * Math.atan(3.2 / Math.max(d, 2)) / DEG, 12, 70);
+    } else if (c === 'Orbit') {
+      orbitA += dt * 0.5; camera.position.set(P.x + Math.cos(orbitA) * 6.5, P.y + 2.2, P.z + Math.sin(orbitA) * 6.5); camera.lookAt(P); fov = 62;
+    } else {
+      const i = Input.read(dt), sp = 22 * dt;
+      fyaw -= i.yaw * 1.8 * dt; tmp.set(-Math.sin(fyaw), 0, -Math.cos(fyaw)); look.set(-tmp.z, 0, tmp.x);
+      fpos.addScaledVector(tmp, i.pitch * sp).addScaledVector(look, i.roll * sp); fpos.y += i.thr * sp * 0.7;
+      camera.position.copy(fpos); camera.quaternion.setFromEuler(new THREE.Euler(fpitch, fyaw, 0, 'YXZ'));
+    }
+    if (c !== 'Cockpit') { const gy = world.groundHeight(camera.position.x, camera.position.z) + 0.4; if (camera.position.y < gy) { camera.position.y = gy; if (c === 'Free') fpos.y = gy; } }
+    if (Math.abs(fov - camera.fov) > 0.05) { camera.fov = fov; camera.updateProjectionMatrix(); } lastFov = -1;
+  }
+  function finish() {
+    const Lp = Bots.path ? Bots.path.L : 0; if (!Lp) return;
+    for (const b of list()) {
+      if (b.s >= 0 && b.t0 == null) { b.t0 = raceT; b.lapStart = raceT; b.lapN = 0; }
+      if (b.t0 != null) { const lap = Math.floor(b.s / Lp); if (lap > b.lapN) { const lt = raceT - b.lapStart; b.best = b.best == null ? lt : Math.min(b.best, lt); b.lapStart = raceT; b.lapN = lap; } }
+      if (b.fin == null && b.s >= laps * Lp) { b.fin = raceT; res.push(b); if (res.length === 1) { UI.toast(b.name + ' wins the race!', 'go'); if (auto) { tgt = b.i; setCam(3); dirT = 4; } } }
+    }
+    if (!shown && res.length && (res.length === L() || raceT - res[0].fin > 30)) { shown = true; setTimeout(result, 1500); }
+  }
+  function result() {
+    if (!on) return; const R = rankList(), m = map.def ? map.def.name : '';
+    Result.show({ title: 'Race finished', sub: (curOpts.track ? curOpts.track.name + ' · ' : '') + m + ' · ' + laps + ' lap' + (laps === 1 ? '' : 's'), big: 'Winner: ' + R[0].name,
+      lines: R.map((b, i) => (i + 1) + '. ' + b.name + ' · ' + (b.fin != null ? fmtTime(b.fin) : 'DNF') + (b.best != null ? ' · best lap ' + fmtTime(b.best) : '') + ' · ' + b.crashes + ' crash' + (b.crashes === 1 ? '' : 'es')),
+      buttons: [['Watch again', restart, true], ['Other race', () => { toMenu(); openScreen(); }], ['Menu', toMenu]] });
+  }
+  function ui() {
+    const b = T(); if (!b) return; const Lp = Bots.path ? Bots.path.L : 1, R = rankList(), pos = R.indexOf(b) + 1;
+    const nm = $('sp-name'); nm.textContent = b.name; nm.style.color = b.col;
+    const lap = clamp(Math.floor(Math.max(b.s, 0) / Lp) + 1, 1, laps);
+    $('sp-info').textContent = 'P' + pos + '/' + L() + ' · ' + (b.fin != null ? 'FINISHED ' + fmtTime(b.fin) : b.crash ? 'CRASHED' : 'Lap ' + lap + '/' + laps + ' · ' + Math.round(b.vel ? b.vel.length() * 3.6 : 0) + ' km/h');
+    $('sp-cam').textContent = CAMS[cam]; $('sp-auto').textContent = 'Auto: ' + (auto ? 'on' : 'off'); $('sp-auto').classList.toggle('on', auto);
+  }
+  function frame(dt) {
+    if (cdT > 0) { cdT -= dt; const el = $('sp-cd'); el.hidden = false; el.textContent = cdT > 0.5 ? String(Math.ceil(cdT - 0.5)) : 'GO!'; if (cdT <= 0) { el.hidden = true; Bots.go = true; } }
+    else raceT += dt;
+    Bots.update(dt); finish(); Env.update(dt);
+    if (auto && cdT <= 0) { dirT -= dt; if (dirT <= 0) pickShot(); }
+    camUpdate(dt);
+    const b = T(), P = b ? b.cur : map.spawn.pos;
+    Bots.render(); Env.render(dt);
+    sky.position.copy(camera.position); if (sun.visible) { sun.position.copy(P).addScaledVector(sunDir, 170); sun.target.position.copy(P); }
+    camera.updateMatrixWorld(); renderer.render(scene, camera);
+    if (b) Sound.update({ u: [b.u, b.u, b.u, b.u] }, b.vel.length(), !b.crash, CAMS[cam] === 'Cockpit' ? { dist: 0, away: 0 } : { dist: P.distanceTo(camera.position), away: 0 });
+    uiT -= dt; if (uiT <= 0) { uiT = 0.2; ui(); }
+  }
+  /* returns true when the key was used by the spectator mode */
+  function key(code) {
+    if (code === 'KeyP' || code === 'Escape') return false;
+    const free = CAMS[cam] === 'Free';
+    if (code === 'KeyC') setCam(cam + 1);
+    else if (code === 'KeyA' && !free) { auto = !auto; ui(); }
+    else if ((code === 'ArrowRight' || code === 'Tab') && !free) { auto = false; setTgt(tgt + 1); }
+    else if (code === 'ArrowLeft' && !free) { auto = false; setTgt(tgt - 1); }
+    else if (/^Digit[1-5]$/.test(code)) { auto = false; setTgt(+code.slice(5) - 1); }
+    else if (code === 'KeyF') { auto = false; setCam(5); }
+    else if (code === 'KeyR') restart();
+    return true;
+  }
+  function init() {
+    $('m-spec').addEventListener('click', openScreen); $('sp-back').addEventListener('click', () => UI.show('menu')); $('sp-go').addEventListener('click', start);
+    [['sp-count', 'count'], ['sp-skill', 'skill'], ['sp-laps', 'laps']].forEach(([id, k]) => $(id).addEventListener('click', e => { const bt = e.target.closest('button'); if (!bt) return; cfg()[k] = +bt.dataset.v; saveSettings(); segs(); }));
+    $('sp-prev').addEventListener('click', () => { auto = false; setTgt(tgt - 1); }); $('sp-next').addEventListener('click', () => { auto = false; setTgt(tgt + 1); });
+    $('sp-cam').addEventListener('click', () => { auto = false; setCam(cam + 1); }); $('sp-auto').addEventListener('click', () => { auto = !auto; dirT = 0.5; ui(); });
+    $('sp-exit').addEventListener('click', toMenu);
+  }
+  return { begin, end, frame, key, init, onBotCrash, openScreen, restart, get on() { return on; }, get cockpit() { return on && CAMS[cam] === 'Cockpit'; }, get target() { return tgt; }, get cam() { return CAMS[cam]; }, setCam, setTgt };
+})();
+
 const Fx = (() => {
   let fsT = 0, failsafe = false, alertKind = '';
   function alert(text, cls) { const el = $('alert'); if (!text) { if (!el.hidden) el.hidden = true; alertKind = ''; return; } el.hidden = false; if (el.textContent !== text) el.textContent = text; const k = 'osdalert' + (cls ? ' ' + cls : ''); if (el.className !== k) el.className = k; alertKind = cls || 'x'; }
@@ -5693,9 +6001,10 @@ const Fx = (() => {
     fsT = 0; failsafe = false; Replay.clear(); Ghost.reset(); Turtle.off(); Tricks.stopRun(); Tricks.reset();
     if (!opts.online && !opts.story && !opts.daily && !opts.edit && !opts.track && opts.race === undefined && settings.gm === 'style') Tricks.startRun();
     if (opts.edit) Editor.begin(opts.edit);
+    if (opts.spectate) Spectate.begin();
     Daily.tile();
   }
-  function end() { Editor.end(); Tricks.stopRun(); Turtle.off(); Env.off(); failsafe = false; alert(''); $('split').hidden = true; $('style-box').hidden = true; Ach.save(); Daily.tile(); }
+  function end() { Spectate.end(); Editor.end(); Tricks.stopRun(); Turtle.off(); Env.off(); failsafe = false; alert(''); $('split').hidden = true; $('style-box').hidden = true; Ach.save(); Daily.tile(); }
   function update(dt) {
     Replay.record(dt); Ghost.update(dt); Tricks.update(dt); Turtle.update(); Editor.update(); Env.update(dt);
     Ach.tick(dt, { night: Env.night, rain: Env.raining });
@@ -5720,7 +6029,7 @@ const Fx = (() => {
   function onRespawn() { Replay.clear(); Tricks.reset(); fsT = 0; failsafe = false; }
   function onCrash() { }
   function init() {
-    Replay.init(); Tracks.init(); Daily.init();
+    Replay.init(); Tracks.init(); Daily.init(); Spectate.init();
     $('b-turtle').addEventListener('click', Turtle.toggle);
     $('m-school').addEventListener('click', () => Story.openList('school'));
     $('m-style').addEventListener('click', () => { settings.gm = 'style'; saveSettings(); $('seg-gm').querySelectorAll('button').forEach(x => x.classList.toggle('on', x.dataset.v === 'style')); UI.toast('Freestyle selected: pick a map below', 'go'); const c = $('cards'); if (c && c.scrollIntoView) c.scrollIntoView({ behavior: 'smooth' }); });

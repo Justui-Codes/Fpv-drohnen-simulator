@@ -81,6 +81,9 @@ Mods: Schwerkraft 10–250 % (Mond/Jupiter), Motorschub 50–300 % (Turbo), Zeit
 - **Flugschule:** 8 Lektionen vom Schweben bis zum Power Loop.
 - **Handy:** Neigungssteuerung (Gyro) mit Kalibrierung, Empfindlichkeit und Invertieren.
 
+- **Zuschauermodus:** Menü → „Spectator mode“: Karte oder eigene Strecke, 2–5 Bots, Können und Runden wählen, dann zuschauen. Kameras Verfolger, Cockpit, TV (am Streckenrand), Orbit, Heli und frei fliegbar; der Auto-Regisseur schneidet auf Zweikämpfe und Crashes. Am Ende Ergebnis mit Zeiten, bester Runde und Crashes.
+- **Bots crashen echt:** Bots prüfen Hindernisse, weichen aus (Anfänger reagieren öfter zu spät), prallen sonst ab, stürzen ab und starten am letzten Tor neu. Ihre Ideallinie geht durch die Tormitte und nie mehr durch Decken oder Wände.
+
 Tasten: T Turtle, V Replay, E Tor setzen (Editor), Rücktaste Tor zurücknehmen.
 
 ## Language
