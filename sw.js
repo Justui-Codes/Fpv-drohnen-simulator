@@ -1,6 +1,6 @@
 /* Offline cache for the FPV Drone Simulator (PWA).
    The game page is fetched network-first so updates arrive at once; everything else is cache-first. */
-const CACHE = 'fpv-sim-v2';
+const CACHE = 'fpv-sim-v3';
 const CORE = ['./', './index.html', './manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png',
   'https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js',
   'https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js'];

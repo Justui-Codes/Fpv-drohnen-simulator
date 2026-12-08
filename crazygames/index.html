@@ -4029,8 +4029,11 @@ const Online = (() => {
     if (vis && url) { const go = () => srvSend({ op: 'list' }); if (srv && srv.readyState === 1) go(); else srvConnect(go); }
     listTimer = setTimeout(pollRooms, vis ? 4000 : 1500);
   }
+  const PUBLIC_SERVER = 'wss://fpv-multiplayer.onrender.com/ws'; /* Render web service deployed from this repo */
   function detectServer() { /* the multiplayer server marks the page it serves */
-    const m = document.querySelector('meta[name="fpv-server"]'); if (!m || !/^https?:$/.test(location.protocol)) return;
+    const m = document.querySelector('meta[name="fpv-server"]');
+    if (!m && /\.github\.io$/i.test(location.hostname)) { srvAuto = PUBLIC_SERVER; return; } /* GitHub Pages build: use the hosted server */
+    if (!m || !/^https?:$/.test(location.protocol)) return;
     const base = location.pathname.replace(/[^/]*$/, ''); srvAuto = (location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + base + String(m.content || '/ws').replace(/^\/+/, '');
   }
 

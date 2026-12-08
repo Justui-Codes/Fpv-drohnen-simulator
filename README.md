@@ -108,6 +108,7 @@ PORT=3000 node server/server.js
 
 - Wird das Spiel vom Server geladen, erkennt es ihn automatisch (`/healthz`). Sonst die Adresse im Online-Menü unter „Own multiplayer server“ eintragen (z. B. `wss://mein-server.onrender.com`) oder `?server=wss://…` an den Link hängen.
 - Ohne Server bleiben PeerJS und der Codeaustausch wie bisher.
+- Öffentlicher Server: **https://fpv-multiplayer.onrender.com** (Render, Free-Plan, deployt automatisch bei jedem Push aus dem GitHub-Repo). Dort läuft auch das Spiel; die GitHub-Pages-Version verbindet sich automatisch damit. Der Free-Plan schläft nach 15 Minuten ohne Besucher ein; der erste Aufruf danach dauert bis zu einer Minute.
 - Hosting: `render.yaml` (Render Blueprint, Free-Plan), `Dockerfile` (jeder Docker-Host) oder `npm start` auf einem eigenen Rechner. Endpunkte: `/` Spiel, `/ws` WebSocket, `/healthz` Status, `/rooms` offene Räume.
 - Grenzen (per Umgebungsvariable): `MAX_ROOMS` (500), `MAX_PER_IP` (24 Verbindungen), 8 Piloten pro Raum, 64 KB pro Nachricht, Flutschutz pro Verbindung.
 - Der Host-Spieler bleibt der „Schiedsrichter“ (gleiches Protokoll wie Peer-to-Peer); der Server leitet nur weiter und kennt keine Spielinhalte.
