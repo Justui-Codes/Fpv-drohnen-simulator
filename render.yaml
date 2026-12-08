@@ -1,0 +1,10 @@
+# Render Blueprint: one web service that serves the game and the multiplayer WebSocket (/ws).
+services:
+  - type: web
+    name: fpv-multiplayer
+    runtime: node
+    plan: free
+    buildCommand: "echo no build needed"
+    startCommand: node server/server.js
+    healthCheckPath: /healthz
+    autoDeploy: true

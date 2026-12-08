@@ -1,6 +1,6 @@
 /* Offline cache for the FPV Drone Simulator (PWA).
    The game page is fetched network-first so updates arrive at once; everything else is cache-first. */
-const CACHE = 'fpv-sim-v1';
+const CACHE = 'fpv-sim-v2';
 const CORE = ['./', './index.html', './manifest.webmanifest', './icon-180.png', './icon-192.png', './icon-512.png',
   'https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js',
   'https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js'];
@@ -15,6 +15,7 @@ self.addEventListener('fetch', e => {
   const url = new URL(req.url);
   const cdn = url.hostname === 'cdnjs.cloudflare.com' || url.hostname === 'cdn.jsdelivr.net';
   if (url.origin !== self.location.origin && !cdn) return; /* online play, SDKs: always live */
+  if (/\/(healthz|rooms|ws)$/.test(url.pathname)) return; /* multiplayer server endpoints: never cached */
   const page = req.mode === 'navigate' || url.pathname.endsWith('/index.html') || url.pathname.endsWith('/');
   if (page) {
     e.respondWith(fetch(req).then(r => { if (r.ok) { const cp = r.clone(); caches.open(CACHE).then(c => c.put('./index.html', cp)); } return r; })

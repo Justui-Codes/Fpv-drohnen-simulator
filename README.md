@@ -98,5 +98,19 @@ Tasten: T Turtle, V Replay, E Tor setzen (Editor), Rücktaste Tor zurücknehmen.
 - **Offline-App (PWA):** `manifest.webmanifest` + `sw.js`; „Als App installieren“ im Menü, danach auch offline spielbar (nur Web-Version, nicht im CrazyGames-Build).
 - **Sprache:** Einstellungen → Aussehen → Sprache: English oder Deutsch. Das OSD im Flug bleibt englisch wie bei echten Brillen.
 
+## Eigener Multiplayer-Server
+`server/server.js` ist ein kleiner Node.js-Server ohne npm-Pakete (Node ≥ 18). Er liefert das Spiel aus und vermittelt die Online-Räume über WebSocket (`/ws`). Das funktioniert auch in Netzen, die Peer-to-Peer blockieren, und im Online-Menü erscheint eine Liste offener Räume.
+
+```bash
+node server/server.js          # Port 8080, dann http://localhost:8080 öffnen
+PORT=3000 node server/server.js
+```
+
+- Wird das Spiel vom Server geladen, erkennt es ihn automatisch (`/healthz`). Sonst die Adresse im Online-Menü unter „Own multiplayer server“ eintragen (z. B. `wss://mein-server.onrender.com`) oder `?server=wss://…` an den Link hängen.
+- Ohne Server bleiben PeerJS und der Codeaustausch wie bisher.
+- Hosting: `render.yaml` (Render Blueprint, Free-Plan), `Dockerfile` (jeder Docker-Host) oder `npm start` auf einem eigenen Rechner. Endpunkte: `/` Spiel, `/ws` WebSocket, `/healthz` Status, `/rooms` offene Räume.
+- Grenzen (per Umgebungsvariable): `MAX_ROOMS` (500), `MAX_PER_IP` (24 Verbindungen), 8 Piloten pro Raum, 64 KB pro Nachricht, Flutschutz pro Verbindung.
+- Der Host-Spieler bleibt der „Schiedsrichter“ (gleiches Protokoll wie Peer-to-Peer); der Server leitet nur weiter und kennt keine Spielinhalte.
+
 ## Language
 The game is English by default; German can be switched on in the settings. The older German-only build is the git tag `german-version`.
